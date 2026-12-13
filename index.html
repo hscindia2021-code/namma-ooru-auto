@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Namma Ooru Auto - நம்ம ஊரு ஆட்டோ</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #111827; color: #f9fafb; }
+    .wrap { max-width: 680px; margin: 24px auto; padding: 20px; background: #1f2937; border-radius: 12px; }
+    h1 { margin-top: 0; color: #facc15; }
+    .card { background: #111827; padding: 14px; border-radius: 8px; margin-bottom: 14px; }
+    label { display: block; margin-top: 10px; font-size: 14px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid #374151; box-sizing: border-box; }
+    input, select { background: #0f172a; color: #fff; }
+    button { background: #facc15; color: #111; font-weight: bold; cursor: pointer; border: none; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>நம்ம ஊரு ஆட்டோ (Namma Ooru Auto)</h1>
+    <div class="card" id="planBox">
+      <strong>சலுகை & திட்டம்:</strong> ₹1 Trial (60 நாட்கள்) • 10 நாள் QR சரிபார்ப்பு = 3-வது மாதம் இலவசம் • ₹250 / மாதம்
+    </div>
+
+    <div class="card">
+      <label for="langSelect">மொழி (Language)</label>
+      <select id="langSelect">
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="en">English</option>
+      </select>
+
+      <label for="roleSelect">பயனர் வகை (Role)</label>
+      <select id="roleSelect">
+        <option value="Customers">Customer (பயணிகள்)</option>
+        <option value="Drivers">Driver (ஆட்டோ ஓட்டுநர்கள்)</option>
+      </select>
+
+      <label for="nameInput">பெயர் (Name)</label>
+      <input id="nameInput" type="text" placeholder="உங்கள் பெயரை உள்ளிடவும்" />
+
+      <label for="phoneInput">மொபைல் / WhatsApp எண்</label>
+      <input id="phoneInput" type="tel" placeholder="10 இலக்க எண்" />
+
+      <label for="locInput">இடம் / ஊர் (State, District, Area, Street)</label>
+      <input id="locInput" type="text" placeholder="எ.கா: திருத்துறைப்பூண்டி, திருவாரூர்" />
+
+      <button id="submitBtn" type="button">பதிவு செய்க (Submit)</button>
+      <p id="statusMsg"></p>
+    </div>
+
+    <p><a href="privacy-policy.html">Privacy Policy</a></p>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwxgEPr7GcuUDiWh85HyrpS3Fs74uqNOZEpgEIfWA3uL7bKVzIsrL7NeFajfxbnFhQ/exec";
+
+    async function loadConfig() {
+      if (!API_URL.startsWith("https://script.google.com/")) return;
+      try {
+        const res = await fetch(`${API_URL}?action=all`);
+        const data = await res.json();
+        if (data.ok && data.config) {
+          const c = data.config;
+          document.getElementById("planBox").innerHTML =
+            `<strong>சலுகை & திட்டம்:</strong> ₹${c.trial_amount || 1} Trial (${c.trial_days || 60} நாட்கள்) • ` +
+            `${c.qr_upload_days || 10} நாள் QR = 3-வது மாதம் இலவசம் • ₹${c.sub_amount || 250} / மாதம்`;
+        }
+        if (data.ok && Array.isArray(data.languages) && data.languages.length > 0) {
+          const sel = document.getElementById("langSelect");
+          sel.innerHTML = data.languages
+            .map(l => `<option value="${l.code || l.name || ''}">${l.name || l.code || ''}</option>`)
+            .join("");
+        }
+      } catch (e) {
+        console.log("Config load note:", e);
+      }
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("statusMsg");
+      if (!API_URL.startsWith("https://script.google.com/")) {
+        statusEl.textContent = "முதலில் API_URL-ல் உங்கள் https://script.google.com/.../exec URL-ஐ ஒட்டவும்.";
+        return;
+      }
+      const sheet = document.getElementById("roleSelect").value;
+      const row = [
+        new Date().toISOString(),
+        document.getElementById("langSelect").value,
+        document.getElementById("nameInput").value.trim(),
+        document.getElementById("phoneInput").value.trim(),
+        document.getElementById("locInput").value.trim()
+      ];
+
+      statusEl.textContent = "சேமிக்கப்படுகிறது...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sheet, row })
+        });
+        statusEl.textContent = "விவரம் அனுப்பப்பட்டது! Google Sheet-ஐச் சரிபார்க்கவும்.";
+      } catch (err) {
+        statusEl.textContent = "பிழை ஏற்பட்டது: " + err.message;
+      }
+    });
+
+    loadConfig();
+  </script>
+</body>
+</html>
