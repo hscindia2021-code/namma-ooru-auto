@@ -55,7 +55,7 @@
       background: #fff;
       color: var(--text);
       font-weight: 600;
-      max-width: 135px;
+      max-width: 140px;
       padding: 7px 8px;
       font-size: 0.82rem;
     }
@@ -91,15 +91,12 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .role-card.active {
-      background: #f59e0b;
-      color: #fff;
-      border-color: #b45309;
-    }
+    .role-card.active { background: #f59e0b; color: #fff; border-color: #b45309; }
     .btn { background: var(--primary); color: #fff; font-weight: 700; border: none; cursor: pointer; }
     .btn:hover { background: var(--primary-dark); }
     .btn-green { background: #15803d; color: #fff; font-weight: 700; border: none; cursor: pointer; }
     .btn-red { background: #dc2626; color: #fff; font-weight: 700; border: none; cursor: pointer; }
+    .btn-blue { background: #1d4ed8; color: #fff; font-weight: 700; border: none; cursor: pointer; }
     .btn-outline {
       background: #fff;
       color: var(--primary-dark);
@@ -109,7 +106,7 @@
     }
     .error-msg { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-top: 4px; display: none; }
     .success-msg { color: var(--success); font-size: 0.88rem; font-weight: 700; margin-top: 8px; display: none; }
-    #map { height: 270px; width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; z-index: 1; }
+    #map { height: 240px; width: 100%; border-radius: 12px; border: 2px solid #f59e0b; margin-top: 8px; z-index: 1; }
     .trip-box {
       border: 1.5px solid #fcd34d;
       background: #fffdf5;
@@ -177,10 +174,19 @@
       color: #ffffff;
       border-radius: 12px;
       padding: 12px 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
       z-index: 2000;
       display: none;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+    }
+    .live-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
     }
     .star-row button {
       font-size: 1.15rem;
@@ -210,23 +216,22 @@
   </header>
 
   <div class="container">
-    <!-- 1. ONE-TIME LOGIN (MOBILE CONFIRM + WHATSAPP OTP) -->
+    <!-- 1. ONE-TIME LOGIN -->
     <section id="loginSection" class="card">
-      <div class="badge" id="loginBadge">STEP 1 • LOGIN</div>
+      <div class="badge">STEP 1 • LOGIN</div>
       <h2 id="loginHeading" style="margin:4px 0 10px; font-size:1.15rem;">மொபைல் & WhatsApp OTP உள்நுழைவு</h2>
       <div class="field">
-        <label for="loginPhone" id="lblLoginPhone">மொபைல் எண் (Mobile Number)</label>
+        <label for="loginPhone" id="lblLoginPhone">மொபைல் எண்</label>
         <input id="loginPhone" type="tel" maxlength="10" placeholder="10 இலக்க மொபைல் எண்" oninput="resetPhoneConfirm()" />
-        <div id="phoneErr" class="error-msg">சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.</div>
+        <div id="phoneErr" class="error-msg">10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.</div>
       </div>
       <button type="button" class="btn" id="btnCheckPhone" onclick="requestPhoneConfirmation()">நம்பர் சரிபார்க்கவும்</button>
 
-      <!-- EXPLICIT NUMBER CONFIRMATION BOX -->
       <div id="phoneConfirmBox" class="confirm-box">
-        <div id="confirmPhonePrompt"><b>நீங்கள் உள்ளிட்ட எண்:</b> <span id="previewPhoneText" style="font-size:1.05rem; font-weight:900; color:#1d4ed8;"></span></div>
-        <div id="confirmPhoneSub" style="font-size:0.82rem; color:#1e3a8a; margin-top:4px;">டிரைவர் தொடர்பு கொள்ள இந்த நம்பர் தான் பயன்படுத்தப்படும். எண்ணில் எழுத்துப்பிழை இல்லை என்பதை உறுதி செய்யவும்.</div>
+        <div><b id="lblEnteredNum">நீங்கள் உள்ளிட்ட எண்:</b> <span id="previewPhoneText" style="font-size:1.08rem; font-weight:900; color:#1d4ed8;"></span></div>
+        <div id="confirmPhoneSub" style="font-size:0.82rem; color:#1e3a8a; margin-top:4px;">டிரைவர் தொடர்பு கொள்ள இந்த எண் பயன்படுத்தப்படும்.</div>
         <div class="row-actions" style="margin-top:10px;">
-          <button type="button" class="btn-green" id="btnConfirmSendOtp" onclick="confirmPhoneAndSendOtp()">சரி, இந்த நம்பருக்கே OTP அனுப்பு</button>
+          <button type="button" class="btn-green" id="btnConfirmSendOtp" onclick="confirmPhoneAndSendOtp()">சரி, OTP அனுப்பு</button>
           <button type="button" class="btn-outline" id="btnEditPhone" onclick="focusPhoneEdit()">நம்பரை மாற்று</button>
         </div>
       </div>
@@ -235,7 +240,7 @@
         <div class="field">
           <label for="otpInput" id="lblOtpInput">WhatsApp OTP உள்ளிடவும்</label>
           <input id="otpInput" type="number" placeholder="6 இலக்க OTP" />
-          <div id="otpErr" class="error-msg">கீழே வந்த WhatsApp OTP-ஐச் சரியாக உள்ளிடவும்.</div>
+          <div id="otpErr" class="error-msg">சரியான OTP-ஐ உள்ளிடவும்.</div>
         </div>
         <button type="button" class="btn-green" id="btnVerifyOtp" style="width:100%;" onclick="verifyLoginOtp()">OTP சரிபார்த்து தொடரவும்</button>
       </div>
@@ -244,31 +249,31 @@
     <!-- 2. ONE-TIME ROLE CHOICE -->
     <section id="roleChoiceSection" class="card" style="display:none;">
       <div class="badge">STEP 2 • ROLE</div>
-      <h2 id="roleHeading" style="margin:4px 0 8px; font-size:1.15rem;">நீங்கள் கஸ்டமரா / பயணியா அல்லது டிரைவரா?</h2>
+      <h2 id="roleHeading" style="margin:4px 0 8px; font-size:1.15rem;">நீங்கள் பயணியா அல்லது டிரைவரா?</h2>
       <div class="role-grid">
         <div class="role-card" id="chooseCustomerCard" onclick="selectRole('customer')">பயணி / கஸ்டமர்</div>
         <div class="role-card" id="chooseDriverCard" onclick="selectRole('driver')">டிரைவர்</div>
       </div>
-      <div id="roleErr" class="error-msg">முதலில் பயணி அல்லது டிரைவர் என்பதைத் தேர்ந்தெடுக்கவும்.</div>
+      <div id="roleErr" class="error-msg">முதலில் ஒன்றைத் தேர்ந்தெடுக்கவும்.</div>
       <button type="button" class="btn" id="btnRoleContinue" style="width:100%; margin-top:12px;" onclick="proceedToPersonalDetails()">தொடரவும்</button>
     </section>
 
-    <!-- 3. ONE-TIME PERSONAL PROFILE FORM -->
+    <!-- 3. ONE-TIME PERSONAL PROFILE -->
     <section id="profileSection" class="card" style="display:none;">
       <div class="badge">STEP 3 • PROFILE</div>
       <h2 id="profileHeading" style="margin:4px 0 12px; font-size:1.15rem;">பர்சனல் விவரங்கள்</h2>
 
       <div class="field">
         <label for="profName" id="lblProfName">பெயர்</label>
-        <input id="profName" type="text" placeholder="முழுப் பெயர்" />
+        <input id="profName" type="text" />
       </div>
 
       <div class="field">
         <label for="profGender" id="lblProfGender">பாலினம் (ஆண் / பெண்)</label>
         <select id="profGender" class="full-select">
-          <option value="Male">ஆண் (Male)</option>
-          <option value="Female">பெண் (Female)</option>
-          <option value="Other">மற்றவை (Other)</option>
+          <option value="Male" id="optMale">ஆண்</option>
+          <option value="Female" id="optFemale">பெண்</option>
+          <option value="Other" id="optOther">மற்றவை</option>
         </select>
       </div>
 
@@ -279,17 +284,17 @@
 
       <div class="field">
         <label for="profPhone" id="lblProfPhone">மொபைல் நம்பர்</label>
-        <input id="profPhone" type="tel" maxlength="10" placeholder="10 இலக்க மொபைல் எண்" />
+        <input id="profPhone" type="tel" maxlength="10" />
       </div>
 
       <div class="field">
         <label for="profAddress" id="lblProfAddress">முகவரி</label>
-        <input id="profAddress" type="text" placeholder="வீட்டு முகவரி" />
+        <input id="profAddress" type="text" />
       </div>
 
       <div class="field">
         <label for="profEmail" id="lblProfEmail">மெயில் ஐடி</label>
-        <input id="profEmail" type="email" placeholder="name@example.com" />
+        <input id="profEmail" type="email" />
       </div>
 
       <div class="field">
@@ -305,36 +310,37 @@
       <div id="driverMandatoryFields" style="display:none;">
         <div class="field">
           <label for="profLicense" id="lblProfLicense">டிரைவிங் லைசென்ஸ் எண்</label>
-          <input id="profLicense" type="text" placeholder="உதா: TN01 20200012345" oninput="validateLicense()" />
-          <div id="licenseErr" class="error-msg">சரியான Driving License நம்பரை உள்ளிடவும் (123456 போன்ற எண்கள் ஏற்கப்படாது; உதா: TN01 20200012345).</div>
+          <input id="profLicense" type="text" placeholder="TN01 20200012345" oninput="validateLicense()" />
+          <div id="licenseErr" class="error-msg">TN01 20200012345</div>
         </div>
         <div class="field">
           <label for="profVehicle" id="lblProfVehicle">வண்டி எண்</label>
-          <input id="profVehicle" type="text" placeholder="உதா: TN 01 AB 1234" oninput="validateVehicle()" />
-          <div id="vehicleErr" class="error-msg">சரியான வாகன எண் வடிவத்தை உள்ளிடவும் (AA 1234 போன்ற தவறான வடிவம் ஏற்கப்படாது; உதா: TN 01 AB 1234).</div>
+          <input id="profVehicle" type="text" placeholder="TN 01 AB 1234" oninput="validateVehicle()" />
+          <div id="vehicleErr" class="error-msg">TN 01 AB 1234</div>
         </div>
       </div>
 
-      <div id="profileErr" class="error-msg">கட்டாய விவரங்கள் அனைத்தையும் சரியாக நிரப்பவும்.</div>
+      <div id="profileErr" class="error-msg">!</div>
       <button type="button" class="btn" id="btnSaveProfile" style="width:100%;" onclick="saveOneTimeProfile()">சேமிக்கவும்</button>
     </section>
 
-    <!-- 4. MAIN ROLE SCREENS -->
+    <!-- 4. MAIN SCREENS -->
     <div id="mainAppSection" style="display:none;">
       <div class="saved-banner">
-        <span id="savedSummaryText">ப்ரொபைல்</span>
-        <button type="button" class="btn-outline" id="btnEditProfileBanner" style="padding:5px 9px; font-size:0.78rem;" onclick="openProfileEditor()">Edit Profile</button>
+        <span id="savedSummaryText">Profile</span>
+        <button type="button" class="btn-outline" id="btnEditProfileBanner" style="padding:5px 9px; font-size:0.78rem;" onclick="openProfileEditor()">Edit</button>
       </div>
 
-      <!-- CUSTOMER / PASSENGER VIEW ONLY -->
+      <!-- CUSTOMER VIEW -->
       <section id="customerScreen" style="display:none;">
         <div class="card">
           <div class="badge" id="custBadge">பயணி / கஸ்டமர்</div>
+
           <div class="field">
             <label for="pickupInput" id="lblPickup">பிக்கப் லொகேஷன்</label>
-            <input id="pickupInput" type="text" placeholder="பிக்கப் லொகேஷன் டைப் செய்யவும் அல்லது கீழே Map-ல் தொடவும்" onfocus="focusMapFor('pickup')" oninput="onLocationTyping('pickup')" />
+            <input id="pickupInput" type="text" oninput="updateFareEstimate()" />
             <div class="row-actions">
-              <button type="button" class="btn-outline" id="btnMapPickup" onclick="focusMapFor('pickup')">Map-ல் குறி</button>
+              <button type="button" class="btn-blue" id="btnGoogleMapPickup" onclick="openGoogleMapsFor('pickup')">Google Maps-ல் Pickup தேர்வு செய்</button>
               <button type="button" class="btn-outline" id="btnCurrentLoc" onclick="useCurrentLocation('pickup')">இருக்கும் இடம்</button>
             </div>
             <div id="pickupInfo" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
@@ -342,28 +348,27 @@
 
           <div class="field">
             <label for="dropInput" id="lblDrop">டிராப் லொகேஷன்</label>
-            <input id="dropInput" type="text" placeholder="டிராப் லொகேஷன் டைப் செய்யவும் அல்லது கீழே Map-ல் தொடவும்" onfocus="focusMapFor('drop')" oninput="onLocationTyping('drop')" />
+            <input id="dropInput" type="text" oninput="updateFareEstimate()" />
             <div class="row-actions">
-              <button type="button" class="btn-outline" id="btnMapDrop" onclick="focusMapFor('drop')">Map-ல் குறி</button>
+              <button type="button" class="btn-blue" id="btnGoogleMapDrop" onclick="openGoogleMapsFor('drop')">Google Maps-ல் Drop தேர்வு செய்</button>
             </div>
-            <div id="dropMapReminder" class="error-msg" style="color:#b45309;">Drop லொகேஷனை Map-லும் தட்டிக் குறிக்கவும்!</div>
             <div id="dropInfo" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
           </div>
 
           <div class="field">
-            <label id="mapTargetLabel">Map (தற்போது குறிக்கப்படுவது: பிக்கப் லொகேஷன் — Map-இல் தட்டவும்)</label>
-            <div id="map"></div>
+            <label id="mapTargetLabel">Google Maps திறக்க Map-ஐத் தொடவும்</label>
+            <div id="map" title="Tap to open Google Maps"></div>
           </div>
 
           <div class="fare-box">
-            <div id="lblApproxFare"><b>தோராய கட்டணம் (Approximate Fare):</b></div>
+            <div id="lblApproxFare"><b>தோராய கட்டணம்:</b></div>
             <div class="fare-amount" id="fareDisplay">₹35 - ₹50</div>
             <div class="fare-note" id="fareDisclaimerText">
               இந்த கட்டணம் நிலையானது அல்ல. இது நெகிழ்வு கூடவோ, குறையவோ வரலாம். சரியான தொகையை நீங்கள் டிரைவர்ட்ட பேசிக்கணும்.
             </div>
             <label style="margin-top:8px; font-weight:700; display:flex; align-items:center; gap:8px; cursor:pointer;">
               <input type="checkbox" id="confirmRateCheck" style="width:auto;" />
-              <span id="lblConfirmRate">மேலே உள்ள தோராயக் கட்டணத்தை நான் கன்ஃபார்ம் செய்கிறேன்</span>
+              <span id="lblConfirmRate">தோராயக் கட்டணத்தை கன்ஃபார்ம் செய்கிறேன்</span>
             </label>
           </div>
 
@@ -371,7 +376,6 @@
           <div id="bookingErr" class="error-msg"></div>
           <div id="bookingMsg" class="success-msg"></div>
 
-          <!-- ACTIVE TRIP CODE UNTIL ORDER CLOSES -->
           <div id="activeTripCodeBox" class="code-banner">
             <div id="lblActiveCode">ஆர்டர் க்ளோஸ் ஆகும் வரை இந்த கோடு இருக்கும்:</div>
             <div class="code-value" id="activeTripCodeValue">-</div>
@@ -379,12 +383,12 @@
           </div>
         </div>
 
-        <!-- RATING CARD AFTER DRIVER CLOSES TRIP -->
+        <!-- RATING CARD -->
         <div id="customerRatingBox" class="card" style="display:none; border-color:#15803d;">
           <div class="badge" style="background:#dcfce7; color:#166534;">REVIEW & RATING</div>
           <h3 id="ratingHeading" style="margin:4px 0 8px;">பயணம் முடிந்தது — ரேட்டிங் கொடுங்கள்</h3>
           <div class="field">
-            <label id="lblRideRate">ரைடு எப்படி இருந்துச்சு? ரேட்டிங்:</label>
+            <label id="lblRideRate">ரைடு ரேட்டிங்:</label>
             <div class="star-row">
               <button type="button" onclick="pickRideStar(1)">1 ⭐</button>
               <button type="button" onclick="pickRideStar(2)">2 ⭐</button>
@@ -394,7 +398,7 @@
             </div>
           </div>
           <div class="field">
-            <label id="lblAppRate">ஆப்புக்கு என்ன ரேட்டிங் கொடுக்குறீங்க?</label>
+            <label id="lblAppRate">ஆப் ரேட்டிங்:</label>
             <div class="star-row">
               <button type="button" onclick="pickAppStar(1)">1 ⭐</button>
               <button type="button" onclick="pickAppStar(2)">2 ⭐</button>
@@ -403,19 +407,23 @@
               <button type="button" onclick="pickAppStar(5)">5 ⭐</button>
             </div>
           </div>
-          <input id="ratingComment" type="text" placeholder="கருத்து (விரும்பினால்)" style="margin-bottom:10px;" />
+          <input id="ratingComment" type="text" style="margin-bottom:10px;" />
           <button type="button" class="btn-green" id="btnSubmitRating" style="width:100%;" onclick="submitCustomerRatings()">ரேட்டிங் அனுப்பு</button>
           <div id="ratingSavedMsg" class="success-msg"></div>
         </div>
       </section>
 
-      <!-- DRIVER VIEW ONLY -->
+      <!-- DRIVER VIEW -->
       <section id="driverScreen" style="display:none;">
         <div class="card">
-          <div class="badge" id="drvBadge">டிரைவர் ப்ரொபைல்</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="badge" id="drvBadge">டிரைவர்</div>
+            <span class="live-pill" id="liveSyncBadge">LIVE SYNC ON (5s)</span>
+          </div>
           <div id="driverDetailsBox" class="trip-box"></div>
           <div class="row-actions" style="margin-top:10px;">
             <button type="button" class="btn" id="btnUpdateDrvLoc" onclick="updateDriverLiveLocation()">லொகேஷனை அப்டேட் செய்</button>
+            <button type="button" class="btn-outline" id="btnRefreshOrders" onclick="fetchLatestLiveOrder(true)">புதிய ஆர்டர் செக் செய்</button>
           </div>
           <div id="driverLocMsg" class="success-msg"></div>
         </div>
@@ -423,9 +431,9 @@
         <div class="card">
           <div class="badge" id="drvOrderBadge">ஆர்டர் விவரம்</div>
           <div id="driverOrderCard" class="trip-box">
-            <div><b id="lblDrvStatus">நிலை:</b> <span id="drvStatusText">ஆர்டர் இல்லை</span></div>
-            <div style="margin-top:6px;"><b id="lblDrvCurLoc">டிரைவர் இருக்கும் இடம்:</b> <span id="drvCurLoc">-</span></div>
-            <div style="margin-top:6px;"><b id="lblDrvPhone">கஸ்டமர் போன் (உறுதி செய்தது):</b> <span id="drvCustPhone">-</span></div>
+            <div><b id="lblDrvStatus">நிலை:</b> <span id="drvStatusText">-</span></div>
+            <div style="margin-top:6px;"><b id="lblDrvCurLoc">டிரைவர் இடம்:</b> <span id="drvCurLoc">-</span></div>
+            <div style="margin-top:6px;"><b id="lblDrvPhone">கஸ்டமர் போன்:</b> <span id="drvCustPhone">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvPickup">பிக்கப் லொகேஷன்:</b> <span id="drvPickup">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvDrop">டிராப் லொகேஷன்:</b> <span id="drvDrop">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvAmt">அமௌன்ட்:</b> <span id="drvAmount">-</span></div>
@@ -445,206 +453,981 @@
   <div id="notifyBar" class="wa-toast"></div>
 
   <script>
-    // 18 Official Indian Languages
-    const INDIAN_18_LANGUAGES = [
-      { code: "ta", label: "தமிழ் (Tamil)" },
-      { code: "ml", label: "മലയാളം (Malayalam)" },
-      { code: "en", label: "English" },
-      { code: "hi", label: "हिन्दी (Hindi)" },
-      { code: "te", label: "తెలుగు (Telugu)" },
-      { code: "kn", label: "ಕನ್ನಡ (Kannada)" },
-      { code: "bn", label: "বাংলা (Bengali)" },
-      { code: "mr", label: "मराठी (Marathi)" },
-      { code: "gu", label: "ગુજરાતી (Gujarati)" },
-      { code: "pa", label: "ਪੰਜਾਬੀ (Punjabi)" },
-      { code: "or", label: "ଓଡ଼ିଆ (Odia)" },
-      { code: "as", label: "অসমীয়া (Assamese)" },
-      { code: "ur", label: "اردو (Urdu)" },
-      { code: "ks", label: "कश्मीरी (Kashmiri)" },
-      { code: "kok", label: "कोंकणी (Konkani)" },
-      { code: "ne", label: "नेपाली (Nepali)" },
-      { code: "sa", label: "संस्कृतम् (Sanskrit)" },
-      { code: "sd", label: "सिन्धी (Sindhi)" }
-    ];
-
-    const I18N = {
+    // Full 18 Official Indian Languages Dictionary
+    const LANGUAGES_18 = {
       ta: {
+        label: "தமிழ் (Tamil)",
         title: "நம்ம ஊரு ஆட்டோ",
-        sub: "Namma Ooru Auto",
         loginHead: "மொபைல் & WhatsApp OTP உள்நுழைவு",
         loginPhone: "மொபைல் எண்",
         checkPhone: "நம்பர் சரிபார்க்கவும்",
-        confirmSendOtp: "சரி, இந்த நம்பருக்கே OTP அனுப்பு",
+        enteredNum: "நீங்கள் உள்ளிட்ட எண்:",
+        confirmSub: "டிரைவர் தொடர்பு கொள்ள இந்த எண் பயன்படுத்தப்படும்.",
+        sendOtp: "சரி, OTP அனுப்பு",
         editPhone: "நம்பரை மாற்று",
         otpLabel: "WhatsApp OTP உள்ளிடவும்",
         verifyOtp: "OTP சரிபார்த்து தொடரவும்",
-        roleHead: "நீங்கள் கஸ்டமரா / பயணியா அல்லது டிரைவரா?",
+        roleHead: "நீங்கள் பயணியா அல்லது டிரைவரா?",
         custRole: "பயணி / கஸ்டமர்",
         drvRole: "டிரைவர்",
-        continueBtn: "தொடரவும்",
-        profileHead: "பர்சனல் விவரங்கள்",
-        nameLbl: "பெயர்",
-        genderLbl: "பாலினம் (ஆண் / பெண்)",
-        dobLbl: "பிறந்த தேதி",
-        phoneLbl: "மொபைல் நம்பர்",
-        addrLbl: "முகவரி",
-        emailLbl: "மெயில் ஐடி",
-        stateLbl: "மாநிலம்",
-        distLbl: "மாவட்டம்",
-        licLbl: "டிரைவிங் லைசென்ஸ் எண்",
-        vehLbl: "வண்டி எண்",
-        saveBtn: "சேமிக்கவும்",
-        pickupLbl: "பிக்கப் லொகேஷன்",
-        dropLbl: "டிராப் லொகேஷன்",
-        mapMark: "Map-ல் குறி",
+        cont: "தொடரவும்",
+        profHead: "பர்சனல் விவரங்கள்",
+        name: "பெயர்",
+        gender: "பாலினம் (ஆண் / பெண்)",
+        male: "ஆண்",
+        female: "பெண்",
+        other: "மற்றவை",
+        dob: "பிறந்த தேதி",
+        phone: "மொபைல் நம்பர்",
+        addr: "முகவரி",
+        email: "மெயில் ஐடி",
+        state: "மாநிலம்",
+        dist: "மாவட்டம்",
+        lic: "டிரைவிங் லைசென்ஸ் எண்",
+        veh: "வண்டி எண்",
+        save: "சேமிக்கவும்",
+        pickup: "பிக்கப் லொகேஷன்",
+        drop: "டிராப் லொகேஷன்",
+        gmapPickup: "Google Maps-ல் Pickup தேர்வு செய்",
+        gmapDrop: "Google Maps-ல் Drop தேர்வு செய்",
         curLoc: "இருக்கும் இடம்",
-        mapPickup: "Map (தற்போது குறிக்கப்படுவது: பிக்கப் லொகேஷன் — Map-இல் தட்டவும்)",
-        mapDrop: "Map (தற்போது குறிக்கப்படுவது: டிராப் லொகேஷன் — Map-இல் தட்டவும்)",
+        tapMapHint: "Google Maps திறக்க Map-ஐத் தொடவும்",
         fareLbl: "தோராய கட்டணம்:",
         fareNote: "இந்த கட்டணம் நிலையானது அல்ல. இது நெகிழ்வு கூடவோ, குறையவோ வரலாம். சரியான தொகையை நீங்கள் டிரைவர்ட்ட பேசிக்கணும்.",
-        confirmRate: "மேலே உள்ள தோராயக் கட்டணத்தை நான் கன்ஃபார்ம் செய்கிறேன்",
+        confirmRate: "தோராயக் கட்டணத்தை கன்ஃபார்ம் செய்கிறேன்",
         bookBtn: "புக் செய்யவும்",
-        activeCodeLbl: "ஆர்டர் க்ளோஸ் ஆகும் வரை இந்த கோடு இருக்கும்:",
-        closeTrip: "Close Trip"
+        codeLbl: "ஆர்டர் க்ளோஸ் ஆகும் வரை இந்த கோடு இருக்கும்:",
+        updLoc: "லொகேஷனை அப்டேட் செய்",
+        chkOrd: "புதிய ஆர்டர் செக் செய்",
+        closeTrip: "Close Trip",
+        rateHead: "பயணம் முடிந்தது — ரேட்டிங் கொடுங்கள்",
+        rideRate: "ரைடு ரேட்டிங்:",
+        appRate: "ஆப் ரேட்டிங்:",
+        sendRate: "ரேட்டிங் அனுப்பு"
+      },
+      hi: {
+        label: "हिन्दी (Hindi)",
+        title: "नम्मा ऊरू ऑटो",
+        loginHead: "मोबाइल और WhatsApp OTP लॉगिन",
+        loginPhone: "मोबाइल नंबर",
+        checkPhone: "नंबर जांचें",
+        enteredNum: "आपका दर्ज किया गया नंबर:",
+        confirmSub: "ड्राइवर संपर्क के लिए इसी नंबर का उपयोग किया जाएगा।",
+        sendOtp: "हाँ, OTP भेजें",
+        editPhone: "नंबर बदलें",
+        otpLabel: "WhatsApp OTP दर्ज करें",
+        verifyOtp: "OTP सत्यापित करें और आगे बढ़ें",
+        roleHead: "क्या आप यात्री / कस्टमर हैं या ड्राइवर?",
+        custRole: "यात्री / कस्टमर",
+        drvRole: "ड्राइवर",
+        cont: "आगे बढ़ें",
+        profHead: "व्यक्तिगत विवरण",
+        name: "नाम",
+        gender: "लिंग (पुरुष / महिला)",
+        male: "पुरुष",
+        female: "महिला",
+        other: "अन्य",
+        dob: "जन्म तिथि",
+        phone: "मोबाइल नंबर",
+        addr: "पता",
+        email: "ईमेल आईडी",
+        state: "राज्य",
+        dist: "जिला",
+        lic: "ड्राइविंग लाइसेंस नंबर",
+        veh: "गाड़ी नंबर",
+        save: "सेव करें",
+        pickup: "पिकअप लोकेशन",
+        drop: "ड्रॉप लोकेशन",
+        gmapPickup: "Google Maps पर पिकअप चुनें",
+        gmapDrop: "Google Maps पर ड्रॉप चुनें",
+        curLoc: "वर्तमान स्थान",
+        tapMapHint: "Google Maps खोलने के लिए मैप को स्पर्श करें",
+        fareLbl: "अनुमानित किराया:",
+        fareNote: "यह किराया निश्चित नहीं है। यह कम या ज्यादा हो सकता है। सही राशि के लिए कृपया ड्राइवर से बात करें।",
+        confirmRate: "मैं अनुमानित किराए की पुष्टि करता हूँ",
+        bookBtn: "बुक करें",
+        codeLbl: "ऑर्डर बंद होने तक यह कोड रहेगा:",
+        updLoc: "लोकेशन अपडेट करें",
+        chkOrd: "नया ऑर्डर जांचें",
+        closeTrip: "ट्रिप बंद करें",
+        rateHead: "यात्रा समाप्त — रेटिंग दें",
+        rideRate: "राइड रेटिंग:",
+        appRate: "ऐप रेटिंग:",
+        sendRate: "रेटिंग भेजें"
       },
       ml: {
+        label: "മലയാളം (Malayalam)",
         title: "നമ്മ ഊര് ആട്ടോ",
-        sub: "Namma Ooru Auto",
         loginHead: "മൊബൈൽ & WhatsApp OTP ലോഗിൻ",
         loginPhone: "മൊബൈൽ നമ്പർ",
         checkPhone: "നമ്പർ പരിശോധിക്കുക",
-        confirmSendOtp: "ശരി, ഈ നമ്പറിലേക്ക് OTP അയയ്ക്കുക",
+        enteredNum: "നിങ്ങൾ നൽകിയ നമ്പർ:",
+        confirmSub: "ഡ്രൈവർ ബന്ധപ്പെടാൻ ഈ നമ്പർ ഉപയോഗിക്കും.",
+        sendOtp: "ശരി, OTP അയയ്ക്കുക",
         editPhone: "നമ്പർ മാറ്റുക",
         otpLabel: "WhatsApp OTP നൽകുക",
         verifyOtp: "OTP പരിശോധിച്ച് തുടരുക",
-        roleHead: "നിങ്ങൾ യാത്രക്കാരനാണോ / കസ്റ്റമറാണോ അതോ ഡ്രൈവറാണോ?",
+        roleHead: "നിങ്ങൾ യാത്രക്കാരനാണോ അതോ ഡ്രൈവറാണോ?",
         custRole: "യാത്രക്കാരൻ / കസ്റ്റമർ",
         drvRole: "ഡ്രൈവർ",
-        continueBtn: "തുടരുക",
-        profileHead: "വ്യക്തിഗത വിവരങ്ങൾ",
-        nameLbl: "പേര്",
-        genderLbl: "ലിംഗഭേദം (പുരുഷൻ / സ്ത്രീ)",
-        dobLbl: "ജനനത്തീയതി",
-        phoneLbl: "മൊബൈൽ നമ്പർ",
-        addrLbl: "വിലാസം",
-        emailLbl: "ഇമെയിൽ ഐഡി",
-        stateLbl: "സംസ്ഥാനം",
-        distLbl: "ജില്ല",
-        licLbl: "ഡ്രൈവിംഗ് ലൈസൻസ് നമ്പർ",
-        vehLbl: "വാഹന നമ്പർ",
-        saveBtn: "സേവ് ചെയ്യുക",
-        pickupLbl: "പിക്കപ്പ് ലൊക്കേഷൻ",
-        dropLbl: "ഡ്രോപ്പ് ലൊക്കേഷൻ",
-        mapMark: "Map-ൽ അടയാളപ്പെടുത്തുക",
+        cont: "തുടരുക",
+        profHead: "വ്യക്തിഗത വിവരങ്ങൾ",
+        name: "പേര്",
+        gender: "ലിംഗഭേദം (പുരുഷൻ / സ്ത്രീ)",
+        male: "പുരുഷൻ",
+        female: "സ്ത്രീ",
+        other: "മറ്റുള്ളവ",
+        dob: "ജനനത്തീയതി",
+        phone: "മൊബൈൽ നമ്പർ",
+        addr: "വിലാസം",
+        email: "ഇമെയിൽ ഐഡി",
+        state: "സംസ്ഥാനം",
+        dist: "ജില്ല",
+        lic: "ഡ്രൈവിംഗ് ലൈസൻസ് നമ്പർ",
+        veh: "വാഹന നമ്പർ",
+        save: "സേവ് ചെയ്യുക",
+        pickup: "പിക്കപ്പ് ലൊക്കേഷൻ",
+        drop: "ഡ്രോപ്പ് ലൊക്കേഷൻ",
+        gmapPickup: "Google Maps-ൽ പിക്കപ്പ് തിരഞ്ഞെടുക്കുക",
+        gmapDrop: "Google Maps-ൽ ഡ്രോപ്പ് തിരഞ്ഞെടുക്കുക",
         curLoc: "നിലവിലെ സ്ഥലം",
-        mapPickup: "Map (ഇപ്പോൾ അടയാളപ്പെടുത്തുന്നത്: പിക്കപ്പ് ലൊക്കേഷൻ — Map-ൽ തൊടുക)",
-        mapDrop: "Map (ഇപ്പോൾ അടയാളപ്പെടുത്തുന്നത്: ഡ്രോപ്പ് ലൊക്കേഷൻ — Map-ൽ തൊടുക)",
+        tapMapHint: "Google Maps തുറക്കാൻ മാപ്പിൽ തൊടുക",
         fareLbl: "ഏകദേശ നിരക്ക്:",
-        fareNote: "ഈ നിരക്ക് സ്ഥിരമല്ല. ഇത് കൂടുകയോ കുറയുകയോ വരാം. കൃത്യമായ തുക നിങ്ങൾ ഡ്രൈവറുമായി സംസാരിക്കണം.",
-        confirmRate: "മുകളിലുള്ള ഏകദേശ നിരക്ക് ഞാൻ സ്ഥിരീകരിക്കുന്നു",
+        fareNote: "ഈ നിരക്ക് സ്ഥിരമല്ല. ഇത് കൂടുകയോ കുറയുകയോ വരാം. കൃത്യമായ തുക ഡ്രൈവറുമായി സംസാരിക്കണം.",
+        confirmRate: "ഏകദേശ നിരക്ക് ഞാൻ സ്ഥിരീകരിക്കുന്നു",
         bookBtn: "ബുക്ക് ചെയ്യുക",
-        activeCodeLbl: "ഓർഡർ ക്ലോസ് ആകുന്നത് വരെ ഈ കോഡ് നിലനിൽക്കും:",
-        closeTrip: "Close Trip"
+        codeLbl: "ഓർഡർ ക്ലോസ് ആകുന്നത് വരെ ഈ കോഡ് ഉണ്ടാകും:",
+        updLoc: "ലൊക്കേഷൻ അപ്ഡേറ്റ് ചെയ്യുക",
+        chkOrd: "പുതിയ ഓർഡർ പരിശോധിക്കുക",
+        closeTrip: "യാത്ര അവസാനിപ്പിക്കുക",
+        rateHead: "യാത്ര പൂർത്തിയായി — റേറ്റിംഗ് നൽകുക",
+        rideRate: "റൈഡ് റേറ്റിംഗ്:",
+        appRate: "ആപ്പ് റേറ്റിംഗ്:",
+        sendRate: "റേറ്റിംഗ് അയയ്ക്കുക"
+      },
+      te: {
+        label: "తెలుగు (Telugu)",
+        title: "నమ్మ ఊరు ఆటో",
+        loginHead: "మొబైల్ & WhatsApp OTP లాగిన్",
+        loginPhone: "మొబైల్ నంబర్",
+        checkPhone: "నంబర్ సరిచూడండి",
+        enteredNum: "మీరు నమోదు చేసిన నంబర్:",
+        confirmSub: "డ్రైవర్ సంప్రదించడానికి ఈ నంబర్ ఉపయోగించబడుతుంది.",
+        sendOtp: "సరే, OTP పంపండి",
+        editPhone: "నంబర్ మార్చండి",
+        otpLabel: "WhatsApp OTP నమోదు చేయండి",
+        verifyOtp: "OTP ధృవీకరించి కొనసాగండి",
+        roleHead: "మీరు ప్రయాణికులా లేదా డ్రైవరా?",
+        custRole: "ప్రయాణికుడు / కస్టమర్",
+        drvRole: "డ్రైవర్",
+        cont: "కొనసాగండి",
+        profHead: "వ్యక్తిగత వివరాలు",
+        name: "పేరు",
+        gender: "లింగం (పురుషుడు / స్త్రీ)",
+        male: "పురుషుడు",
+        female: "స్త్రీ",
+        other: "ఇతరులు",
+        dob: "పుట్టిన తేదీ",
+        phone: "మొబైల్ నంబర్",
+        addr: "చిరునామా",
+        email: "ఇమెయిల్ ఐడి",
+        state: "రాష్ట్రం",
+        dist: "జిల్లా",
+        lic: "డ్రైవింగ్ లైసెన్స్ నంబర్",
+        veh: "వాహన నంబర్",
+        save: "సేవ్ చేయండి",
+        pickup: "పికప్ లొకేషన్",
+        drop: "డ్రాప్ లొకేషన్",
+        gmapPickup: "Google Maps లో పికప్ ఎంచుకోండి",
+        gmapDrop: "Google Maps లో డ్రాప్ ఎంచుకోండి",
+        curLoc: "ప్రస్తుత స్థానం",
+        tapMapHint: "Google Maps తెరవడానికి మ్యాప్‌ను తాకండి",
+        fareLbl: "అంచనా ఛార్జీ:",
+        fareNote: "ఈ ఛార్జీ స్థిరమైనది కాదు. ఇది ఎక్కువ లేదా తక్కువ కావచ్చు. సరైన మొత్తాన్ని డ్రైవర్‌తో మాట్లాడుకోండి.",
+        confirmRate: "అంచనా ఛార్జీని నేను నిర్ధారిస్తున్నాను",
+        bookBtn: "బుక్ చేయండి",
+        codeLbl: "ఆర్డర్ ముగిసే వరకు ఈ కోడ్ ఉంటుంది:",
+        updLoc: "లొకేషన్ అప్‌డేట్ చేయండి",
+        chkOrd: "కొత్త ఆర్డర్ చూడండి",
+        closeTrip: "ట్రిప్ ముగించండి",
+        rateHead: "ప్రయాణం పూర్తయింది — రేటింగ్ ఇవ్వండి",
+        rideRate: "రైడ్ రేటింగ్:",
+        appRate: "యాప్ రేటింగ్:",
+        sendRate: "రేటింగ్ పంపండి"
+      },
+      kn: {
+        label: "ಕನ್ನಡ (Kannada)",
+        title: "ನಮ್ಮ ಊರು ಆಟೋ",
+        loginHead: "ಮೊಬೈಲ್ & WhatsApp OTP ಲಾಗಿನ್",
+        loginPhone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        checkPhone: "ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಿ",
+        enteredNum: "ನೀವು ನಮೂದಿಸಿದ ಸಂಖ್ಯೆ:",
+        confirmSub: "ಚಾಲಕರು ಸಂಪರ್ಕಿಸಲು ಈ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.",
+        sendOtp: "ಸರಿ, OTP ಕಳುಹಿಸಿ",
+        editPhone: "ಸಂಖ್ಯೆ ಬದಲಿಸಿ",
+        otpLabel: "WhatsApp OTP ನಮೂದಿಸಿ",
+        verifyOtp: "OTP ಪರಿಶೀಲಿಸಿ ಮುಂದುವರಿಯಿರಿ",
+        roleHead: "ನೀವು ಪ್ರಯಾಣಿಕರೇ ಅಥವಾ ಚಾಲಕರೇ?",
+        custRole: "ಪ್ರಯಾಣಿಕ / ಕಸ್ಟಮರ್",
+        drvRole: "ಚಾಲಕ (Driver)",
+        cont: "ಮುಂದುವರಿಯಿರಿ",
+        profHead: "ವೈಯಕ್ತಿಕ ವಿವರಗಳು",
+        name: "ಹೆಸರು",
+        gender: "ಲಿಂಗ (ಪುರುಷ / ಮಹಿಳೆ)",
+        male: "ಪುರುಷ",
+        female: "ಮಹಿಳೆ",
+        other: "ಇತರೆ",
+        dob: "ಜನ್ಮ ದಿನಾಂಕ",
+        phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        addr: "ವಿಳಾಸ",
+        email: "ಇಮೇಲ್ ಐಡಿ",
+        state: "ರಾಜ್ಯ",
+        dist: "ಜಿಲ್ಲೆ",
+        lic: "ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್ ಸಂಖ್ಯೆ",
+        veh: "ವಾಹನ ಸಂಖ್ಯೆ",
+        save: "ಉಳಿಸಿ",
+        pickup: "ಪಿಕಪ್ ಸ್ಥಳ",
+        drop: "ಡ್ರಾಪ್ ಸ್ಥಳ",
+        gmapPickup: "Google Maps ನಲ್ಲಿ ಪಿಕಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        gmapDrop: "Google Maps ನಲ್ಲಿ ಡ್ರಾಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        curLoc: "ಪ್ರಸ್ತುತ ಸ್ಥಳ",
+        tapMapHint: "Google Maps ತೆರೆಯಲು ನಕ್ಷೆಯನ್ನು ಸ್ಪರ್ಶಿಸಿ",
+        fareLbl: "ಅಂದಾಜು ದರ:",
+        fareNote: "ಈ ದರ ಸ್ಥಿರವಲ್ಲ. ಇದು ಹೆಚ್ಚು ಅಥವಾ ಕಡಿಮೆ ಆಗಬಹುದು. ನಿಖರ ಮೊತ್ತವನ್ನು ಚಾಲಕರೊಂದಿಗೆ ಮಾತನಾಡಿ.",
+        confirmRate: "ಅಂದಾಜು ದರವನ್ನು ನಾನು ದೃಢೀಕರಿಸುತ್ತೇನೆ",
+        bookBtn: "ಬುಕ್ ಮಾಡಿ",
+        codeLbl: "ಆರ್ಡರ್ ಮುಗಿಯುವವರೆಗೆ ಈ ಕೋಡ್ ಇರುತ್ತದೆ:",
+        updLoc: "ಸ್ಥಳ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
+        chkOrd: "ಹೊಸ ಆರ್ಡರ್ ಪರಿಶೀಲಿಸಿ",
+        closeTrip: "ಟ್ರಿಪ್ ಮುಗಿಸಿ",
+        rateHead: "ಪ್ರಯಾಣ ಮುಗಿದಿದೆ — ರೇಟಿಂಗ್ ನೀಡಿ",
+        rideRate: "ರೈಡ್ ರೇಟಿಂಗ್:",
+        appRate: "ಆಪ್ ರೇಟಿಂಗ್:",
+        sendRate: "ರೇಟಿಂಗ್ ಕಳುಹಿಸಿ"
       },
       en: {
+        label: "English",
         title: "Namma Ooru Auto",
-        sub: "நம்ம ஊரு ஆட்டோ",
         loginHead: "Mobile & WhatsApp OTP Login",
         loginPhone: "Mobile Number",
         checkPhone: "Verify Number",
-        confirmSendOtp: "Yes, Send OTP to This Number",
+        enteredNum: "Number entered:",
+        confirmSub: "Driver will contact this number.",
+        sendOtp: "Yes, Send OTP",
         editPhone: "Change Number",
         otpLabel: "Enter WhatsApp OTP",
         verifyOtp: "Verify OTP & Continue",
-        roleHead: "Are you a Customer / Passenger or Driver?",
+        roleHead: "Are you a Passenger or Driver?",
         custRole: "Passenger / Customer",
         drvRole: "Driver",
-        continueBtn: "Continue",
-        profileHead: "Personal Details",
-        nameLbl: "Name",
-        genderLbl: "Gender (Male / Female)",
-        dobLbl: "Date of Birth",
-        phoneLbl: "Mobile Number",
-        addrLbl: "Address",
-        emailLbl: "Email ID",
-        stateLbl: "State",
-        distLbl: "District",
-        licLbl: "Driving License Number",
-        vehLbl: "Vehicle Number",
-        saveBtn: "Save",
-        pickupLbl: "Pickup Location",
-        dropLbl: "Drop Location",
-        mapMark: "Mark on Map",
+        cont: "Continue",
+        profHead: "Personal Details",
+        name: "Name",
+        gender: "Gender (Male / Female)",
+        male: "Male",
+        female: "Female",
+        other: "Other",
+        dob: "Date of Birth",
+        phone: "Mobile Number",
+        addr: "Address",
+        email: "Email ID",
+        state: "State",
+        dist: "District",
+        lic: "Driving License Number",
+        veh: "Vehicle Number",
+        save: "Save",
+        pickup: "Pickup Location",
+        drop: "Drop Location",
+        gmapPickup: "Select Pickup in Google Maps",
+        gmapDrop: "Select Drop in Google Maps",
         curLoc: "Current Location",
-        mapPickup: "Map (Marking: PICKUP LOCATION — Tap on Map)",
-        mapDrop: "Map (Marking: DROP LOCATION — Tap on Map)",
+        tapMapHint: "Tap Map to open Google Maps",
         fareLbl: "Approximate Fare:",
         fareNote: "This fare is not fixed. It is negotiable and may be higher or lower. Please discuss the exact amount with the driver.",
-        confirmRate: "I confirm the approximate fare shown above",
+        confirmRate: "I confirm the approximate fare",
         bookBtn: "Book Now",
-        activeCodeLbl: "This code stays until the order is closed:",
-        closeTrip: "Close Trip"
+        codeLbl: "This code stays until order closes:",
+        updLoc: "Update Location",
+        chkOrd: "Check New Orders",
+        closeTrip: "Close Trip",
+        rateHead: "Ride Completed — Give Rating",
+        rideRate: "Ride Rating:",
+        appRate: "App Rating:",
+        sendRate: "Submit Rating"
+      },
+      bn: {
+        label: "বাংলা (Bengali)",
+        title: "নাম্মা উরু অটো",
+        loginHead: "মোবাইল ও WhatsApp OTP লগইন",
+        loginPhone: "মোবাইল নম্বর",
+        checkPhone: "নম্বর যাচাই করুন",
+        enteredNum: "আপনার দেওয়া নম্বর:",
+        confirmSub: "ড্রাইভার যোগাযোগের জন্য এই নম্বর ব্যবহার করবেন।",
+        sendOtp: "হ্যাঁ, OTP পাঠান",
+        editPhone: "নম্বর পরিবর্তন করুন",
+        otpLabel: "WhatsApp OTP দিন",
+        verifyOtp: "OTP যাচাই করে এগিয়ে যান",
+        roleHead: "আপনি যাত্রী নাকি ড্রাইভার?",
+        custRole: "যাত্রী / কাস্টমার",
+        drvRole: "ড্রাইভার",
+        cont: "এগিয়ে যান",
+        profHead: "ব্যক্তিগত তথ্য",
+        name: "নাম",
+        gender: "লিঙ্গ (পুরুষ / মহিলা)",
+        male: "পুরুষ",
+        female: "মহিলা",
+        other: "অন্যান্য",
+        dob: "জন্ম তারিখ",
+        phone: "মোবাইল নম্বর",
+        addr: "ঠিকানা",
+        email: "ইমেল আইডি",
+        state: "রাজ্য",
+        dist: "জেলা",
+        lic: "ড্রাইভিং লাইসেন্স নম্বর",
+        veh: "গাড়ির নম্বর",
+        save: "সেভ করুন",
+        pickup: "পিকআপ লোকেশন",
+        drop: "ড্রপ লোকেশন",
+        gmapPickup: "Google Maps-এ পিকআপ বাছুন",
+        gmapDrop: "Google Maps-এ ড্রপ বাছুন",
+        curLoc: "বর্তমান অবস্থান",
+        tapMapHint: "Google Maps খুলতে ম্যাপে টাচ করুন",
+        fareLbl: "আনুমানিক ভাড়া:",
+        fareNote: "এই ভাড়া স্থির নয়। এটি কম বা বেশি হতে পারে। সঠিক ভাড়া ড্রাইভারের সাথে কথা বলে ঠিক করুন।",
+        confirmRate: "আমি আনুমানিক ভাড়া নিশ্চিত করছি",
+        bookBtn: "বুক করুন",
+        codeLbl: "অর্ডার বন্ধ না হওয়া পর্যন্ত এই কোড থাকবে:",
+        updLoc: "লোকেশন আপডেট করুন",
+        chkOrd: "নতুন অর্ডার দেখুন",
+        closeTrip: "ট্রিপ বন্ধ করুন",
+        rateHead: "যাত্রা শেষ — রেটিং দিন",
+        rideRate: "রাইড রেটিং:",
+        appRate: "অ্যাপ রেটিং:",
+        sendRate: "রেটিং পাঠান"
+      },
+      mr: {
+        label: "मराठी (Marathi)",
+        title: "नम्मा ऊरू ऑटो",
+        loginHead: "मोबाईल आणि WhatsApp OTP लॉगिन",
+        loginPhone: "मोबाईल नंबर",
+        checkPhone: "नंबर तपासा",
+        enteredNum: "तुम्ही टाकलेला नंबर:",
+        confirmSub: "ड्रायव्हर संपर्कासाठी हाच नंबर वापरला जाईल.",
+        sendOtp: "होय, OTP पाठवा",
+        editPhone: "नंबर बदला",
+        otpLabel: "WhatsApp OTP टाका",
+        verifyOtp: "OTP तपासून पुढे जा",
+        roleHead: "तुम्ही प्रवासी आहात की ड्रायव्हर?",
+        custRole: "प्रवासी / कस्टमर",
+        drvRole: "ड्रायव्हर",
+        cont: "पुढे जा",
+        profHead: "वैयक्तिक माहिती",
+        name: "नाव",
+        gender: "लिंग (पुरुष / महिला)",
+        male: "पुरुष",
+        female: "महिला",
+        other: "इतर",
+        dob: "जन्मतारीख",
+        phone: "मोबाईल नंबर",
+        addr: "पत्ता",
+        email: "ईमेल आयडी",
+        state: "राज्य",
+        dist: "जिल्हा",
+        lic: "ड्रायव्हिंग लायसन्स नंबर",
+        veh: "गाडी नंबर",
+        save: "सेव्ह करा",
+        pickup: "पिकअप लोकेशन",
+        drop: "ड्रॉप लोकेशन",
+        gmapPickup: "Google Maps वर पिकअप निवडा",
+        gmapDrop: "Google Maps वर ड्रॉप निवडा",
+        curLoc: "सध्याचे ठिकाण",
+        tapMapHint: "Google Maps उघडण्यासाठी नकाशावर टच करा",
+        fareLbl: "अंदाजे भाडे:",
+        fareNote: "हे भाडे निश्चित नाही. ते कमी किंवा जास्त होऊ शकते. योग्य रकमेसाठी ड्रायव्हरशी बोला.",
+        confirmRate: "मी अंदाजे भाड्याची पुष्टी करतो",
+        bookBtn: "बुक करा",
+        codeLbl: "ऑर्डर बंद होईपर्यंत हा कोड राहील:",
+        updLoc: "लोकेशन अपडेट करा",
+        chkOrd: "नवीन ऑर्डर तपासा",
+        closeTrip: "ट्रिप बंद करा",
+        rateHead: "प्रवास पूर्ण — रेटिंग द्या",
+        rideRate: "राइड रेटिंग:",
+        appRate: "अ‍ॅप रेटिंग:",
+        sendRate: "रेटिंग पाठवा"
+      },
+      gu: {
+        label: "ગુજરાતી (Gujarati)",
+        title: "નમ્મા ઉરુ ઓટો",
+        loginHead: "મોબાઇલ અને WhatsApp OTP લોગિન",
+        loginPhone: "મોબાઇલ નંબર",
+        checkPhone: "નંબર ચકાસો",
+        enteredNum: "તમે દાખલ કરેલ નંબર:",
+        confirmSub: "ડ્રાઇવર સંપર્ક માટે આ નંબર વપરાશે.",
+        sendOtp: "હા, OTP મોકલો",
+        editPhone: "નંબર બદલો",
+        otpLabel: "WhatsApp OTP દાખલ કરો",
+        verifyOtp: "OTP ચકાસી આગળ વધો",
+        roleHead: "તમે મુસાફર છો કે ડ્રાઇવર?",
+        custRole: "મુસાફર / કસ્ટમર",
+        drvRole: "ડ્રાઇવર",
+        cont: "આગળ વધો",
+        profHead: "વ્યક્તિગત વિગતો",
+        name: "નામ",
+        gender: "જાતિ (પુરુષ / સ્ત્રી)",
+        male: "પુરુષ",
+        female: "સ્ત્રી",
+        other: "અન્ય",
+        dob: "જન્મ તારીખ",
+        phone: "મોબાઇલ નંબર",
+        addr: "સરનામું",
+        email: "ઇમેઇલ આઈડી",
+        state: "રાજ્ય",
+        dist: "જિલ્લો",
+        lic: "ડ્રાઇવિંગ લાયસન્સ નંબર",
+        veh: "વાહન નંબર",
+        save: "સેવ કરો",
+        pickup: "પિકઅપ લોકેશન",
+        drop: "ડ્રોપ લોકેશન",
+        gmapPickup: "Google Maps પર પિકઅપ પસંદ કરો",
+        gmapDrop: "Google Maps પર ડ્રોપ પસંદ કરો",
+        curLoc: "વર્તમાન સ્થાન",
+        tapMapHint: "Google Maps ખોલવા નકશા પર ટચ કરો",
+        fareLbl: "અંદાજિત ભાડું:",
+        fareNote: "આ ભાડું નિશ્ચિત નથી. તે વધુ કે ઓછું થઈ શકે છે. ચોક્કસ રકમ માટે ડ્રાઇવર સાથે વાત કરો.",
+        confirmRate: "હું અંદાજિત ભાડાની પુષ્ટિ કરું છું",
+        bookBtn: "બુક કરો",
+        codeLbl: "ઓર્ડર બંધ થાય ત્યાં સુધી આ કોડ રહેશે:",
+        updLoc: "લોકેશન અપડેટ કરો",
+        chkOrd: "નવો ઓર્ડર જુઓ",
+        closeTrip: "ટ્રિપ બંધ કરો",
+        rateHead: "મુસાફરી પૂર્ણ — રેટિંગ આપો",
+        rideRate: "રાઇડ રેટિંગ:",
+        appRate: "એપ રેટિંગ:",
+        sendRate: "રેટિંગ મોકલો"
+      },
+      pa: {
+        label: "ਪੰਜਾਬੀ (Punjabi)",
+        title: "ਨੰਮਾ ਊਰੂ ਆਟੋ",
+        loginHead: "ਮੋਬਾਈਲ ਅਤੇ WhatsApp OTP ਲੌਗਇਨ",
+        loginPhone: "ਮੋਬਾਈਲ ਨੰਬਰ",
+        checkPhone: "ਨੰਬਰ ਜਾਂਚੋ",
+        enteredNum: "ਤੁਹਾਡਾ ਦਰਜ ਨੰਬਰ:",
+        confirmSub: "ਡਰਾਈਵਰ ਸੰਪਰਕ ਲਈ ਇਹ ਨੰਬਰ ਵਰਤਿਆ ਜਾਵੇਗਾ।",
+        sendOtp: "ਹਾਂ, OTP ਭੇਜੋ",
+        editPhone: "ਨੰਬਰ ਬਦਲੋ",
+        otpLabel: "WhatsApp OTP ਦਰਜ ਕਰੋ",
+        verifyOtp: "OTP ਤਸਦੀਕ ਕਰਕੇ ਅੱਗੇ ਵਧੋ",
+        roleHead: "ਤੁਸੀਂ ਯਾਤਰੀ ਹੋ ਜਾਂ ਡਰਾਈਵਰ?",
+        custRole: "ਯਾਤਰੀ / ਕਸਟਮਰ",
+        drvRole: "ਡਰਾਈਵਰ",
+        cont: "ਅੱਗੇ ਵਧੋ",
+        profHead: "ਨਿੱਜੀ ਵੇਰਵੇ",
+        name: "ਨਾਮ",
+        gender: "ਲਿੰਗ (ਪੁਰਸ਼ / ਔਰਤ)",
+        male: "ਪੁਰਸ਼",
+        female: "ਔਰਤ",
+        other: "ਹੋਰ",
+        dob: "ਜਨਮ ਮਿਤੀ",
+        phone: "ਮੋਬਾਈਲ ਨੰਬਰ",
+        addr: "ਪਤਾ",
+        email: "ਈਮੇਲ ਆਈਡੀ",
+        state: "ਰਾਜ",
+        dist: "ਜ਼ਿਲ੍ਹਾ",
+        lic: "ਡਰਾਈਵਿੰਗ ਲਾਇਸੈਂਸ ਨੰਬਰ",
+        veh: "ਗੱਡੀ ਨੰਬਰ",
+        save: "ਸੇਵ ਕਰੋ",
+        pickup: "ਪਿਕਅੱਪ ਲੋਕੇਸ਼ਨ",
+        drop: "ਡ੍ਰੌਪ ਲੋਕੇਸ਼ਨ",
+        gmapPickup: "Google Maps 'ਤੇ ਪਿਕਅੱਪ ਚੁਣੋ",
+        gmapDrop: "Google Maps 'ਤੇ ਡ੍ਰੌਪ ਚੁਣੋ",
+        curLoc: "ਮੌਜੂਦਾ ਸਥਾਨ",
+        tapMapHint: "Google Maps ਖੋਲ੍ਹਣ ਲਈ ਨਕਸ਼ੇ ਨੂੰ ਛੂਹੋ",
+        fareLbl: "ਅੰਦਾਜ਼ਨ ਕਿਰਾਇਆ:",
+        fareNote: "ਇਹ ਕਿਰਾਇਆ ਪੱਕਾ ਨਹੀਂ ਹੈ। ਇਹ ਵੱਧ ਜਾਂ ਘੱਟ ਹੋ ਸਕਦਾ ਹੈ। ਸਹੀ ਰਕਮ ਲਈ ਡਰਾਈਵਰ ਨਾਲ ਗੱਲ ਕਰੋ।",
+        confirmRate: "ਮੈਂ ਅੰਦਾਜ਼ਨ ਕਿਰਾਏ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹਾਂ",
+        bookBtn: "ਬੁੱਕ ਕਰੋ",
+        codeLbl: "ਆਰਡਰ ਬੰਦ ਹੋਣ ਤੱਕ ਇਹ ਕੋਡ ਰਹੇਗਾ:",
+        updLoc: "ਲੋਕੇਸ਼ਨ ਅੱਪਡੇਟ ਕਰੋ",
+        chkOrd: "ਨਵਾਂ ਆਰਡਰ ਵੇਖੋ",
+        closeTrip: "ਟ੍ਰਿਪ ਬੰਦ ਕਰੋ",
+        rateHead: "ਯਾਤਰਾ ਪੂਰੀ — ਰੇਟਿੰਗ ਦਿਓ",
+        rideRate: "ਰਾਈਡ ਰੇਟਿੰਗ:",
+        appRate: "ਐਪ ਰੇਟਿੰਗ:",
+        sendRate: "ਰੇਟਿੰਗ ਭੇਜੋ"
+      },
+      or: {
+        label: "ଓଡ଼ିଆ (Odia)",
+        title: "ନମ୍ମା ଉରୁ ଅଟୋ",
+        loginHead: "ମୋବାଇଲ୍ ଓ WhatsApp OTP ଲগଇନ୍",
+        loginPhone: "ମୋବାଇଲ୍ ନମ୍ବର",
+        checkPhone: "ନମ୍ବର ଯାଞ୍ଚ କରନ୍ତୁ",
+        enteredNum: "ଆପଣ ଦେଇଥିବା ନମ୍ବର:",
+        confirmSub: "ଡ୍ରାଇଭର ଯୋଗାଯୋଗ ପାଇଁ ଏହି ନମ୍ବର ବ୍ୟବହାର ହେବ।",
+        sendOtp: "ହଁ, OTP ପଠାନ୍ତୁ",
+        editPhone: "ନମ୍ବର ବଦଳାନ୍ତୁ",
+        otpLabel: "WhatsApp OTP ଦିଅନ୍ତୁ",
+        verifyOtp: "OTP ଯାଞ୍ଚ କରି ଆଗକୁ ଯାଆନ୍ତୁ",
+        roleHead: "ଆପଣ ଯାତ୍ରୀ ନା ଡ୍ରାଇଭର?",
+        custRole: "ଯାତ୍ରୀ / କଷ୍ଟମର",
+        drvRole: "ଡ୍ରାଇଭର",
+        cont: "ଆଗକୁ ଯାଆନ୍ତୁ",
+        profHead: "ବ୍ୟକ୍ତିଗତ ବିବରଣୀ",
+        name: "ନାମ",
+        gender: "ଲିଙ୍ଗ (ପୁରୁଷ / ମହିଳା)",
+        male: "ପୁରୁଷ",
+        female: "ମହିଳା",
+        other: "ଅନ୍ୟାନ୍ୟ",
+        dob: "ଜନ୍ମ ତାରିଖ",
+        phone: "ମୋବାଇଲ୍ ନମ୍ବର",
+        addr: "ଠିକଣା",
+        email: "ଇମେଲ୍ ଆଇଡି",
+        state: "ରାଜ୍ୟ",
+        dist: "ଜିଲ୍ଲା",
+        lic: "ଡ୍ରାଇଭିଂ ଲାଇସେନ୍ସ ନମ୍ବର",
+        veh: "ଗାଡ଼ି ନମ୍ବର",
+        save: "ସେଭ୍ କରନ୍ତୁ",
+        pickup: "ପିକଅପ୍ ଲୋକେସନ୍",
+        drop: "ଡ୍ରପ୍ ଲୋକେସନ୍",
+        gmapPickup: "Google Maps ରେ ପିକଅପ୍ ବାଛନ୍ତୁ",
+        gmapDrop: "Google Maps ରେ ଡ୍ରପ୍ ବାଛନ୍ତୁ",
+        curLoc: "ବର୍ତ୍ତମାନ ସ୍ଥାନ",
+        tapMapHint: "Google Maps ଖୋଲିବାକୁ ମ୍ୟାପ୍ ଛୁଅନ୍ତୁ",
+        fareLbl: "ଆନୁମାନିକ ଭଡ଼ା:",
+        fareNote: "ଏହି ଭଡ଼ା ସ୍ଥିର ନୁହେଁ। ଏହା କମ୍ କିମ୍ବା ବେଶୀ ହୋଇପାରେ। ସଠିକ୍ ଭଡ଼ା ପାଇଁ ଡ୍ରାଇଭରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ।",
+        confirmRate: "ମୁଁ ଆନୁମାନିକ ଭଡ଼ା ନିଶ୍ଚିତ କରୁଛି",
+        bookBtn: "ବୁକ୍ କରନ୍ତୁ",
+        codeLbl: "ଅର୍ଡର ବନ୍ଦ ହେବା ପର୍ଯ୍ୟନ୍ତ ଏହି କୋଡ୍ ରହିବ:",
+        updLoc: "ଲୋକେସନ୍ ଅପଡେଟ୍ କରନ୍ତୁ",
+        chkOrd: "ନୂଆ ଅର୍ଡର ଦେଖନ୍ତୁ",
+        closeTrip: "ଟ୍ରିପ୍ ବନ୍ଦ କରନ୍ତୁ",
+        rateHead: "ଯାତ୍ରା ଶେଷ — ରେଟିଂ ଦିଅନ୍ତୁ",
+        rideRate: "ରାଇଡ୍ ରେଟିଂ:",
+        appRate: "ଆପ୍ ରେଟିଂ:",
+        sendRate: "ରେଟିଂ ପଠାନ୍ତୁ"
+      },
+      as: {
+        label: "অসমীয়া (Assamese)",
+        title: "নাম্মা উৰু অটো",
+        loginHead: "মবাইল আৰু WhatsApp OTP লগইন",
+        loginPhone: "মবাইল নম্বৰ",
+        checkPhone: "নম্বৰ পৰীক্ষা কৰক",
+        enteredNum: "আপুনি দিয়া নম্বৰ:",
+        confirmSub: "ড্ৰাইভাৰে যোগাযোগ কৰিবলৈ এই নম্বৰ ব্যৱহাৰ কৰিব।",
+        sendOtp: "হয়, OTP পঠিয়াওক",
+        editPhone: "নম্বৰ সলনি কৰক",
+        otpLabel: "WhatsApp OTP দিয়ক",
+        verifyOtp: "OTP পৰীক্ষা কৰি আগবাঢ়ক",
+        roleHead: "আপুনি যাত্ৰী নে ড্ৰাইভাৰ?",
+        custRole: "যাত্ৰী / কাস্টমাৰ",
+        drvRole: "ড্ৰাইভাৰ",
+        cont: "আগবাঢ়ক",
+        profHead: "ব্যক্তিগত তথ্য",
+        name: "নাম",
+        gender: "লিংগ (পুৰুষ / মহিলা)",
+        male: "পুৰুষ",
+        female: "মহিলা",
+        other: "অন্যান্য",
+        dob: "জন্ম তাৰিখ",
+        phone: "মবাইল নম্বৰ",
+        addr: "ঠিকনা",
+        email: "ইমেইল আইডি",
+        state: "ৰাজ্য",
+        dist: "জিলা",
+        lic: "ড্ৰাইভিং লাইচেন্স নম্বৰ",
+        veh: "গাড়ীৰ নম্বৰ",
+        save: "ছেভ কৰক",
+        pickup: "পিকআপ লোকেচন",
+        drop: "ড্ৰপ লোকেচন",
+        gmapPickup: "Google Maps-ত পিকআপ বাছক",
+        gmapDrop: "Google Maps-ত ড্ৰপ বাছক",
+        curLoc: "বৰ্তমান স্থান",
+        tapMapHint: "Google Maps খুলিবলৈ মেপত স্পৰ্শ কৰক",
+        fareLbl: "আনুমানিক ভাড়া:",
+        fareNote: "এই ভাড়া স্থিৰ নহয়। ই কম বা বেছি হ'ব পাৰে। সঠিক ভাড়াৰ বাবে ড্ৰাইভাৰৰ সৈতে কথা পাতক।",
+        confirmRate: "মই আনুমানিক ভাড়া নিশ্চিত কৰিছো",
+        bookBtn: "বুক কৰক",
+        codeLbl: "অৰ্ডাৰ বন্ধ নোহোৱালৈকে এই ক'ড থাকিব:",
+        updLoc: "লোকেচন আপডেট কৰক",
+        chkOrd: "নতুন অৰ্ডাৰ চাওক",
+        closeTrip: "ট্ৰিপ বন্ধ কৰক",
+        rateHead: "যাত্ৰা সমাপ্ত — ৰেটিং দিয়ক",
+        rideRate: "ৰাইড ৰেটিং:",
+        appRate: "এপ ৰেটিং:",
+        sendRate: "ৰেটিং পঠিয়াওক"
+      },
+      ur: {
+        label: "اردو (Urdu)",
+        title: "نما اوورو آٹو",
+        loginHead: "موبائل اور WhatsApp OTP لاگ ان",
+        loginPhone: "موبائل نمبر",
+        checkPhone: "نمبر چیک کریں",
+        enteredNum: "آپ کا درج کردہ نمبر:",
+        confirmSub: "ڈرائیور رابطے کے لیے یہی نمبر استعمال کرے گا۔",
+        sendOtp: "ہاں، OTP بھیجیں",
+        editPhone: "نمبر تبدیل کریں",
+        otpLabel: "WhatsApp OTP درج کریں",
+        verifyOtp: "OTP تصدیق کریں اور آگے بڑھیں",
+        roleHead: "کیا آپ مسافر ہیں یا ڈرائیور؟",
+        custRole: "مسافر / کسٹمر",
+        drvRole: "ڈرائیور",
+        cont: "آگے بڑھیں",
+        profHead: "ذاتی تفصیلات",
+        name: "نام",
+        gender: "جنس (مرد / عورت)",
+        male: "مرد",
+        female: "عورت",
+        other: "دیگر",
+        dob: "تاریخ پیدائش",
+        phone: "موبائل نمبر",
+        addr: "پتہ",
+        email: "ای میل آئی ڈی",
+        state: "ریاست",
+        dist: "ضلع",
+        lic: "ڈرائیونگ لائسنس نمبر",
+        veh: "گاڑی نمبر",
+        save: "محفوظ کریں",
+        pickup: "پک اپ لوکیشن",
+        drop: "ڈراپ لوکیشن",
+        gmapPickup: "Google Maps پر پک اپ منتخب کریں",
+        gmapDrop: "Google Maps پر ڈراپ منتخب کریں",
+        curLoc: "موجودہ مقام",
+        tapMapHint: "Google Maps کھولنے کے لیے نقشے کو چھوئیں",
+        fareLbl: "اندازاً کرایہ:",
+        fareNote: "یہ کرایہ طے شدہ نہیں ہے۔ یہ کم یا زیادہ ہو سکتا ہے۔ صحیح رقم کے لیے ڈرائیور سے بات کریں۔",
+        confirmRate: "میں اندازاً کرایہ کی تصدیق کرتا ہوں",
+        bookBtn: "بک کریں",
+        codeLbl: "آرڈر بند ہونے تک یہ کوڈ رہے گا:",
+        updLoc: "لوکیشن اپڈیٹ کریں",
+        chkOrd: "نیا آرڈر دیکھیں",
+        closeTrip: "ٹرپ بند کریں",
+        rateHead: "سفر مکمل — ریٹنگ دیں",
+        rideRate: "رائیڈ ریٹنگ:",
+        appRate: "ایپ ریٹنگ:",
+        sendRate: "ریٹنگ بھیجیں"
+      },
+      ks: {
+        label: "कश्मीरी (Kashmiri)",
+        title: "نما اوورو آٹو",
+        loginHead: "موبائل تہٕ WhatsApp OTP لاگ ان",
+        loginPhone: "موبائل نمبر",
+        checkPhone: "نمبر چیک کٔریو",
+        enteredNum: "تُہند نمبر:",
+        confirmSub: "ڈرائیور رابطہ خٲطرٕ یہِ نمبر اِستعمال کرِ۔",
+        sendOtp: "آ، OTP سوزِیو",
+        editPhone: "نمبر بدلاوِیو",
+        otpLabel: "WhatsApp OTP دِیو",
+        verifyOtp: "OTP تصدیق کٔریو",
+        roleHead: "تُہؠ چھِو مسافر یا ڈرائیور؟",
+        custRole: "مسافر / کسٹمر",
+        drvRole: "ڈرائیور",
+        cont: "برونٹھ پکیو",
+        profHead: "ذاتی تفصیل",
+        name: "ناو",
+        gender: "جنس",
+        male: "مرد",
+        female: "زنان",
+        other: "باقی",
+        dob: "تاریخ پیدائش",
+        phone: "موبائل نمبر",
+        addr: "پتہ",
+        email: "ای میل",
+        state: "ریاست",
+        dist: "ضلع",
+        lic: "لائسنس نمبر",
+        veh: "گاڑی نمبر",
+        save: "محفوظ کٔریو",
+        pickup: "پک اپ لوکیشن",
+        drop: "ڈراپ لوکیشن",
+        gmapPickup: "Google Maps پؠٹھ پک اپ ژٲریو",
+        gmapDrop: "Google Maps پؠٹھ ڈراپ ژٲریو",
+        curLoc: "موجودہ جاے",
+        tapMapHint: "Google Maps کھولنہٕ خٲطرٕ نقشہ دباوِیو",
+        fareLbl: "اندازاً کرایہ:",
+        fareNote: "یہِ کرایہ طے شدہ چھُنہٕ۔ صحیح رقم خٲطرٕ ڈرائیورس سۭتؠ کتھ کٔریو۔",
+        confirmRate: "بہٕ چھُس کرایہ تصدیق کران",
+        bookBtn: "بک کٔریو",
+        codeLbl: "آرڈر بند گژھنہٕ تام یہِ کوڈ روزِ:",
+        updLoc: "لوکیشن اپڈیٹ کٔریو",
+        chkOrd: "نٔو آرڈر وُچھِیو",
+        closeTrip: "ٹرپ بند کٔریو",
+        rateHead: "سفر مکمل — ریٹنگ دِیو",
+        rideRate: "رائیڈ ریٹنگ:",
+        appRate: "ایپ ریٹنگ:",
+        sendRate: "ریٹنگ سوزِیو"
+      },
+      kok: {
+        label: "कोंकणी (Konkani)",
+        title: "नम्मा ऊरू ऑटो",
+        loginHead: "मोबाईल आनी WhatsApp OTP लॉगिन",
+        loginPhone: "मोबाईल नंबर",
+        checkPhone: "नंबर तपासात",
+        enteredNum: "तुमी घाल्लो नंबर:",
+        confirmSub: "ड्रायव्हर संपर्काखातीर हो नंबर वापरतलो.",
+        sendOtp: "हय, OTP धाडात",
+        editPhone: "नंबर बदलात",
+        otpLabel: "WhatsApp OTP घालात",
+        verifyOtp: "OTP तपासून मुखार वचात",
+        roleHead: "तुमी प्रवासी काय ड्रायव्हर?",
+        custRole: "प्रवासी / कस्टमर",
+        drvRole: "ड्रायव्हर",
+        cont: "मुखार वचात",
+        profHead: "वैयक्तिक म्हायती",
+        name: "नांव",
+        gender: "लिंग (दादलो / बायल)",
+        male: "दादलो",
+        female: "बायल",
+        other: "हेर",
+        dob: "जल्म तारीख",
+        phone: "मोबाईल नंबर",
+        addr: "पत्तो",
+        email: "ईमेल आयडी",
+        state: "राज्य",
+        dist: "जिल्हो",
+        lic: "ड्रायव्हिंग लायसन्स नंबर",
+        veh: "गाडी नंबर",
+        save: "सेव्ह करात",
+        pickup: "पिकअप लोकेशन",
+        drop: "ड्रॉप लोकेशन",
+        gmapPickup: "Google Maps चेर पिकअप निवडात",
+        gmapDrop: "Google Maps चेर ड्रॉप निवडात",
+        curLoc: "सद्याचो जागो",
+        tapMapHint: "Google Maps उगडपाक नकाशाचेर स्पर्श करात",
+        fareLbl: "अंदाजे भाडें:",
+        fareNote: "हें भाडें निश्चित ना. तें उणें वा चड जावं येता. योग्य रकमेखातीर ड्रायव्हराकडेन उलयत.",
+        confirmRate: "हांव अंदाजे भाड्याची खात्री करतां",
+        bookBtn: "बुक करात",
+        codeLbl: "ऑर्डर बंद जायसर हो कोड उरतलो:",
+        updLoc: "लोकेशन अपडेट करात",
+        chkOrd: "नवी ऑर्डर पळयात",
+        closeTrip: "ट्रिप बंद करात",
+        rateHead: "प्रवास सोंपलो — रेटिंग दियात",
+        rideRate: "राइड रेटिंग:",
+        appRate: "अ‍ॅप रेटिंग:",
+        sendRate: "रेटिंग धाडात"
+      },
+      ne: {
+        label: "नेपाली (Nepali)",
+        title: "नम्मा ऊरू अटो",
+        loginHead: "मोबाइल र WhatsApp OTP लगइन",
+        loginPhone: "मोबाइल नम्बर",
+        checkPhone: "नम्बर जाँच्नुहोस्",
+        enteredNum: "तपाईंले राख्नुभएको नम्बर:",
+        confirmSub: "ड्राइभर सम्पर्कको लागि यही नम्बर प्रयोग हुनेछ।",
+        sendOtp: "हो, OTP पठाउनुहोस्",
+        editPhone: "नम्बर सच्याउनुहोस्",
+        otpLabel: "WhatsApp OTP राख्नुहोस्",
+        verifyOtp: "OTP प्रमाणित गरी अघि बढ्नुहोस्",
+        roleHead: "तपाईं यात्रु हो कि ड्राइभर?",
+        custRole: "यात्रु / कस्टमर",
+        drvRole: "ड्राइभर",
+        cont: "अघि बढ्नुहोस्",
+        profHead: "व्यक्तिगत विवरण",
+        name: "नाम",
+        gender: "लिङ्ग (पुरुष / महिला)",
+        male: "पुरुष",
+        female: "महिला",
+        other: "अन्य",
+        dob: "जन्म मिति",
+        phone: "मोबाइल नम्बर",
+        addr: "ठेगाना",
+        email: "इमेल आईडी",
+        state: "राज्य",
+        dist: "जिल्ला",
+        lic: "ड्राइभिङ लाइसेन्स नम्बर",
+        veh: "गाडी नम्बर",
+        save: "सेभ गर्नुहोस्",
+        pickup: "पिकअप स्थान",
+        drop: "ड्रप स्थान",
+        gmapPickup: "Google Maps मा पिकअप छान्नुहोस्",
+        gmapDrop: "Google Maps मा ड्रप छान्नुहोस्",
+        curLoc: "हालको स्थान",
+        tapMapHint: "Google Maps खोल्न नक्सामा छुनुहोस्",
+        fareLbl: "अनुमानित भाडा:",
+        fareNote: "यो भाडा निश्चित होइन। यो घटी वा बढी हुन सक्छ। सही रकमको लागि ड्राइभरसँग कुरा गर्नुहोस्।",
+        confirmRate: "म अनुमानित भाडा पुष्टि गर्दछु",
+        bookBtn: "बुक गर्नुहोस्",
+        codeLbl: "अर्डर बन्द नभएसम्म यो कोड रहनेछ:",
+        updLoc: "स्थान अपडेट गर्नुहोस्",
+        chkOrd: "नयाँ अर्डर हेर्नुहोस्",
+        closeTrip: "ट्रिप बन्द गर्नुहोस्",
+        rateHead: "यात्रा समाप्त — रेटिङ दिनुहोस्",
+        rideRate: "राइड रेटिङ:",
+        appRate: "एप रेटिङ:",
+        sendRate: "रेटिङ पठाउनुहोस्"
+      },
+      sa: {
+        label: "संस्कृतम् (Sanskrit)",
+        title: "नम्मा ऊरु यानम्",
+        loginHead: "दूरवाणी तथा WhatsApp OTP प्रवेशः",
+        loginPhone: "दूरवाणी सङ्ख्या",
+        checkPhone: "सङ्ख्यां परीक्षताम्",
+        enteredNum: "भवता प्रविष्टा सङ्ख्या:",
+        confirmSub: "चालक-सम्पर्काय एषा सङ्ख्या उपयुज्यते।",
+        sendOtp: "आम्, OTP प्रेष्यताम्",
+        editPhone: "सङ्ख्यां परिवर्तयताम्",
+        otpLabel: "WhatsApp OTP प्रविशतु",
+        verifyOtp: "OTP सत्याप्य अग्रे गच्छतु",
+        roleHead: "भवान् यात्री अथवा चालकः?",
+        custRole: "यात्री / ग्राहकः",
+        drvRole: "चालकः",
+        cont: "अग्रे गच्छतु",
+        profHead: "व्यक्तिगत विवरणम्",
+        name: "नाम",
+        gender: "लिङ्गम् (पुरुषः / महिला)",
+        male: "पुरुषः",
+        female: "महिला",
+        other: "अन्यत्",
+        dob: "जन्मतिथिः",
+        phone: "दूरवाणी सङ्ख्या",
+        addr: "सङ्केतः (Address)",
+        email: "ईमेल सङ्केतः",
+        state: "राज्यम्",
+        dist: "मण्डलम् (District)",
+        lic: "चालक-अनुज्ञापत्र-सङ्ख्या",
+        veh: "वाहन-सङ्ख्या",
+        save: "रक्षतु",
+        pickup: "आरोहण-स्थानम् (Pickup)",
+        drop: "अवरोहण-स्थानम् (Drop)",
+        gmapPickup: "Google Maps मध्ये आरोहण-स्थानं चिनोतु",
+        gmapDrop: "Google Maps मध्ये अवरोहण-स्थानं चिनोतु",
+        curLoc: "वर्तमान-स्थानम्",
+        tapMapHint: "Google Maps उद्घाटयितुं मानचित्रं स्पृशतु",
+        fareLbl: "अनुमानितं भाटकम्:",
+        fareNote: "एतत् भाटकं स्थिरं नास्ति। न्यूनाधिकं भवितुम् अर्हति। उचित-मूल्याय चालकेन सह वदतु।",
+        confirmRate: "अनुमानितं भाटकं स्वीकरोमि",
+        bookBtn: "आरक्षणं करोतु",
+        codeLbl: "आदेश-समाप्तिपर्यन्तम् एषः सङ्केतः तिष्ठति:",
+        updLoc: "स्थानम् अद्यतनीकरोतु",
+        chkOrd: "नूतनम् आदेशं पश्यतु",
+        closeTrip: "यात्रां समापयतु",
+        rateHead: "यात्रा समाप्ता — मूल्याङ्कनं ददातु",
+        rideRate: "यात्रा-मूल्याङ्कनम्:",
+        appRate: "अ‍ॅप-मूल्याङ्कनम्:",
+        sendRate: "मूल्याङ्कनं प्रेषयतु"
+      },
+      sd: {
+        label: "सिन्धी (Sindhi)",
+        title: "نما اوورو آٽو",
+        loginHead: "موبائيل ۽ WhatsApp OTP لاگ ان",
+        loginPhone: "موبائيل نمبر",
+        checkPhone: "نمبر چيڪ ڪريو",
+        enteredNum: "توهان جو لکيل نمبر:",
+        confirmSub: "ڊرائيور رابطي لاءِ هي نمبر استعمال ٿيندو.",
+        sendOtp: "ها، OTP موڪليو",
+        editPhone: "نمبر تبديل ڪريو",
+        otpLabel: "WhatsApp OTP لکو",
+        verifyOtp: "OTP تصديق ڪري اڳتي وڌو",
+        roleHead: "توهان مسافر آهيو يا ڊرائيور؟",
+        custRole: "مسافر / ڪسٽمر",
+        drvRole: "ڊرائيور",
+        cont: "اڳتي وڌو",
+        profHead: "ذاتي تفصيل",
+        name: "نالو",
+        gender: "جنس (مرد / عورت)",
+        male: "مرد",
+        female: "عورت",
+        other: "ٻيو",
+        dob: "ڄمڻ جي تاريخ",
+        phone: "موبائيل نمبر",
+        addr: "پتو",
+        email: "اي ميل آءِ ڊي",
+        state: "رياست",
+        dist: "ضلعو",
+        lic: "ڊرائيونگ لائسنس نمبر",
+        veh: "گاڏي نمبر",
+        save: "محفوظ ڪريو",
+        pickup: "پڪ اپ لوڪيشن",
+        drop: "ڊراپ لوڪيشن",
+        gmapPickup: "Google Maps تي پڪ اپ چونڊيو",
+        gmapDrop: "Google Maps تي ڊراپ چونڊيو",
+        curLoc: "موجوده جڳھ",
+        tapMapHint: "Google Maps کولڻ لاءِ نقشي کي ڇهو",
+        fareLbl: "اندازي مطابق ڀاڙو:",
+        fareNote: "هي ڀاڙو مقرر ناهي. گهٽ يا وڌ ٿي سگهي ٿو. صحيح رقم لاءِ ڊرائيور سان ڳالهايو.",
+        confirmRate: "مان اندازي ڀاڙي جي تصديق ڪريان ٿو",
+        bookBtn: "بڪ ڪريو",
+        codeLbl: "آرڊر بند ٿيڻ تائين هي ڪوڊ رهندو:",
+        updLoc: "لوڪيشن اپڊيٽ ڪريو",
+        chkOrd: "نئون آرڊر ڏسو",
+        closeTrip: "ٽرپ بند ڪريو",
+        rateHead: "سفر مڪمل — ريٽنگ ڏيو",
+        rideRate: "رائيڊ ريٽنگ:",
+        appRate: "ايپ ريٽنگ:",
+        sendRate: "ريٽنگ موڪليو"
       }
     };
 
-    function getPack(code) {
-      return I18N[code] || I18N.en;
-    }
-
     const langSelect = document.getElementById("langSelect");
-    INDIAN_18_LANGUAGES.forEach((item, idx) => {
+    Object.keys(LANGUAGES_18).forEach((code, idx) => {
       const opt = document.createElement("option");
-      opt.value = item.code;
-      opt.textContent = item.label;
+      opt.value = code;
+      opt.textContent = LANGUAGES_18[code].label;
       if (idx === 0) opt.selected = true;
       langSelect.appendChild(opt);
     });
 
-    function applyLanguageToAllUI(code) {
-      const p = getPack(code);
-      const langObj = INDIAN_18_LANGUAGES.find((x) => x.code === code) || INDIAN_18_LANGUAGES[0];
+    function t(key) {
+      const code = langSelect.value || "ta";
+      return (LANGUAGES_18[code] && LANGUAGES_18[code][key]) || LANGUAGES_18.en[key] || key;
+    }
+
+    function applyFullLanguage(code) {
+      const d = LANGUAGES_18[code] || LANGUAGES_18.ta;
       document.documentElement.lang = code;
-      document.getElementById("appTitle").textContent = p.title;
-      document.getElementById("appSub").textContent = `${p.sub} • ${langObj.label}`;
-      document.getElementById("loginHeading").textContent = p.loginHead;
-      document.getElementById("lblLoginPhone").textContent = p.loginPhone;
-      document.getElementById("btnCheckPhone").textContent = p.checkPhone;
-      document.getElementById("btnConfirmSendOtp").textContent = p.confirmSendOtp;
-      document.getElementById("btnEditPhone").textContent = p.editPhone;
-      document.getElementById("lblOtpInput").textContent = p.otpLabel;
-      document.getElementById("btnVerifyOtp").textContent = p.verifyOtp;
-      document.getElementById("roleHeading").textContent = p.roleHead;
-      document.getElementById("chooseCustomerCard").textContent = p.custRole;
-      document.getElementById("chooseDriverCard").textContent = p.drvRole;
-      document.getElementById("btnRoleContinue").textContent = p.continueBtn;
-      document.getElementById("profileHeading").textContent = p.profileHead;
-      document.getElementById("lblProfName").textContent = p.nameLbl;
-      document.getElementById("lblProfGender").textContent = p.genderLbl;
-      document.getElementById("lblProfDob").textContent = p.dobLbl;
-      document.getElementById("lblProfPhone").textContent = p.phoneLbl;
-      document.getElementById("lblProfAddress").textContent = p.addrLbl;
-      document.getElementById("lblProfEmail").textContent = p.emailLbl;
-      document.getElementById("lblProfState").textContent = p.stateLbl;
-      document.getElementById("lblProfDistrict").textContent = p.distLbl;
-      document.getElementById("lblProfLicense").textContent = p.licLbl;
-      document.getElementById("lblProfVehicle").textContent = p.vehLbl;
-      document.getElementById("btnSaveProfile").textContent = p.saveBtn;
-      document.getElementById("lblPickup").textContent = p.pickupLbl;
-      document.getElementById("lblDrop").textContent = p.dropLbl;
-      document.getElementById("btnMapPickup").textContent = p.mapMark;
-      document.getElementById("btnMapDrop").textContent = p.mapMark;
-      document.getElementById("btnCurrentLoc").textContent = p.curLoc;
-      document.getElementById("lblApproxFare").innerHTML = `<b>${p.fareLbl}</b>`;
-      document.getElementById("fareDisclaimerText").textContent = p.fareNote;
-      document.getElementById("lblConfirmRate").textContent = p.confirmRate;
-      document.getElementById("btnBookNow").textContent = p.bookBtn;
-      document.getElementById("lblActiveCode").textContent = p.activeCodeLbl;
-      document.getElementById("closeTripBtn").textContent = p.closeTrip;
-      setMapModeLabel(activeMapTarget);
+      document.getElementById("appTitle").textContent = d.title;
+      document.getElementById("appSub").textContent = `Namma Ooru Auto • ${d.label}`;
+      document.getElementById("loginHeading").textContent = d.loginHead;
+      document.getElementById("lblLoginPhone").textContent = d.loginPhone;
+      document.getElementById("btnCheckPhone").textContent = d.checkPhone;
+      document.getElementById("lblEnteredNum").textContent = d.enteredNum;
+      document.getElementById("confirmPhoneSub").textContent = d.confirmSub;
+      document.getElementById("btnConfirmSendOtp").textContent = d.sendOtp;
+      document.getElementById("btnEditPhone").textContent = d.editPhone;
+      document.getElementById("lblOtpInput").textContent = d.otpLabel;
+      document.getElementById("btnVerifyOtp").textContent = d.verifyOtp;
+      document.getElementById("roleHeading").textContent = d.roleHead;
+      document.getElementById("chooseCustomerCard").textContent = d.custRole;
+      document.getElementById("chooseDriverCard").textContent = d.drvRole;
+      document.getElementById("btnRoleContinue").textContent = d.cont;
+      document.getElementById("profileHeading").textContent = d.profHead;
+      document.getElementById("lblProfName").textContent = d.name;
+      document.getElementById("lblProfGender").textContent = d.gender;
+      document.getElementById("optMale").textContent = d.male;
+      document.getElementById("optFemale").textContent = d.female;
+      document.getElementById("optOther").textContent = d.other;
+      document.getElementById("lblProfDob").textContent = d.dob;
+      document.getElementById("lblProfPhone").textContent = d.phone;
+      document.getElementById("lblProfAddress").textContent = d.addr;
+      document.getElementById("lblProfEmail").textContent = d.email;
+      document.getElementById("lblProfState").textContent = d.state;
+      document.getElementById("lblProfDistrict").textContent = d.dist;
+      document.getElementById("lblProfLicense").textContent = d.lic;
+      document.getElementById("lblProfVehicle").textContent = d.veh;
+      document.getElementById("btnSaveProfile").textContent = d.save;
+      document.getElementById("lblPickup").textContent = d.pickup;
+      document.getElementById("lblDrop").textContent = d.drop;
+      document.getElementById("btnGoogleMapPickup").textContent = d.gmapPickup;
+      document.getElementById("btnGoogleMapDrop").textContent = d.gmapDrop;
+      document.getElementById("btnCurrentLoc").textContent = d.curLoc;
+      document.getElementById("mapTargetLabel").textContent = d.tapMapHint;
+      document.getElementById("lblApproxFare").innerHTML = `<b>${d.fareLbl}</b>`;
+      document.getElementById("fareDisclaimerText").textContent = d.fareNote;
+      document.getElementById("lblConfirmRate").textContent = d.confirmRate;
+      document.getElementById("btnBookNow").textContent = d.bookBtn;
+      document.getElementById("lblActiveCode").textContent = d.codeLbl;
+      document.getElementById("btnUpdateDrvLoc").textContent = d.updLoc;
+      document.getElementById("btnRefreshOrders").textContent = d.chkOrd;
+      document.getElementById("closeTripBtn").textContent = d.closeTrip;
+      document.getElementById("ratingHeading").textContent = d.rateHead;
+      document.getElementById("lblRideRate").textContent = d.rideRate;
+      document.getElementById("lblAppRate").textContent = d.appRate;
+      document.getElementById("btnSubmitRating").textContent = d.sendRate;
+      document.getElementById("custBadge").textContent = d.custRole;
+      document.getElementById("drvBadge").textContent = d.drvRole;
       localStorage.setItem("noa_lang_code", code);
     }
 
-    langSelect.addEventListener("change", (e) => applyLanguageToAllUI(e.target.value));
+    langSelect.addEventListener("change", (e) => applyFullLanguage(e.target.value));
 
     // All Indian States/UTs & All Districts (Tamil Nadu = all 38 districts)
     const ALL_STATES_DISTRICTS = {
@@ -669,59 +1452,6 @@
         "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram",
         "West Godavari", "YSR Kadapa"
       ],
-      "Arunachal Pradesh": [
-        "Anjaw", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle",
-        "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley",
-        "Lower Siang", "Lower Subansiri", "Namsai", "Pakke-Kessang", "Papum Pare", "Shi Yomi",
-        "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"
-      ],
-      "Assam": [
-        "Bajali", "Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo",
-        "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara",
-        "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan",
-        "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon",
-        "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tamulpur",
-        "Tinsukia", "Udalguri", "West Karbi Anglong"
-      ],
-      "Bihar": [
-        "Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur",
-        "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad",
-        "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani",
-        "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas",
-        "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan",
-        "Supaul", "Vaishali", "West Champaran"
-      ],
-      "Chhattisgarh": [
-        "Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur",
-        "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi",
-        "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Khairagarh-Chhuikhadan-Gandai",
-        "Kondagaon", "Korba", "Koriya", "Mahasamund", "Manendragarh-Chirmiri-Bharatpur",
-        "Mohla-Manpur-Ambagarh Chowki", "Mungeli", "Narayanpur", "Raigarh", "Raipur",
-        "Rajnandgaon", "Sakti", "Sukma", "Surajpur", "Surguja"
-      ],
-      "Goa": ["North Goa", "South Goa"],
-      "Gujarat": [
-        "Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar",
-        "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhumi Dwarka", "Gandhinagar",
-        "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana",
-        "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot",
-        "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"
-      ],
-      "Haryana": [
-        "Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar",
-        "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh",
-        "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"
-      ],
-      "Himachal Pradesh": [
-        "Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti",
-        "Mandi", "Shimla", "Sirmaur", "Solan", "Una"
-      ],
-      "Jharkhand": [
-        "Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa",
-        "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma",
-        "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahibganj",
-        "Seraikela Kharsawan", "Simdega", "West Singhbhum"
-      ],
       "Karnataka": [
         "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar",
         "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada",
@@ -729,66 +1459,6 @@
         "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga",
         "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Vijayanagara", "Yadgir"
       ],
-      "Madhya Pradesh": [
-        "Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul",
-        "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia",
-        "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Indore", "Jabalpur",
-        "Jhabua", "Katni", "Khandwa", "Khargone", "Maihar", "Mandla", "Mandsaur",
-        "Mauganj", "Morena", "Narmadapuram", "Narsinghpur", "Neemuch", "Niwari",
-        "Pandhurna", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar",
-        "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri",
-        "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"
-      ],
-      "Maharashtra": [
-        "Ahmednagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
-        "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia",
-        "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban",
-        "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune",
-        "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane",
-        "Wardha", "Washim", "Yavatmal"
-      ],
-      "Manipur": [
-        "Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam",
-        "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong",
-        "Tengnoupal", "Thoubal", "Ukhrul"
-      ],
-      "Meghalaya": [
-        "East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills",
-        "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills",
-        "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"
-      ],
-      "Mizoram": [
-        "Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai",
-        "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"
-      ],
-      "Nagaland": [
-        "Chümoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung",
-        "Mon", "Niuland", "Peren", "Phek", "Shamator", "Tseminyü", "Tuensang",
-        "Wokha", "Zünheboto"
-      ],
-      "Odisha": [
-        "Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack",
-        "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur",
-        "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha",
-        "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada",
-        "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundargarh"
-      ],
-      "Punjab": [
-        "Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka",
-        "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana",
-        "Malerkotla", "Mansa", "Moga", "Mohali", "Muktsar", "Pathankot", "Patiala",
-        "Rupnagar", "Sangrur", "Shaheed Bhagat Singh Nagar", "Tarn Taran"
-      ],
-      "Rajasthan": [
-        "Ajmer", "Alwar", "Balotra", "Banswara", "Baran", "Barmer", "Beawar", "Bharatpur",
-        "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Deeg",
-        "Didwana-Kuchaman", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaipur Rural",
-        "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Jodhpur Rural",
-        "Karauli", "Kekri", "Khairthal-Tijara", "Kota", "Kotputli-Behror", "Nagaur",
-        "Neem Ka Thana", "Pali", "Phalodi", "Pratapgarh", "Rajsamand", "Salumbar",
-        "Sanchore", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"
-      ],
-      "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
       "Telangana": [
         "Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial",
         "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy",
@@ -798,9 +1468,18 @@
         "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet",
         "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"
       ],
-      "Tripura": [
-        "Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura",
-        "Unakoti", "West Tripura"
+      "Maharashtra": [
+        "Ahmednagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
+        "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia",
+        "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban",
+        "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune",
+        "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane",
+        "Wardha", "Washim", "Yavatmal"
+      ],
+      "Delhi": [
+        "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
+        "North West Delhi", "Shahdara", "South Delhi", "South East Delhi",
+        "South West Delhi", "West Delhi"
       ],
       "Uttar Pradesh": [
         "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya",
@@ -816,11 +1495,6 @@
         "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra",
         "Sultanpur", "Unnao", "Varanasi"
       ],
-      "Uttarakhand": [
-        "Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar",
-        "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal",
-        "Udham Singh Nagar", "Uttarkashi"
-      ],
       "West Bengal": [
         "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur",
         "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong",
@@ -828,33 +1502,122 @@
         "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur",
         "Purulia", "South 24 Parganas", "Uttar Dinajpur"
       ],
-      "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
-      "Chandigarh": ["Chandigarh"],
-      "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
-      "Delhi": [
-        "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
-        "North West Delhi", "Shahdara", "South Delhi", "South East Delhi",
-        "South West Delhi", "West Delhi"
+      "Gujarat": [
+        "Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar",
+        "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhumi Dwarka", "Gandhinagar",
+        "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana",
+        "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot",
+        "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"
       ],
-      "Jammu and Kashmir": [
-        "Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu",
-        "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri",
-        "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"
-      ],
+      "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+      "Madhya Pradesh": ["Bhopal", "Gwalior", "Indore", "Jabalpur", "Rewa", "Sagar", "Satna", "Ujjain"],
+      "Bihar": ["Araria", "Aurangabad", "Begusarai", "Bhagalpur", "Darbhanga", "Gaya", "Muzaffarpur", "Nalanda", "Patna", "Purnia"],
+      "Odisha": ["Balasore", "Bhadrak", "Cuttack", "Ganjam", "Khordha", "Mayurbhanj", "Puri", "Sambalpur", "Sundargarh"],
+      "Punjab": ["Amritsar", "Bathinda", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Ludhiana", "Mohali", "Patiala"],
+      "Haryana": ["Ambala", "Faridabad", "Gurugram", "Hisar", "Karnal", "Kurukshetra", "Panipat", "Rohtak", "Sonipat"],
+      "Jharkhand": ["Bokaro", "Deoghar", "Dhanbad", "East Singhbhum", "Giridih", "Hazaribagh", "Ranchi"],
+      "Chhattisgarh": ["Bilaspur", "Durg", "Korba", "Raigarh", "Raipur", "Rajnandgaon"],
+      "Assam": ["Cachar", "Dibrugarh", "Jorhat", "Kamrup Metropolitan", "Nagaon", "Sonitpur", "Tinsukia"],
+      "Himachal Pradesh": ["Chamba", "Hamirpur", "Kangra", "Kullu", "Mandi", "Shimla", "Solan"],
+      "Uttarakhand": ["Almora", "Chamoli", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Udham Singh Nagar"],
+      "Goa": ["North Goa", "South Goa"],
+      "Tripura": ["Dhalai", "Gomati", "North Tripura", "South Tripura", "West Tripura"],
+      "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Thoubal"],
+      "Meghalaya": ["East Garo Hills", "East Khasi Hills", "Ri Bhoi", "West Garo Hills"],
+      "Nagaland": ["Dimapur", "Kohima", "Mokokchung", "Mon", "Tuensang"],
+      "Arunachal Pradesh": ["Changlang", "East Siang", "Lohit", "Papum Pare", "Tawang", "West Kameng"],
+      "Mizoram": ["Aizawl", "Champhai", "Kolasib", "Lunglei", "Serchhip"],
+      "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
+      "Jammu and Kashmir": ["Anantnag", "Baramulla", "Budgam", "Jammu", "Kathua", "Pulwama", "Srinagar", "Udhampur"],
       "Ladakh": ["Kargil", "Leh"],
-      "Lakshadweep": ["Lakshadweep"],
-      "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"]
+      "Chandigarh": ["Chandigarh"],
+      "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"],
+      "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
+      "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
+      "Lakshadweep": ["Lakshadweep"]
     };
+
+    // Real-time Cross-Device Channel (ntfy.sh public topic per district so Phone 1 Customer -> Phone 2 Driver works immediately)
+    function getSyncTopic(districtName) {
+      const clean = (districtName || "TamilNadu").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return `namma_ooru_auto_live_${clean || "general"}_2026`;
+    }
+
+    async function publishOrderToCloud(orderObj) {
+      localStorage.setItem("noa_order", JSON.stringify(orderObj));
+      const topic = getSyncTopic(orderObj.district);
+      try {
+        await fetch(`https://ntfy.sh/${topic}`, {
+          method: "POST",
+          headers: {
+            "Title": `Namma Ooru Auto: ${orderObj.code} (${orderObj.status})`,
+            "Priority": "high",
+            "Tags": "oncoming_taxi"
+          },
+          body: JSON.stringify(orderObj)
+        });
+      } catch (_) {}
+    }
+
+    let lastNotifiedOrderKey = "";
+    async function fetchLatestLiveOrder(manualCheck = false) {
+      const prof = JSON.parse(localStorage.getItem("noa_profile") || "null");
+      if (!prof) return;
+      const topic = getSyncTopic(prof.district);
+      try {
+        const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`);
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(Boolean);
+        for (let i = lines.length - 1; i >= 0; i--) {
+          const item = JSON.parse(lines[i]);
+          if (item && item.message && item.message.startsWith("{")) {
+            const ord = JSON.parse(item.message);
+            if (ord && ord.code) {
+              localStorage.setItem("noa_order", JSON.stringify(ord));
+              const key = `${ord.code}_${ord.status}`;
+              if (prof.role === "driver" && ord.status === "PENDING" && lastNotifiedOrderKey !== key) {
+                lastNotifiedOrderKey = key;
+                triggerDriverAlert(ord);
+              }
+              if (prof.role === "customer" && ord.status === "CLOSED") {
+                localStorage.setItem("noa_rating_pending", ord.code);
+              }
+              break;
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (prof.role === "driver") refreshDriverView();
+      if (prof.role === "customer") refreshCustomerView();
+      if (manualCheck) {
+        notifyBarMsg(`Live Sync (${prof.district}) Checked.`);
+      }
+    }
+
+    function triggerDriverAlert(ord) {
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (_) {}
+      notifyBarMsg(`<b>NEW AUTO ORDER (${ord.code})!</b><br>Pickup: <b>${ord.pickup}</b> → Drop: <b>${ord.drop}</b><br>Phone: <b>${ord.customerPhone}</b> • ${ord.fare}`);
+    }
 
     function notifyBarMsg(html) {
       const el = document.getElementById("notifyBar");
       el.innerHTML = html;
       el.style.display = "block";
       clearTimeout(window._notifyTimer);
-      window._notifyTimer = setTimeout(() => { el.style.display = "none"; }, 7500);
+      window._notifyTimer = setTimeout(() => { el.style.display = "none"; }, 8000);
     }
 
-    // Step 1: Phone Number Confirmation + OTP
+    // Step 1: Phone Confirm + OTP
     let pendingOtpCode = null;
     let confirmedLoginPhone = "";
 
@@ -888,7 +1651,6 @@
         return;
       }
       confirmedLoginPhone = phone;
-      localStorage.setItem("noa_confirmed_phone", phone);
       pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
       document.getElementById("otpArea").style.display = "block";
       notifyBarMsg(`<b>WhatsApp OTP (${phone}):</b> <b>${pendingOtpCode}</b>`);
@@ -907,7 +1669,7 @@
       document.getElementById("roleChoiceSection").style.display = "block";
     }
 
-    // Step 2: Role Selection
+    // Step 2: Role
     let chosenRole = "";
     function selectRole(role) {
       chosenRole = role;
@@ -924,7 +1686,7 @@
       openProfileForm(chosenRole);
     }
 
-    // Step 3: Personal Profile
+    // Step 3: Profile
     function onStateChange(preselectDist = "") {
       const st = document.getElementById("profState").value;
       const distSel = document.getElementById("profDistrict");
@@ -1009,12 +1771,12 @@
       const errEl = document.getElementById("profileErr");
 
       if (!name || !dob || !/^\d{10}$/.test(phone) || !address || !email || !state || !district) {
-        errEl.textContent = "அனைத்து கட்டாய விவரங்களையும் சரியாக நிரப்பவும்.";
+        errEl.textContent = "!";
         errEl.style.display = "block";
         return;
       }
       if (chosenRole === "driver" && (!validateLicense() || !validateVehicle())) {
-        errEl.textContent = "சரியான Driving License மற்றும் Vehicle நம்பரை உள்ளிடவும்.";
+        errEl.textContent = "TN01 20200012345 / TN 01 AB 1234";
         errEl.style.display = "block";
         return;
       }
@@ -1037,15 +1799,14 @@
       showMainRoleView(profile);
     }
 
+    let syncTimer = null;
     function showMainRoleView(profile) {
       document.getElementById("loginSection").style.display = "none";
       document.getElementById("roleChoiceSection").style.display = "none";
       document.getElementById("profileSection").style.display = "none";
       document.getElementById("mainAppSection").style.display = "block";
 
-      const roleLabel = profile.role === "driver"
-        ? getPack(langSelect.value).drvRole
-        : getPack(langSelect.value).custRole;
+      const roleLabel = profile.role === "driver" ? t("drvRole") : t("custRole");
       document.getElementById("savedSummaryText").textContent =
         `${roleLabel}: ${profile.name} (${profile.phone}) • ${profile.district}, ${profile.state}`;
 
@@ -1053,7 +1814,7 @@
         document.getElementById("customerScreen").style.display = "none";
         document.getElementById("driverScreen").style.display = "block";
         document.getElementById("driverDetailsBox").innerHTML =
-          `<div><b>${profile.name}</b> (${profile.gender}) • ${profile.phone}</div>
+          `<div><b>${profile.name}</b> • ${profile.phone}</div>
            <div>${profile.address}, ${profile.district}, ${profile.state}</div>
            <div>DL: ${profile.license} • Vehicle: ${profile.vehicle}</div>`;
         refreshDriverView();
@@ -1063,9 +1824,13 @@
         setTimeout(() => map.invalidateSize(), 200);
         refreshCustomerView();
       }
+
+      fetchLatestLiveOrder(false);
+      clearInterval(syncTimer);
+      syncTimer = setInterval(() => fetchLatestLiveOrder(false), 5000);
     }
 
-    // Map + Approximate Fare (No Ola Compare text)
+    // Map & Direct Google Maps Opening
     let activeMapTarget = "pickup";
     let pickupPt = null;
     let dropPt = null;
@@ -1077,27 +1842,65 @@
       attribution: "&copy; OpenStreetMap"
     }).addTo(map);
 
-    function setMapModeLabel(target) {
-      const p = getPack(langSelect.value);
-      document.getElementById("mapTargetLabel").textContent =
-        target === "pickup" ? p.mapPickup : p.mapDrop;
+    function openGoogleMapsFor(target) {
+      activeMapTarget = target;
+      const queryText = target === "pickup"
+        ? document.getElementById("pickupInput").value.trim()
+        : document.getElementById("dropInput").value.trim();
+      const q = encodeURIComponent(queryText || "Bus Stand");
+      const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      window.open(url, "_blank");
     }
 
-    function focusMapFor(target) {
-      activeMapTarget = target;
-      setMapModeLabel(target);
-      map.invalidateSize();
-      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    map.on("click", async (e) => {
+      const { lat, lng } = e.latlng;
+      const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      let place = coordStr;
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        const j = await r.json();
+        if (j && j.display_name) place = j.display_name.split(",").slice(0, 3).join(", ");
+      } catch (_) {}
 
-    function onLocationTyping(target) {
-      activeMapTarget = target;
-      setMapModeLabel(target);
-      if (target === "drop") {
-        const val = document.getElementById("dropInput").value.trim();
-        document.getElementById("dropMapReminder").style.display = (val && !dropPt) ? "block" : "none";
+      if (activeMapTarget === "pickup") {
+        pickupPt = { lat, lng, place };
+        if (pickupPin) map.removeLayer(pickupPin);
+        pickupPin = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + place).openPopup();
+        document.getElementById("pickupInput").value = place;
+        document.getElementById("pickupInfo").textContent = `Pickup: ${place} (${coordStr})`;
+        activeMapTarget = "drop";
+      } else {
+        dropPt = { lat, lng, place };
+        if (dropPin) map.removeLayer(dropPin);
+        dropPin = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + place).openPopup();
+        document.getElementById("dropInput").value = place;
+        document.getElementById("dropInfo").textContent = `Drop: ${place} (${coordStr})`;
       }
-      computeApproxFare();
+      updateFareEstimate();
+      openGoogleMapsFor(activeMapTarget);
+    });
+
+    function useCurrentLocation(target) {
+      activeMapTarget = target;
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        map.setView([lat, lng], 15);
+        const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        let place = coordStr;
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+          const j = await r.json();
+          if (j && j.display_name) place = j.display_name.split(",").slice(0, 3).join(", ");
+        } catch (_) {}
+        pickupPt = { lat, lng, place };
+        if (pickupPin) map.removeLayer(pickupPin);
+        pickupPin = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + place).openPopup();
+        document.getElementById("pickupInput").value = place;
+        document.getElementById("pickupInfo").textContent = `Pickup: ${place} (${coordStr})`;
+        updateFareEstimate();
+      });
     }
 
     function kmBetween(a, b) {
@@ -1113,7 +1916,7 @@
       return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
     }
 
-    function computeApproxFare() {
+    function updateFareEstimate() {
       let km = 2.0;
       if (pickupPt && dropPt) {
         km = Math.max(1.0, Number((kmBetween(pickupPt, dropPt) * 1.25).toFixed(1)));
@@ -1129,53 +1932,7 @@
       return fareStr;
     }
 
-    async function markLocationAtLatLng(lat, lng, target) {
-      const coordText = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      let placeName = coordText;
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-        const data = await res.json();
-        if (data && data.display_name) {
-          placeName = data.display_name.split(",").slice(0, 3).join(", ");
-        }
-      } catch (_) {}
-
-      if (target === "pickup") {
-        pickupPt = { lat, lng, placeName };
-        if (pickupPin) map.removeLayer(pickupPin);
-        pickupPin = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + placeName).openPopup();
-        const inp = document.getElementById("pickupInput");
-        if (!inp.value.trim()) inp.value = placeName;
-        document.getElementById("pickupInfo").textContent = `Pickup: ${placeName} (${coordText})`;
-        activeMapTarget = "drop";
-        setMapModeLabel("drop");
-      } else {
-        dropPt = { lat, lng, placeName };
-        if (dropPin) map.removeLayer(dropPin);
-        dropPin = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + placeName).openPopup();
-        const inp = document.getElementById("dropInput");
-        if (!inp.value.trim()) inp.value = placeName;
-        document.getElementById("dropInfo").textContent = `Drop: ${placeName} (${coordText})`;
-        document.getElementById("dropMapReminder").style.display = "none";
-      }
-      computeApproxFare();
-    }
-
-    map.on("click", (e) => {
-      markLocationAtLatLng(e.latlng.lat, e.latlng.lng, activeMapTarget);
-    });
-
-    function useCurrentLocation(target) {
-      focusMapFor(target);
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        const { latitude, longitude } = pos.coords;
-        map.setView([latitude, longitude], 15);
-        markLocationAtLatLng(latitude, longitude, target);
-      });
-    }
-
-    function confirmAndBookAuto() {
+    async function confirmAndBookAuto() {
       const pickup = document.getElementById("pickupInput").value.trim();
       const drop = document.getElementById("dropInput").value.trim();
       const rateOk = document.getElementById("confirmRateCheck").checked;
@@ -1183,20 +1940,13 @@
       const msgEl = document.getElementById("bookingMsg");
 
       if (!pickup || !drop) {
-        errEl.textContent = "பிக்கப் மற்றும் டிராப் லொகேஷன் இரண்டையும் உள்ளிடவும்.";
-        errEl.style.display = "block";
-        msgEl.style.display = "none";
-        return;
-      }
-      if (!dropPt) {
-        document.getElementById("dropMapReminder").style.display = "block";
-        errEl.textContent = "டிராப் லொகேஷனை Map-லும் தட்டிக் குறிக்கவும்.";
+        errEl.textContent = "Pickup & Drop required";
         errEl.style.display = "block";
         msgEl.style.display = "none";
         return;
       }
       if (!rateOk) {
-        errEl.textContent = "தோராயக் கட்டணத்தை கன்ஃபார்ம் செய்து டிக் செய்யவும்.";
+        errEl.textContent = "Please confirm approximate fare";
         errEl.style.display = "block";
         msgEl.style.display = "none";
         return;
@@ -1204,30 +1954,29 @@
 
       errEl.style.display = "none";
       const prof = JSON.parse(localStorage.getItem("noa_profile") || "{}");
-      const confirmedPhone = prof.phone || localStorage.getItem("noa_verified_phone") || "";
       const code = "NOA-" + Math.floor(1000 + Math.random() * 9000);
-      const fare = computeApproxFare();
+      const fare = updateFareEstimate();
 
       const order = {
         code,
-        customerName: prof.name || "கஸ்டமர்",
-        customerPhone: confirmedPhone,
+        district: prof.district || "Tamil Nadu",
+        customerName: prof.name || "Customer",
+        customerPhone: prof.phone || localStorage.getItem("noa_verified_phone") || "",
         pickup,
-        pickupLatLng: pickupPt ? `${pickupPt.lat.toFixed(5)}, ${pickupPt.lng.toFixed(5)}` : "Typed",
+        pickupLatLng: pickupPt ? `${pickupPt.lat.toFixed(5)}, ${pickupPt.lng.toFixed(5)}` : "GoogleMaps",
         drop,
-        dropLatLng: `${dropPt.lat.toFixed(5)}, ${dropPt.lng.toFixed(5)}`,
+        dropLatLng: dropPt ? `${dropPt.lat.toFixed(5)}, ${dropPt.lng.toFixed(5)}` : "GoogleMaps",
         fare,
-        status: "PENDING"
+        status: "PENDING",
+        ts: Date.now()
       };
-      localStorage.setItem("noa_order", JSON.stringify(order));
+
       localStorage.removeItem("noa_rating_pending");
+      await publishOrderToCloud(order);
 
-      msgEl.textContent = "புக் செய்யப்பட்டது! அருகிலுள்ள டிரைவருக்கு நோட்டிபிகேஷன் / WhatsApp alert அனுப்பப்பட்டுள்ளது.";
+      msgEl.textContent = `Booked! Code: ${code} • Live sent to drivers in ${order.district}`;
       msgEl.style.display = "block";
-
-      notifyBarMsg(`<b>டிரைவர் Alert:</b> ஆர்டர் <b>${code}</b> • Pickup: <b>${pickup}</b> → Drop: <b>${drop}</b> (${fare})`);
       refreshCustomerView();
-      refreshDriverView();
     }
 
     function refreshCustomerView() {
@@ -1257,26 +2006,21 @@
       navigator.geolocation.getCurrentPosition((pos) => {
         const loc = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
         localStorage.setItem("noa_driver_loc", loc);
-        document.getElementById("driverLocMsg").textContent = `லொகேஷன் அப்டேட் செய்யப்பட்டது (${loc}). அருகிலுள்ள ஆர்டர் நோட்டிபிகேஷன் / WhatsApp-இல் அனுப்பப்பட்டது.`;
+        document.getElementById("driverLocMsg").textContent = `Location Updated: ${loc}`;
         document.getElementById("driverLocMsg").style.display = "block";
-        const ord = JSON.parse(localStorage.getItem("noa_order") || "null");
-        if (ord && ord.status === "PENDING") {
-          notifyBarMsg(`<b>WhatsApp / Notification:</b> ஆர்டர் <b>${ord.code}</b> — Pickup: <b>${ord.pickup}</b> → Drop: <b>${ord.drop}</b> (${ord.fare})`);
-        }
-        refreshDriverView();
+        fetchLatestLiveOrder(true);
       });
     }
 
     function refreshDriverView() {
-      document.getElementById("drvCurLoc").textContent =
-        localStorage.getItem("noa_driver_loc") || "இன்னும் பெறப்படவில்லை";
+      document.getElementById("drvCurLoc").textContent = localStorage.getItem("noa_driver_loc") || "-";
       const raw = localStorage.getItem("noa_order");
       const accBtn = document.getElementById("acceptOrderBtn");
       const rejBtn = document.getElementById("rejectOrderBtn");
       const clsBtn = document.getElementById("closeTripBtn");
 
       if (!raw) {
-        document.getElementById("drvStatusText").textContent = "ஆர்டர் இல்லை";
+        document.getElementById("drvStatusText").textContent = "No Orders";
         document.getElementById("drvCustPhone").textContent = "-";
         document.getElementById("drvPickup").textContent = "-";
         document.getElementById("drvDrop").textContent = "-";
@@ -1297,62 +2041,61 @@
       clsBtn.style.display = ord.status === "ACCEPTED" ? "inline-block" : "none";
     }
 
-    function driverAcceptOrder() {
+    async function driverAcceptOrder() {
       const raw = localStorage.getItem("noa_order");
       if (!raw) return;
       const ord = JSON.parse(raw);
       ord.status = "ACCEPTED";
-      localStorage.setItem("noa_order", JSON.stringify(ord));
-      document.getElementById("driverOrderMsg").textContent = "ஆர்டர் Accept செய்யப்பட்டது. Pickup & Drop முடித்து Close Trip அழுத்தவும்.";
+      await publishOrderToCloud(ord);
+      document.getElementById("driverOrderMsg").textContent = `Accepted: ${ord.code}`;
       document.getElementById("driverOrderMsg").style.display = "block";
       refreshDriverView();
     }
 
-    function driverRejectOrder() {
+    async function driverRejectOrder() {
       const raw = localStorage.getItem("noa_order");
       if (!raw) return;
       const ord = JSON.parse(raw);
       ord.status = "REJECTED";
-      localStorage.setItem("noa_order", JSON.stringify(ord));
-      document.getElementById("driverOrderMsg").textContent = "ஆர்டர் Reject செய்யப்பட்டது.";
+      await publishOrderToCloud(ord);
+      document.getElementById("driverOrderMsg").textContent = `Rejected: ${ord.code}`;
       document.getElementById("driverOrderMsg").style.display = "block";
       refreshDriverView();
     }
 
-    function driverCloseTrip() {
+    async function driverCloseTrip() {
       const raw = localStorage.getItem("noa_order");
       if (!raw) return;
       const ord = JSON.parse(raw);
       ord.status = "CLOSED";
-      localStorage.setItem("noa_order", JSON.stringify(ord));
+      await publishOrderToCloud(ord);
       localStorage.setItem("noa_rating_pending", ord.code);
-      document.getElementById("driverOrderMsg").textContent = "ரைடு க்ளோஸ் செய்யப்பட்டது! கஸ்டமருக்கு WhatsApp / ஆப் ரேட்டிங் மெசேஜ் அனுப்பப்பட்டது.";
+      document.getElementById("driverOrderMsg").textContent = `Closed: ${ord.code}`;
       document.getElementById("driverOrderMsg").style.display = "block";
-      notifyBarMsg(`<b>WhatsApp Message:</b> ரைடு எப்படி இருந்துச்சு? ரைடு & ஆப்புக்கு எவ்வளவு ரேட்டிங் கொடுக்கிறீங்க?`);
       refreshDriverView();
     }
 
     let rideStars = 5;
     let appStars = 5;
-    function pickRideStar(s) { rideStars = s; notifyBarMsg(`ரைடு ரேட்டிங்: <b>${s} ⭐</b>`); }
-    function pickAppStar(s) { appStars = s; notifyBarMsg(`ஆப் ரேட்டிங்: <b>${s} ⭐</b>`); }
+    function pickRideStar(s) { rideStars = s; notifyBarMsg(`Ride: ${s} ⭐`); }
+    function pickAppStar(s) { appStars = s; notifyBarMsg(`App: ${s} ⭐`); }
 
     function submitCustomerRatings() {
       const comment = document.getElementById("ratingComment").value.trim();
       localStorage.setItem("noa_ratings", JSON.stringify({ rideStars, appStars, comment }));
       localStorage.removeItem("noa_rating_pending");
       localStorage.removeItem("noa_order");
-      document.getElementById("ratingSavedMsg").textContent = `நன்றி! ரைடு: ${rideStars} ⭐, ஆப்: ${appStars} ⭐ பதிவு செய்யப்பட்டது.`;
+      document.getElementById("ratingSavedMsg").textContent = `Saved: Ride ${rideStars} ⭐, App ${appStars} ⭐`;
       document.getElementById("ratingSavedMsg").style.display = "block";
       refreshCustomerView();
     }
 
     // Boot
     const savedCode = localStorage.getItem("noa_lang_code");
-    if (savedCode && INDIAN_18_LANGUAGES.some((x) => x.code === savedCode)) {
+    if (savedCode && LANGUAGES_18[savedCode]) {
       langSelect.value = savedCode;
     }
-    applyLanguageToAllUI(langSelect.value);
+    applyFullLanguage(langSelect.value);
 
     const verifiedPhone = localStorage.getItem("noa_verified_phone");
     const savedProfile = JSON.parse(localStorage.getItem("noa_profile") || "null");
