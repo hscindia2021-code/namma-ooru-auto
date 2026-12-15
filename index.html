@@ -183,15 +183,47 @@
       font-size: 0.95rem;
       margin-bottom: 6px;
     }
-    .qr-pending-box {
+    .qr-preview-box {
       margin-top: 10px;
       padding: 10px;
-      border: 1px dashed #9ca3af;
+      border: 1px dashed #d97706;
       border-radius: 10px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .qr-preview-box img {
+      max-width: 190px;
+      max-height: 190px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .photo-slot {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 4px;
+      text-align: center;
+      font-size: 0.7rem;
       background: #f9fafb;
-      font-size: 0.82rem;
-      color: #4b5563;
-      line-height: 1.45;
+    }
+    .photo-slot.done {
+      border-color: #15803d;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+    .photo-slot img {
+      width: 100%;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin-top: 2px;
     }
     .wa-toast {
       position: fixed;
@@ -463,27 +495,53 @@
           <div id="driverLocMsg" class="success-msg"></div>
         </div>
 
-        <!-- PLAN SECTION (₹1 / 60 DAYS FREE • 3RD MONTH QR PENDING • ₹250 PACK) -->
+        <!-- PLAN, QR & 10-DAY PHOTO UPLOAD SECTION -->
         <div class="card">
-          <div class="badge">PLAN • ₹1 (60 DAYS FREE) • 3RD MONTH QR (PENDING) • ₹250</div>
+          <div class="badge">PLAN • QR • 3RD MONTH FREE • ₹250</div>
           <div class="plan-box">
             <div class="plan-status" id="planStatusSummary">நிலை: இன்னும் பேக் ஆக்டிவேட் செய்யப்படவில்லை</div>
-            <div style="font-size:0.82rem; color:#78350f; line-height:1.45;">
-              1) <b>₹1 பே செய்தால் 2 மாசம் (60 நாட்கள்) ஃப்ரீ</b>.<br/>
-              2) <b>3-வது மாச QR:</b> Play Store-ல் லைவ் ஆன பிறகு URL எடுத்து QR உருவாக்கி அப்லோட் செய்யப்படும் (இப்போதைக்கு Pending).<br/>
-              3) அதற்கடுத்து <b>₹250 பேக்</b> மூலம் தொடரலாம்.
+            <div style="font-size:0.8rem; color:#78350f; line-height:1.45;">
+              1) ₹1 பே செய்தால் <b>60 நாட்கள் (2 மாதம்)</b> ஃப்ரீ.<br/>
+              2) Play Store URL QR அப்லோட் செய்து, ஆட்டோவில் ஒட்டி <b>10 நாட்கள் தொடர்ந்து</b> போட்டோ எடுத்தால் <b>3-வது மாதம் (30 நாட்கள்) ஃப்ரீ</b>.<br/>
+              3) அதன் பிறகு <b>₹250</b> பேக் மூலம் தொடரலாம்.
             </div>
             <div class="row-actions" style="margin-top:10px;">
-              <button type="button" class="btn-green" onclick="activateOneRupeeTrial()">₹1 பே செய் (2 மாசம் / 60 நாள் ஃப்ரீ)</button>
-              <button type="button" class="btn-blue" onclick="payTwoFiftyPack()">₹250 பே செய்</button>
+              <button type="button" class="btn-green" onclick="activateOneRupeeTrial()">₹1 பே செய் (60 நாள் ஃப்ரீ)</button>
+              <button type="button" class="btn-blue" onclick="payTwoFiftyPack()">₹250 பே செய் (Active Pack)</button>
             </div>
           </div>
 
-          <div class="qr-pending-box">
-            <b>3-வது மாச QR (Pending — Play Store Live ஆனதும்):</b> Play Store-ல் ஆப் லைவ் ஆனதும் Play Store URL-லிருந்து QR உருவாக்கி இங்கே அப்லோட் செய்துகொள்ளலாம்.
+          <div class="field" style="margin-top:12px;">
+            <label for="playStoreUrlInput">Play Store App URL (QR உருவாக்க)</label>
+            <input id="playStoreUrlInput" type="url" placeholder="https://play.google.com/store/apps/details?id=..." />
+            <div class="row-actions">
+              <button type="button" class="btn" onclick="generatePlayStoreQr()">URL-லிருந்து QR உருவாக்கு</button>
+              <label class="btn-outline" style="cursor:pointer;">
+                QR இமேஜ் அப்லோட் செய்
+                <input id="qrImageUploadInput" type="file" accept="image/*" style="display:none;" onchange="handleQrImageUpload(event)" />
+              </label>
+              <a id="downloadQrLink" class="btn-green" download="namma-ooru-auto-qr.png" style="display:none;">QR Download</a>
+            </div>
+            <div class="qr-preview-box" id="qrPreviewBox" style="display:none;">
+              <img id="qrPreviewImg" alt="Auto QR Code" />
+              <div id="qrMetaText" style="font-size:0.78rem; color:#374151; margin-top:6px;"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>ஆட்டோ QR ஒட்டிய போட்டோ — 10 நாட்கள் தொடர்ந்து அப்லோட் (3-வது மாதம் ஃப்ரீ)</label>
+            <div class="row-actions">
+              <label class="btn-blue" style="cursor:pointer;">
+                இன்றைய Auto QR போட்டோ எடு / Upload
+                <input id="autoQrPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleDailyQrPhotoUpload(event)" />
+              </label>
+            </div>
+            <div id="qrPhotoProgressText" style="font-size:0.82rem; font-weight:700; color:#15803d; margin-top:6px;">0 / 10 நாட்கள் போட்டோ அப்லோட் செய்யப்பட்டுள்ளது</div>
+            <div class="photo-grid" id="qrPhotoGrid"></div>
           </div>
 
           <div id="planActionMsg" class="success-msg"></div>
+          <div id="planActionErr" class="error-msg"></div>
         </div>
 
         <div class="card">
@@ -792,54 +850,166 @@
               <a class="action-link btn-blue" style="padding:8px 12px; font-size:0.85rem;" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a>`;
     }
 
-    // Plan State: ₹1 (60 days / 2 months free) • 3rd Month QR Pending • ₹250 Pack
+    // Plan, QR & 10-Day Auto QR Photo Tracker
     function getPlanState() {
       return JSON.parse(localStorage.getItem("noa_plan_state") || JSON.stringify({
         trialPaidRs1: false,
         trialStartTs: null,
-        freeDays: 60,
-        thirdMonthQrStatus: "PENDING",
-        thirdMonthQrUrl: "",
-        paidRs250: false
+        baseDays: 60,
+        month3FreeUnlocked: false,
+        extraDays: 0,
+        paidRs250: false,
+        qrDataUrl: "",
+        qrSourceText: "",
+        qrPhotos: [] // array of { day, date, thumb }
       }));
     }
 
     function savePlanState(st) {
       localStorage.setItem("noa_plan_state", JSON.stringify(st));
-      renderPlanUi();
+      renderPlanAndQrUi();
     }
 
-    function showPlanMsg(msg) {
-      const el = document.getElementById("planActionMsg");
-      el.textContent = msg;
-      el.style.display = "block";
+    function showPlanMsg(msg, isError = false) {
+      const okEl = document.getElementById("planActionMsg");
+      const errEl = document.getElementById("planActionErr");
+      if (isError) {
+        errEl.textContent = msg;
+        errEl.style.display = "block";
+        okEl.style.display = "none";
+      } else {
+        okEl.textContent = msg;
+        okEl.style.display = "block";
+        errEl.style.display = "none";
+      }
     }
 
     function activateOneRupeeTrial() {
       const st = getPlanState();
       st.trialPaidRs1 = true;
       if (!st.trialStartTs) st.trialStartTs = Date.now();
-      st.freeDays = 60;
+      st.baseDays = 60;
       savePlanState(st);
-      showPlanMsg("₹1 பேமெண்ட் உறுதி செய்யப்பட்டது — 2 மாசம் (60 நாட்கள்) ஃப்ரீ ஆக்டிவேட் ஆகியுள்ளது.");
+      showPlanMsg("₹1 பேமெண்ட் உறுதி செய்யப்பட்டது — 60 நாட்கள் (2 மாதம்) ஃப்ரீ ஆக்டிவேட் ஆகியுள்ளது.");
     }
 
     function payTwoFiftyPack() {
       const st = getPlanState();
       st.paidRs250 = true;
+      st.extraDays = Math.max(st.extraDays, 30);
       savePlanState(st);
-      showPlanMsg("₹250 பேமெண்ட் ஆக்டிவேட் செய்யப்பட்டது.");
+      showPlanMsg("₹250 பேமெண்ட் ஆக்டிவேட் செய்யப்பட்டது — தொடர் பயன்பாட்டுக்கு Active Pack செயல்படுகிறது.");
     }
 
-    function renderPlanUi() {
+    function generatePlayStoreQr() {
+      const url = document.getElementById("playStoreUrlInput").value.trim();
+      if (!url) {
+        showPlanMsg("முதலில் Play Store URL உள்ளிடவும்.", true);
+        return;
+      }
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
       const st = getPlanState();
-      const el = document.getElementById("planStatusSummary");
+      st.qrDataUrl = qrApiUrl;
+      st.qrSourceText = url;
+      savePlanState(st);
+      showPlanMsg("Play Store URL-லிருந்து QR உருவாக்கப்பட்டது. Download செய்து ஆட்டோவில் ஒட்டவும்.");
+    }
+
+    function handleQrImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const st = getPlanState();
+        st.qrDataUrl = reader.result;
+        st.qrSourceText = `Uploaded QR: ${file.name}`;
+        savePlanState(st);
+        showPlanMsg("QR கோட் ஆப்பில் அப்லோட் செய்யப்பட்டது.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDailyQrPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const st = getPlanState();
+      if (st.qrPhotos.length >= 10) {
+        showPlanMsg("10 நாட்கள் போட்டோ ஏற்கனவே முடிந்து 3-வது மாதம் ஃப்ரீ ஆக்டிவேட் ஆகிவிட்டது!");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dayNum = st.qrPhotos.length + 1;
+        const todayStr = new Date().toLocaleDateString("en-IN");
+        st.qrPhotos.push({
+          day: dayNum,
+          date: todayStr,
+          thumb: reader.result
+        });
+        if (st.qrPhotos.length >= 10) {
+          st.month3FreeUnlocked = true;
+          st.extraDays = Math.max(st.extraDays, 30);
+        }
+        savePlanState(st);
+        if (st.month3FreeUnlocked) {
+          showPlanMsg("10 நாட்கள் QR போட்டோ முடிந்தது! 3-வது மாதம் (30 நாட்கள்) ஃப்ரீ ஆக்டிவேட் ஆகிவிட்டது!");
+        } else {
+          showPlanMsg(`நாள் ${dayNum}/10 QR போட்டோ அப்லோட் செய்யப்பட்டது.`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPlanAndQrUi() {
+      const st = getPlanState();
+      const summaryEl = document.getElementById("planStatusSummary");
+      const qrBox = document.getElementById("qrPreviewBox");
+      const qrImg = document.getElementById("qrPreviewImg");
+      const qrMeta = document.getElementById("qrMetaText");
+      const dlLink = document.getElementById("downloadQrLink");
+      const progText = document.getElementById("qrPhotoProgressText");
+      const grid = document.getElementById("qrPhotoGrid");
+      const urlInput = document.getElementById("playStoreUrlInput");
+
+      if (urlInput && st.qrSourceText && st.qrSourceText.startsWith("http") && !urlInput.value) {
+        urlInput.value = st.qrSourceText;
+      }
+
       if (st.paidRs250) {
-        el.textContent = "நிலை: ₹250 Pack Active • 3-வது மாச QR: Pending (Play Store Live ஆனதும்)";
+        summaryEl.textContent = "நிலை: ₹250 Pack Active (தொடர் பயன்பாடு)";
+      } else if (st.month3FreeUnlocked) {
+        summaryEl.textContent = "நிலை: 3-வது மாதம் ஃப்ரீ (10 நாள் QR போட்டோ பூர்த்தி) • அடுத்து ₹250 பேக்";
       } else if (st.trialPaidRs1) {
-        el.textContent = "நிலை: ₹1 பேக் Active (2 மாசம் / 60 நாள் ஃப்ரீ) • 3-வது மாச QR: Pending • அடுத்து ₹250 பேக்";
+        summaryEl.textContent = "நிலை: ₹1 Trial Active (60 நாட்கள் / 2 மாதம் ஃப்ரீ)";
       } else {
-        el.textContent = "நிலை: இன்னும் ₹1 பேக் ஆக்டிவேட் செய்யப்படவில்லை • 3-வது மாச QR: Pending";
+        summaryEl.textContent = "நிலை: இன்னும் ₹1 ட்ரையல் ஆக்டிவேட் செய்யப்படவில்லை";
+      }
+
+      if (st.qrDataUrl) {
+        qrBox.style.display = "block";
+        qrImg.src = st.qrDataUrl;
+        qrMeta.textContent = st.qrSourceText || "Auto QR Ready";
+        dlLink.href = st.qrDataUrl;
+        dlLink.style.display = "inline-flex";
+      } else {
+        qrBox.style.display = "none";
+        dlLink.style.display = "none";
+      }
+
+      const doneCount = st.qrPhotos.length;
+      progText.textContent = `${doneCount} / 10 நாட்கள் போட்டோ அப்லோட் செய்யப்பட்டுள்ளது ${doneCount >= 10 ? "— 3-வது மாதம் ஃப்ரீ Unlocked!" : ""}`;
+
+      if (grid) {
+        grid.innerHTML = "";
+        for (let i = 1; i <= 10; i++) {
+          const item = st.qrPhotos[i - 1];
+          const div = document.createElement("div");
+          div.className = `photo-slot ${item ? "done" : ""}`;
+          div.innerHTML = item
+            ? `<div>Day ${i} ✓</div><img src="${item.thumb}" alt="Day ${i}" />`
+            : `<div>Day ${i}</div><div style="opacity:0.6; margin-top:8px;">-</div>`;
+          grid.appendChild(div);
+        }
       }
     }
 
@@ -1041,7 +1211,7 @@
           `<div><b>${profile.name}</b> • ${profile.phone}</div>
            <div>${profile.address}, ${profile.district}, ${profile.state}</div>
            <div>DL: ${profile.license} • Vehicle: ${profile.vehicle}</div>`;
-        renderPlanUi();
+        renderPlanAndQrUi();
         refreshDriverView();
       } else {
         document.getElementById("driverScreen").style.display = "none";
