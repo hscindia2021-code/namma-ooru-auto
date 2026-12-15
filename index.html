@@ -45,11 +45,16 @@
     .brand-title { font-weight: 800; font-size: 1rem; line-height: 1.15; }
     .brand-sub { font-size: 0.72rem; opacity: 0.95; }
     .header-controls { display: flex; align-items: center; gap: 6px; }
-    select, input, button {
+    select, input, button, a.action-link {
       border-radius: 10px;
       border: 1px solid var(--border);
       padding: 10px 12px;
       font-size: 0.95rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     header select {
       background: #fff;
@@ -107,6 +112,8 @@
     .error-msg { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-top: 4px; display: none; }
     .success-msg { color: var(--success); font-size: 0.88rem; font-weight: 700; margin-top: 8px; display: none; }
     #map { height: 240px; width: 100%; border-radius: 12px; border: 2px solid #f59e0b; margin-top: 8px; z-index: 1; }
+    #gmapEmbedBox { display: none; margin-top: 10px; }
+    #gmapEmbedFrame { width: 100%; height: 210px; border: 1px solid var(--border); border-radius: 12px; }
     .trip-box {
       border: 1.5px solid #fcd34d;
       background: #fffdf5;
@@ -338,9 +345,9 @@
 
           <div class="field">
             <label for="pickupInput" id="lblPickup">பிக்கப் லொகேஷன்</label>
-            <input id="pickupInput" type="text" oninput="updateFareEstimate()" />
+            <input id="pickupInput" type="text" oninput="handleLocationInputChange('pickup')" />
             <div class="row-actions">
-              <button type="button" class="btn-blue" id="btnGoogleMapPickup" onclick="openGoogleMapsFor('pickup')">Google Maps-ல் Pickup தேர்வு செய்</button>
+              <button type="button" class="btn-blue" id="btnGoogleMapPickup" onclick="focusMapFor('pickup')">Map-ல் Pickup தேர்வு செய்</button>
               <button type="button" class="btn-outline" id="btnCurrentLoc" onclick="useCurrentLocation('pickup')">இருக்கும் இடம்</button>
             </div>
             <div id="pickupInfo" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
@@ -348,16 +355,20 @@
 
           <div class="field">
             <label for="dropInput" id="lblDrop">டிராப் லொகேஷன்</label>
-            <input id="dropInput" type="text" oninput="updateFareEstimate()" />
+            <input id="dropInput" type="text" oninput="handleLocationInputChange('drop')" />
             <div class="row-actions">
-              <button type="button" class="btn-blue" id="btnGoogleMapDrop" onclick="openGoogleMapsFor('drop')">Google Maps-ல் Drop தேர்வு செய்</button>
+              <button type="button" class="btn-blue" id="btnGoogleMapDrop" onclick="focusMapFor('drop')">Map-ல் Drop தேர்வு செய்</button>
+              <button type="button" class="btn-outline" id="btnOpenExtGmap" onclick="openExternalGoogleMaps()">Google Maps (External)</button>
             </div>
             <div id="dropInfo" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
           </div>
 
           <div class="field">
-            <label id="mapTargetLabel">Google Maps திறக்க Map-ஐத் தொடவும்</label>
-            <div id="map" title="Tap to open Google Maps"></div>
+            <label id="mapTargetLabel">PICKUP — மேப்பில் தொட்டாலே உடனே Pickup / Drop அப்டேட் ஆகும்</label>
+            <div id="map"></div>
+            <div id="gmapEmbedBox">
+              <iframe id="gmapEmbedFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
           </div>
 
           <div class="fare-box">
@@ -380,6 +391,7 @@
             <div id="lblActiveCode">ஆர்டர் க்ளோஸ் ஆகும் வரை இந்த கோடு இருக்கும்:</div>
             <div class="code-value" id="activeTripCodeValue">-</div>
             <div id="activeTripStateLabel" style="font-size:0.82rem; margin-top:4px; color:#fde68a;"></div>
+            <div id="customerDriverContactBox" class="row-actions" style="margin-top:10px; display:none;"></div>
           </div>
         </div>
 
@@ -432,8 +444,9 @@
           <div class="badge" id="drvOrderBadge">ஆர்டர் விவரம்</div>
           <div id="driverOrderCard" class="trip-box">
             <div><b id="lblDrvStatus">நிலை:</b> <span id="drvStatusText">-</span></div>
-            <div style="margin-top:6px;"><b id="lblDrvCurLoc">டிரைவர் இடம்:</b> <span id="drvCurLoc">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvPhone">கஸ்டமர் போன்:</b> <span id="drvCustPhone">-</span></div>
+            <div id="driverCustomerContactBox" class="row-actions" style="margin-top:8px; display:none;"></div>
+            <div style="margin-top:6px;"><b id="lblDrvCurLoc">டிரைவர் இடம்:</b> <span id="drvCurLoc">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvPickup">பிக்கப் லொகேஷன்:</b> <span id="drvPickup">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvDrop">டிராப் லொகேஷன்:</b> <span id="drvDrop">-</span></div>
             <div style="margin-top:6px;"><b id="lblDrvAmt">அமௌன்ட்:</b> <span id="drvAmount">-</span></div>
@@ -453,7 +466,6 @@
   <div id="notifyBar" class="wa-toast"></div>
 
   <script>
-    // Full 18 Official Indian Languages Dictionary
     const LANGUAGES_18 = {
       ta: {
         label: "தமிழ் (Tamil)",
@@ -488,10 +500,10 @@
         save: "சேமிக்கவும்",
         pickup: "பிக்கப் லொகேஷன்",
         drop: "டிராப் லொகேஷன்",
-        gmapPickup: "Google Maps-ல் Pickup தேர்வு செய்",
-        gmapDrop: "Google Maps-ல் Drop தேர்வு செய்",
+        gmapPickup: "Map-ல் Pickup தேர்வு செய்",
+        gmapDrop: "Map-ல் Drop தேர்வு செய்",
         curLoc: "இருக்கும் இடம்",
-        tapMapHint: "Google Maps திறக்க Map-ஐத் தொடவும்",
+        tapMapHint: "மேப்பில் தொட்டாலே உடனே Pickup / Drop அப்டேட் ஆகும்",
         fareLbl: "தோராய கட்டணம்:",
         fareNote: "இந்த கட்டணம் நிலையானது அல்ல. இது நெகிழ்வு கூடவோ, குறையவோ வரலாம். சரியான தொகையை நீங்கள் டிரைவர்ட்ட பேசிக்கணும்.",
         confirmRate: "தோராயக் கட்டணத்தை கன்ஃபார்ம் செய்கிறேன்",
@@ -538,10 +550,10 @@
         save: "सेव करें",
         pickup: "पिकअप लोकेशन",
         drop: "ड्रॉप लोकेशन",
-        gmapPickup: "Google Maps पर पिकअप चुनें",
-        gmapDrop: "Google Maps पर ड्रॉप चुनें",
+        gmapPickup: "मैप में पिकअप चुनें",
+        gmapDrop: "मैप में ड्रॉप चुनें",
         curLoc: "वर्तमान स्थान",
-        tapMapHint: "Google Maps खोलने के लिए मैप को स्पर्श करें",
+        tapMapHint: "मैप पर टैप करते ही पिकअप / ड्रॉप तुरंत अपडेट होगा",
         fareLbl: "अनुमानित किराया:",
         fareNote: "यह किराया निश्चित नहीं है। यह कम या ज्यादा हो सकता है। सही राशि के लिए कृपया ड्राइवर से बात करें।",
         confirmRate: "मैं अनुमानित किराए की पुष्टि करता हूँ",
@@ -588,10 +600,10 @@
         save: "സേവ് ചെയ്യുക",
         pickup: "പിക്കപ്പ് ലൊക്കേഷൻ",
         drop: "ഡ്രോപ്പ് ലൊക്കേഷൻ",
-        gmapPickup: "Google Maps-ൽ പിക്കപ്പ് തിരഞ്ഞെടുക്കുക",
-        gmapDrop: "Google Maps-ൽ ഡ്രോപ്പ് തിരഞ്ഞെടുക്കുക",
+        gmapPickup: "മാപ്പിൽ പിക്കപ്പ് തിരഞ്ഞെടുക്കുക",
+        gmapDrop: "മാപ്പിൽ ഡ്രോപ്പ് തിരഞ്ഞെടുക്കുക",
         curLoc: "നിലവിലെ സ്ഥലം",
-        tapMapHint: "Google Maps തുറക്കാൻ മാപ്പിൽ തൊടുക",
+        tapMapHint: "മാപ്പിൽ തൊട്ടാൽ ഉടൻ പിക്കപ്പ് / ഡ്രോപ്പ് അപ്ഡേറ്റ് ആകും",
         fareLbl: "ഏകദേശ നിരക്ക്:",
         fareNote: "ഈ നിരക്ക് സ്ഥിരമല്ല. ഇത് കൂടുകയോ കുറയുകയോ വരാം. കൃത്യമായ തുക ഡ്രൈവറുമായി സംസാരിക്കണം.",
         confirmRate: "ഏകദേശ നിരക്ക് ഞാൻ സ്ഥിരീകരിക്കുന്നു",
@@ -638,10 +650,10 @@
         save: "సేవ్ చేయండి",
         pickup: "పికప్ లొకేషన్",
         drop: "డ్రాప్ లొకేషన్",
-        gmapPickup: "Google Maps లో పికప్ ఎంచుకోండి",
-        gmapDrop: "Google Maps లో డ్రాప్ ఎంచుకోండి",
+        gmapPickup: "మ్యాప్‌లో పికప్ ఎంచుకోండి",
+        gmapDrop: "మ్యాప్‌లో డ్రాప్ ఎంచుకోండి",
         curLoc: "ప్రస్తుత స్థానం",
-        tapMapHint: "Google Maps తెరవడానికి మ్యాప్‌ను తాకండి",
+        tapMapHint: "మ్యాప్‌ను తాకిన వెంటనే పికప్ / డ్రాప్ అప్‌డేట్ అవుతుంది",
         fareLbl: "అంచనా ఛార్జీ:",
         fareNote: "ఈ ఛార్జీ స్థిరమైనది కాదు. ఇది ఎక్కువ లేదా తక్కువ కావచ్చు. సరైన మొత్తాన్ని డ్రైవర్‌తో మాట్లాడుకోండి.",
         confirmRate: "అంచనా ఛార్జీని నేను నిర్ధారిస్తున్నాను",
@@ -688,10 +700,10 @@
         save: "ಉಳಿಸಿ",
         pickup: "ಪಿಕಪ್ ಸ್ಥಳ",
         drop: "ಡ್ರಾಪ್ ಸ್ಥಳ",
-        gmapPickup: "Google Maps ನಲ್ಲಿ ಪಿಕಪ್ ಆಯ್ಕೆಮಾಡಿ",
-        gmapDrop: "Google Maps ನಲ್ಲಿ ಡ್ರಾಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        gmapPickup: "ನಕ್ಷೆಯಲ್ಲಿ ಪಿಕಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        gmapDrop: "ನಕ್ಷೆಯಲ್ಲಿ ಡ್ರಾಪ್ ಆಯ್ಕೆಮಾಡಿ",
         curLoc: "ಪ್ರಸ್ತುತ ಸ್ಥಳ",
-        tapMapHint: "Google Maps ತೆರೆಯಲು ನಕ್ಷೆಯನ್ನು ಸ್ಪರ್ಶಿಸಿ",
+        tapMapHint: "ನಕ್ಷೆಯನ್ನು ಸ್ಪರ್ಶಿಸಿದ ತಕ್ಷಣ ಪಿಕಪ್ / ಡ್ರಾಪ್ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ",
         fareLbl: "ಅಂದಾಜು ದರ:",
         fareNote: "ಈ ದರ ಸ್ಥಿರವಲ್ಲ. ಇದು ಹೆಚ್ಚು ಅಥವಾ ಕಡಿಮೆ ಆಗಬಹುದು. ನಿಖರ ಮೊತ್ತವನ್ನು ಚಾಲಕರೊಂದಿಗೆ ಮಾತನಾಡಿ.",
         confirmRate: "ಅಂದಾಜು ದರವನ್ನು ನಾನು ದೃಢೀಕರಿಸುತ್ತೇನೆ",
@@ -738,10 +750,10 @@
         save: "Save",
         pickup: "Pickup Location",
         drop: "Drop Location",
-        gmapPickup: "Select Pickup in Google Maps",
-        gmapDrop: "Select Drop in Google Maps",
+        gmapPickup: "Select Pickup on Map",
+        gmapDrop: "Select Drop on Map",
         curLoc: "Current Location",
-        tapMapHint: "Tap Map to open Google Maps",
+        tapMapHint: "Tapping the map updates Pickup / Drop immediately",
         fareLbl: "Approximate Fare:",
         fareNote: "This fare is not fixed. It is negotiable and may be higher or lower. Please discuss the exact amount with the driver.",
         confirmRate: "I confirm the approximate fare",
@@ -788,10 +800,10 @@
         save: "সেভ করুন",
         pickup: "পিকআপ লোকেশন",
         drop: "ড্রপ লোকেশন",
-        gmapPickup: "Google Maps-এ পিকআপ বাছুন",
-        gmapDrop: "Google Maps-এ ড্রপ বাছুন",
+        gmapPickup: "ম্যাপে পিকআপ বাছুন",
+        gmapDrop: "ম্যাপে ড্রপ বাছুন",
         curLoc: "বর্তমান অবস্থান",
-        tapMapHint: "Google Maps খুলতে ম্যাপে টাচ করুন",
+        tapMapHint: "ম্যাপে টাচ করলেই পিকআপ / ড্রপ আপডেট হবে",
         fareLbl: "আনুমানিক ভাড়া:",
         fareNote: "এই ভাড়া স্থির নয়। এটি কম বা বেশি হতে পারে। সঠিক ভাড়া ড্রাইভারের সাথে কথা বলে ঠিক করুন।",
         confirmRate: "আমি আনুমানিক ভাড়া নিশ্চিত করছি",
@@ -838,10 +850,10 @@
         save: "सेव्ह करा",
         pickup: "पिकअप लोकेशन",
         drop: "ड्रॉप लोकेशन",
-        gmapPickup: "Google Maps वर पिकअप निवडा",
-        gmapDrop: "Google Maps वर ड्रॉप निवडा",
+        gmapPickup: "नकाशावर पिकअप निवडा",
+        gmapDrop: "नकाशावर ड्रॉप निवडा",
         curLoc: "सध्याचे ठिकाण",
-        tapMapHint: "Google Maps उघडण्यासाठी नकाशावर टच करा",
+        tapMapHint: "नकाशावर टच करताच पिकअप / ड्रॉप अपडेट होईल",
         fareLbl: "अंदाजे भाडे:",
         fareNote: "हे भाडे निश्चित नाही. ते कमी किंवा जास्त होऊ शकते. योग्य रकमेसाठी ड्रायव्हरशी बोला.",
         confirmRate: "मी अंदाजे भाड्याची पुष्टी करतो",
@@ -888,10 +900,10 @@
         save: "સેવ કરો",
         pickup: "પિકઅપ લોકેશન",
         drop: "ડ્રોપ લોકેશન",
-        gmapPickup: "Google Maps પર પિકઅપ પસંદ કરો",
-        gmapDrop: "Google Maps પર ડ્રોપ પસંદ કરો",
+        gmapPickup: "નકશા પર પિકઅપ પસંદ કરો",
+        gmapDrop: "નકશા પર ડ્રોપ પસંદ કરો",
         curLoc: "વર્તમાન સ્થાન",
-        tapMapHint: "Google Maps ખોલવા નકશા પર ટચ કરો",
+        tapMapHint: "નકશા પર ટચ કરતા જ પિકઅપ / ડ્રોપ અપડેટ થશે",
         fareLbl: "અંદાજિત ભાડું:",
         fareNote: "આ ભાડું નિશ્ચિત નથી. તે વધુ કે ઓછું થઈ શકે છે. ચોક્કસ રકમ માટે ડ્રાઇવર સાથે વાત કરો.",
         confirmRate: "હું અંદાજિત ભાડાની પુષ્ટિ કરું છું",
@@ -938,10 +950,10 @@
         save: "ਸੇਵ ਕਰੋ",
         pickup: "ਪਿਕਅੱਪ ਲੋਕੇਸ਼ਨ",
         drop: "ਡ੍ਰੌਪ ਲੋਕੇਸ਼ਨ",
-        gmapPickup: "Google Maps 'ਤੇ ਪਿਕਅੱਪ ਚੁਣੋ",
-        gmapDrop: "Google Maps 'ਤੇ ਡ੍ਰੌਪ ਚੁਣੋ",
+        gmapPickup: "ਨਕਸ਼ੇ 'ਤੇ ਪਿਕਅੱਪ ਚੁਣੋ",
+        gmapDrop: "ਨਕਸ਼ੇ 'ਤੇ ਡ੍ਰੌਪ ਚੁਣੋ",
         curLoc: "ਮੌਜੂਦਾ ਸਥਾਨ",
-        tapMapHint: "Google Maps ਖੋਲ੍ਹਣ ਲਈ ਨਕਸ਼ੇ ਨੂੰ ਛੂਹੋ",
+        tapMapHint: "ਨਕਸ਼ੇ ਨੂੰ ਛੂਹਦੇ ਹੀ ਪਿਕਅੱਪ / ਡ੍ਰੌਪ ਅੱਪਡੇਟ ਹੋਵੇਗਾ",
         fareLbl: "ਅੰਦਾਜ਼ਨ ਕਿਰਾਇਆ:",
         fareNote: "ਇਹ ਕਿਰਾਇਆ ਪੱਕਾ ਨਹੀਂ ਹੈ। ਇਹ ਵੱਧ ਜਾਂ ਘੱਟ ਹੋ ਸਕਦਾ ਹੈ। ਸਹੀ ਰਕਮ ਲਈ ਡਰਾਈਵਰ ਨਾਲ ਗੱਲ ਕਰੋ।",
         confirmRate: "ਮੈਂ ਅੰਦਾਜ਼ਨ ਕਿਰਾਏ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹਾਂ",
@@ -958,7 +970,7 @@
       or: {
         label: "ଓଡ଼ିଆ (Odia)",
         title: "ନମ୍ମା ଉରୁ ଅଟୋ",
-        loginHead: "ମୋବାଇଲ୍ ଓ WhatsApp OTP ଲগଇନ୍",
+        loginHead: "ମୋବାଇଲ୍ ଓ WhatsApp OTP ଲଗଇନ୍",
         loginPhone: "ମୋବାଇଲ୍ ନମ୍ବର",
         checkPhone: "ନମ୍ବର ଯାଞ୍ଚ କରନ୍ତୁ",
         enteredNum: "ଆପଣ ଦେଇଥିବା ନମ୍ବର:",
@@ -988,10 +1000,10 @@
         save: "ସେଭ୍ କରନ୍ତୁ",
         pickup: "ପିକଅପ୍ ଲୋକେସନ୍",
         drop: "ଡ୍ରପ୍ ଲୋକେସନ୍",
-        gmapPickup: "Google Maps ରେ ପିକଅପ୍ ବାଛନ୍ତୁ",
-        gmapDrop: "Google Maps ରେ ଡ୍ରପ୍ ବାଛନ୍ତୁ",
+        gmapPickup: "ମ୍ୟାପରେ ପିକଅପ୍ ବାଛନ୍ତୁ",
+        gmapDrop: "ମ୍ୟାପରେ ଡ୍ରପ୍ ବାଛନ୍ତୁ",
         curLoc: "ବର୍ତ୍ତମାନ ସ୍ଥାନ",
-        tapMapHint: "Google Maps ଖୋଲିବାକୁ ମ୍ୟାପ୍ ଛୁଅନ୍ତୁ",
+        tapMapHint: "ମ୍ୟାପ୍ ଛୁଇଁବା ମାତ୍ରେ ପିକଅପ୍ / ଡ୍ରପ୍ ଅପଡେଟ୍ ହେବ",
         fareLbl: "ଆନୁମାନିକ ଭଡ଼ା:",
         fareNote: "ଏହି ଭଡ଼ା ସ୍ଥିର ନୁହେଁ। ଏହା କମ୍ କିମ୍ବା ବେଶୀ ହୋଇପାରେ। ସଠିକ୍ ଭଡ଼ା ପାଇଁ ଡ୍ରାଇଭରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ।",
         confirmRate: "ମୁଁ ଆନୁମାନିକ ଭଡ଼ା ନିଶ୍ଚିତ କରୁଛି",
@@ -1038,10 +1050,10 @@
         save: "ছেভ কৰক",
         pickup: "পিকআপ লোকেচন",
         drop: "ড্ৰপ লোকেচন",
-        gmapPickup: "Google Maps-ত পিকআপ বাছক",
-        gmapDrop: "Google Maps-ত ড্ৰপ বাছক",
+        gmapPickup: "মেপত পিকআপ বাছক",
+        gmapDrop: "মেপত ড্ৰপ বাছক",
         curLoc: "বৰ্তমান স্থান",
-        tapMapHint: "Google Maps খুলিবলৈ মেপত স্পৰ্শ কৰক",
+        tapMapHint: "মেপত স্পৰ্শ কৰাৰ লগে লগে পিকআপ / ড্ৰপ আপডেট হ'ব",
         fareLbl: "আনুমানিক ভাড়া:",
         fareNote: "এই ভাড়া স্থিৰ নহয়। ই কম বা বেছি হ'ব পাৰে। সঠিক ভাড়াৰ বাবে ড্ৰাইভাৰৰ সৈতে কথা পাতক।",
         confirmRate: "মই আনুমানিক ভাড়া নিশ্চিত কৰিছো",
@@ -1088,10 +1100,10 @@
         save: "محفوظ کریں",
         pickup: "پک اپ لوکیشن",
         drop: "ڈراپ لوکیشن",
-        gmapPickup: "Google Maps پر پک اپ منتخب کریں",
-        gmapDrop: "Google Maps پر ڈراپ منتخب کریں",
+        gmapPickup: "نقشے پر پک اپ منتخب کریں",
+        gmapDrop: "نقشے پر ڈراپ منتخب کریں",
         curLoc: "موجودہ مقام",
-        tapMapHint: "Google Maps کھولنے کے لیے نقشے کو چھوئیں",
+        tapMapHint: "نقشے کو چھوتے ہی پک اپ / ڈراپ فوراً اپڈیٹ ہوگا",
         fareLbl: "اندازاً کرایہ:",
         fareNote: "یہ کرایہ طے شدہ نہیں ہے۔ یہ کم یا زیادہ ہو سکتا ہے۔ صحیح رقم کے لیے ڈرائیور سے بات کریں۔",
         confirmRate: "میں اندازاً کرایہ کی تصدیق کرتا ہوں",
@@ -1138,10 +1150,10 @@
         save: "محفوظ کٔریو",
         pickup: "پک اپ لوکیشن",
         drop: "ڈراپ لوکیشن",
-        gmapPickup: "Google Maps پؠٹھ پک اپ ژٲریو",
-        gmapDrop: "Google Maps پؠٹھ ڈراپ ژٲریو",
+        gmapPickup: "نقشہ پؠٹھ پک اپ ژٲریو",
+        gmapDrop: "نقشہ پؠٹھ ڈراپ ژٲریو",
         curLoc: "موجودہ جاے",
-        tapMapHint: "Google Maps کھولنہٕ خٲطرٕ نقشہ دباوِیو",
+        tapMapHint: "نقشہ دباونہٕ سۭتؠ پک اپ / ڈراپ اپڈیٹ گژھِ",
         fareLbl: "اندازاً کرایہ:",
         fareNote: "یہِ کرایہ طے شدہ چھُنہٕ۔ صحیح رقم خٲطرٕ ڈرائیورس سۭتؠ کتھ کٔریو۔",
         confirmRate: "بہٕ چھُس کرایہ تصدیق کران",
@@ -1188,10 +1200,10 @@
         save: "सेव्ह करात",
         pickup: "पिकअप लोकेशन",
         drop: "ड्रॉप लोकेशन",
-        gmapPickup: "Google Maps चेर पिकअप निवडात",
-        gmapDrop: "Google Maps चेर ड्रॉप निवडात",
+        gmapPickup: "नकाशाचेर पिकअप निवडात",
+        gmapDrop: "नकाशाचेर ड्रॉप निवडात",
         curLoc: "सद्याचो जागो",
-        tapMapHint: "Google Maps उगडपाक नकाशाचेर स्पर्श करात",
+        tapMapHint: "नकाशाचेर स्पर्श केल्यार रोखडेच पिकअप / ड्रॉप अपडेट जातलें",
         fareLbl: "अंदाजे भाडें:",
         fareNote: "हें भाडें निश्चित ना. तें उणें वा चड जावं येता. योग्य रकमेखातीर ड्रायव्हराकडेन उलयत.",
         confirmRate: "हांव अंदाजे भाड्याची खात्री करतां",
@@ -1238,10 +1250,10 @@
         save: "सेभ गर्नुहोस्",
         pickup: "पिकअप स्थान",
         drop: "ड्रप स्थान",
-        gmapPickup: "Google Maps मा पिकअप छान्नुहोस्",
-        gmapDrop: "Google Maps मा ड्रप छान्नुहोस्",
+        gmapPickup: "नक्सामा पिकअप छान्नुहोस्",
+        gmapDrop: "नक्सामा ड्रप छान्नुहोस्",
         curLoc: "हालको स्थान",
-        tapMapHint: "Google Maps खोल्न नक्सामा छुनुहोस्",
+        tapMapHint: "नक्सामा छुनासाथ पिकअप / ड्रप तुरुन्त अपडेट हुनेछ",
         fareLbl: "अनुमानित भाडा:",
         fareNote: "यो भाडा निश्चित होइन। यो घटी वा बढी हुन सक्छ। सही रकमको लागि ड्राइभरसँग कुरा गर्नुहोस्।",
         confirmRate: "म अनुमानित भाडा पुष्टि गर्दछु",
@@ -1288,10 +1300,10 @@
         save: "रक्षतु",
         pickup: "आरोहण-स्थानम् (Pickup)",
         drop: "अवरोहण-स्थानम् (Drop)",
-        gmapPickup: "Google Maps मध्ये आरोहण-स्थानं चिनोतु",
-        gmapDrop: "Google Maps मध्ये अवरोहण-स्थानं चिनोतु",
+        gmapPickup: "मानचित्रे आरोहण-स्थानं चिनोतु",
+        gmapDrop: "मानचित्रे अवरोहण-स्थानं चिनोतु",
         curLoc: "वर्तमान-स्थानम्",
-        tapMapHint: "Google Maps उद्घाटयितुं मानचित्रं स्पृशतु",
+        tapMapHint: "मानचित्रं स्पृशन्तः एव स्थानं त्वरितम् अद्यतनं भवति",
         fareLbl: "अनुमानितं भाटकम्:",
         fareNote: "एतत् भाटकं स्थिरं नास्ति। न्यूनाधिकं भवितुम् अर्हति। उचित-मूल्याय चालकेन सह वदतु।",
         confirmRate: "अनुमानितं भाटकं स्वीकरोमि",
@@ -1338,10 +1350,10 @@
         save: "محفوظ ڪريو",
         pickup: "پڪ اپ لوڪيشن",
         drop: "ڊراپ لوڪيشن",
-        gmapPickup: "Google Maps تي پڪ اپ چونڊيو",
-        gmapDrop: "Google Maps تي ڊراپ چونڊيو",
-        curLoc: "موجوده جڳھ",
-        tapMapHint: "Google Maps کولڻ لاءِ نقشي کي ڇهو",
+        gmapPickup: "نقشي تي پڪ اپ چونڊيو",
+        gmapDrop: "نقشي تي ڊراپ چونڊيو",
+        curLoc: "موجودہ جڳھ",
+        tapMapHint: "نقشي کي ڇهڻ سان پڪ اپ / ڊراپ فوري اپڊيٽ ٿيندو",
         fareLbl: "اندازي مطابق ڀاڙو:",
         fareNote: "هي ڀاڙو مقرر ناهي. گهٽ يا وڌ ٿي سگهي ٿو. صحيح رقم لاءِ ڊرائيور سان ڳالهايو.",
         confirmRate: "مان اندازي ڀاڙي جي تصديق ڪريان ٿو",
@@ -1409,7 +1421,7 @@
       document.getElementById("btnGoogleMapPickup").textContent = d.gmapPickup;
       document.getElementById("btnGoogleMapDrop").textContent = d.gmapDrop;
       document.getElementById("btnCurrentLoc").textContent = d.curLoc;
-      document.getElementById("mapTargetLabel").textContent = d.tapMapHint;
+      document.getElementById("mapTargetLabel").textContent = `${activeMapTarget.toUpperCase()} — ${d.tapMapHint}`;
       document.getElementById("lblApproxFare").innerHTML = `<b>${d.fareLbl}</b>`;
       document.getElementById("fareDisclaimerText").textContent = d.fareNote;
       document.getElementById("lblConfirmRate").textContent = d.confirmRate;
@@ -1429,7 +1441,6 @@
 
     langSelect.addEventListener("change", (e) => applyFullLanguage(e.target.value));
 
-    // All Indian States/UTs & All Districts (Tamil Nadu = all 38 districts)
     const ALL_STATES_DISTRICTS = {
       "Tamil Nadu": [
         "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri",
@@ -1537,7 +1548,6 @@
       "Lakshadweep": ["Lakshadweep"]
     };
 
-    // Real-time Cross-Device Channel (ntfy.sh public topic per district so Phone 1 Customer -> Phone 2 Driver works immediately)
     function getSyncTopic(districtName) {
       const clean = (districtName || "TamilNadu").toLowerCase().replace(/[^a-z0-9]/g, "");
       return `namma_ooru_auto_live_${clean || "general"}_2026`;
@@ -1617,7 +1627,16 @@
       window._notifyTimer = setTimeout(() => { el.style.display = "none"; }, 8000);
     }
 
-    // Step 1: Phone Confirm + OTP
+    function buildContactButtonsHtml(rawPhone, prefillText) {
+      const digits = (rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      const waDigits = digits.length === 10 ? `91${digits}` : digits;
+      const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(prefillText || "Hello")}`;
+      const telUrl = `tel:${digits}`;
+      return `<a class="action-link btn-green" style="padding:8px 12px; font-size:0.85rem;" href="${telUrl}">📞 Call (${digits})</a>
+              <a class="action-link btn-blue" style="padding:8px 12px; font-size:0.85rem;" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a>`;
+    }
+
     let pendingOtpCode = null;
     let confirmedLoginPhone = "";
 
@@ -1669,7 +1688,6 @@
       document.getElementById("roleChoiceSection").style.display = "block";
     }
 
-    // Step 2: Role
     let chosenRole = "";
     function selectRole(role) {
       chosenRole = role;
@@ -1686,7 +1704,6 @@
       openProfileForm(chosenRole);
     }
 
-    // Step 3: Profile
     function onStateChange(preselectDist = "") {
       const st = document.getElementById("profState").value;
       const distSel = document.getElementById("profDistrict");
@@ -1830,7 +1847,6 @@
       syncTimer = setInterval(() => fetchLatestLiveOrder(false), 5000);
     }
 
-    // Map & Direct Google Maps Opening
     let activeMapTarget = "pickup";
     let pickupPt = null;
     let dropPt = null;
@@ -1842,14 +1858,55 @@
       attribution: "&copy; OpenStreetMap"
     }).addTo(map);
 
-    function openGoogleMapsFor(target) {
+    function focusMapFor(target) {
       activeMapTarget = target;
-      const queryText = target === "pickup"
-        ? document.getElementById("pickupInput").value.trim()
-        : document.getElementById("dropInput").value.trim();
-      const q = encodeURIComponent(queryText || "Bus Stand");
-      const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
-      window.open(url, "_blank");
+      document.getElementById("mapTargetLabel").textContent = `${target.toUpperCase()} — ${t("tapMapHint")}`;
+      const query = (target === "pickup" ? document.getElementById("pickupInput").value : document.getElementById("dropInput").value).trim() || "Bus Stand";
+      const embedBox = document.getElementById("gmapEmbedBox");
+      const iframe = document.getElementById("gmapEmbedFrame");
+      iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+      embedBox.style.display = "block";
+      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function openExternalGoogleMaps() {
+      const q = encodeURIComponent(
+        (activeMapTarget === "pickup" ? document.getElementById("pickupInput").value : document.getElementById("dropInput").value).trim() || "Current Location"
+      );
+      window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, "_blank");
+    }
+
+    function applySelectedPointToApp(target, lat, lng, place) {
+      const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      if (target === "pickup") {
+        pickupPt = { lat, lng, place };
+        if (pickupPin) map.removeLayer(pickupPin);
+        pickupPin = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + place).openPopup();
+        document.getElementById("pickupInput").value = place;
+        document.getElementById("pickupInfo").textContent = `Pickup Updated: ${place} (${coordStr})`;
+      } else {
+        dropPt = { lat, lng, place };
+        if (dropPin) map.removeLayer(dropPin);
+        dropPin = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + place).openPopup();
+        document.getElementById("dropInput").value = place;
+        document.getElementById("dropInfo").textContent = `Drop Updated: ${place} (${coordStr})`;
+      }
+      updateFareEstimate();
+    }
+
+    function handleLocationInputChange(target) {
+      const val = (target === "pickup" ? document.getElementById("pickupInput").value : document.getElementById("dropInput").value).trim();
+      const coordMatch = val.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (coordMatch) {
+        const lat = parseFloat(coordMatch[1]);
+        const lng = parseFloat(coordMatch[2]);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          map.setView([lat, lng], 15);
+          applySelectedPointToApp(target, lat, lng, val);
+          return;
+        }
+      }
+      updateFareEstimate();
     }
 
     map.on("click", async (e) => {
@@ -1861,23 +1918,7 @@
         const j = await r.json();
         if (j && j.display_name) place = j.display_name.split(",").slice(0, 3).join(", ");
       } catch (_) {}
-
-      if (activeMapTarget === "pickup") {
-        pickupPt = { lat, lng, place };
-        if (pickupPin) map.removeLayer(pickupPin);
-        pickupPin = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + place).openPopup();
-        document.getElementById("pickupInput").value = place;
-        document.getElementById("pickupInfo").textContent = `Pickup: ${place} (${coordStr})`;
-        activeMapTarget = "drop";
-      } else {
-        dropPt = { lat, lng, place };
-        if (dropPin) map.removeLayer(dropPin);
-        dropPin = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + place).openPopup();
-        document.getElementById("dropInput").value = place;
-        document.getElementById("dropInfo").textContent = `Drop: ${place} (${coordStr})`;
-      }
-      updateFareEstimate();
-      openGoogleMapsFor(activeMapTarget);
+      applySelectedPointToApp(activeMapTarget, lat, lng, place);
     });
 
     function useCurrentLocation(target) {
@@ -1894,12 +1935,7 @@
           const j = await r.json();
           if (j && j.display_name) place = j.display_name.split(",").slice(0, 3).join(", ");
         } catch (_) {}
-        pickupPt = { lat, lng, place };
-        if (pickupPin) map.removeLayer(pickupPin);
-        pickupPin = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + place).openPopup();
-        document.getElementById("pickupInput").value = place;
-        document.getElementById("pickupInfo").textContent = `Pickup: ${place} (${coordStr})`;
-        updateFareEstimate();
+        applySelectedPointToApp(target, lat, lng, place);
       });
     }
 
@@ -1962,10 +1998,12 @@
         district: prof.district || "Tamil Nadu",
         customerName: prof.name || "Customer",
         customerPhone: prof.phone || localStorage.getItem("noa_verified_phone") || "",
+        driverName: "",
+        driverPhone: "",
         pickup,
-        pickupLatLng: pickupPt ? `${pickupPt.lat.toFixed(5)}, ${pickupPt.lng.toFixed(5)}` : "GoogleMaps",
+        pickupLatLng: pickupPt ? `${pickupPt.lat.toFixed(5)}, ${pickupPt.lng.toFixed(5)}` : "Selected",
         drop,
-        dropLatLng: dropPt ? `${dropPt.lat.toFixed(5)}, ${dropPt.lng.toFixed(5)}` : "GoogleMaps",
+        dropLatLng: dropPt ? `${dropPt.lat.toFixed(5)}, ${dropPt.lng.toFixed(5)}` : "Selected",
         fare,
         status: "PENDING",
         ts: Date.now()
@@ -1982,6 +2020,7 @@
     function refreshCustomerView() {
       const codeBox = document.getElementById("activeTripCodeBox");
       const ratingBox = document.getElementById("customerRatingBox");
+      const custDrvContact = document.getElementById("customerDriverContactBox");
       const raw = localStorage.getItem("noa_order");
 
       if (raw) {
@@ -1989,18 +2028,29 @@
         if (ord.status !== "CLOSED") {
           codeBox.style.display = "block";
           document.getElementById("activeTripCodeValue").textContent = ord.code;
-          document.getElementById("activeTripStateLabel").textContent = `Status: ${ord.status}`;
+          document.getElementById("activeTripStateLabel").textContent =
+            `Status: ${ord.status}${ord.driverPhone ? " • Driver: " + ord.driverPhone : ""}`;
+          if (ord.driverPhone) {
+            custDrvContact.innerHTML = buildContactButtonsHtml(
+              ord.driverPhone,
+              `Hi Driver, Order ${ord.code} Pickup: ${ord.pickup}`
+            );
+            custDrvContact.style.display = "flex";
+          } else {
+            custDrvContact.style.display = "none";
+          }
         } else {
           codeBox.style.display = "none";
+          custDrvContact.style.display = "none";
         }
       } else {
         codeBox.style.display = "none";
+        custDrvContact.style.display = "none";
       }
 
       ratingBox.style.display = localStorage.getItem("noa_rating_pending") ? "block" : "none";
     }
 
-    // Driver Actions
     function updateDriverLiveLocation() {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition((pos) => {
@@ -2018,6 +2068,7 @@
       const accBtn = document.getElementById("acceptOrderBtn");
       const rejBtn = document.getElementById("rejectOrderBtn");
       const clsBtn = document.getElementById("closeTripBtn");
+      const drvCustContact = document.getElementById("driverCustomerContactBox");
 
       if (!raw) {
         document.getElementById("drvStatusText").textContent = "No Orders";
@@ -2026,6 +2077,7 @@
         document.getElementById("drvDrop").textContent = "-";
         document.getElementById("drvAmount").textContent = "-";
         clsBtn.style.display = "none";
+        drvCustContact.style.display = "none";
         return;
       }
 
@@ -2036,6 +2088,16 @@
       document.getElementById("drvDrop").textContent = `${ord.drop} (${ord.dropLatLng})`;
       document.getElementById("drvAmount").textContent = ord.fare;
 
+      if (ord.customerPhone) {
+        drvCustContact.innerHTML = buildContactButtonsHtml(
+          ord.customerPhone,
+          `Auto Order ${ord.code} - Pickup: ${ord.pickup}`
+        );
+        drvCustContact.style.display = "flex";
+      } else {
+        drvCustContact.style.display = "none";
+      }
+
       accBtn.style.display = ord.status === "PENDING" ? "inline-block" : "none";
       rejBtn.style.display = ord.status === "PENDING" ? "inline-block" : "none";
       clsBtn.style.display = ord.status === "ACCEPTED" ? "inline-block" : "none";
@@ -2044,8 +2106,11 @@
     async function driverAcceptOrder() {
       const raw = localStorage.getItem("noa_order");
       if (!raw) return;
+      const prof = JSON.parse(localStorage.getItem("noa_profile") || "{}");
       const ord = JSON.parse(raw);
       ord.status = "ACCEPTED";
+      ord.driverName = prof.name || "Driver";
+      ord.driverPhone = prof.phone || "";
       await publishOrderToCloud(ord);
       document.getElementById("driverOrderMsg").textContent = `Accepted: ${ord.code}`;
       document.getElementById("driverOrderMsg").style.display = "block";
@@ -2090,7 +2155,6 @@
       refreshCustomerView();
     }
 
-    // Boot
     const savedCode = localStorage.getItem("noa_lang_code");
     if (savedCode && LANGUAGES_18[savedCode]) {
       langSelect.value = savedCode;
