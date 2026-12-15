@@ -64,6 +64,26 @@ jobs:
           npx cap add android
           npx cap copy android
 
+      - name: Generate Namma Ooru Auto App Icon across mipmap folders
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick librsvg2-bin
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const match = html.match(/<svg id="brandLogoSvg"[\s\S]*?<\/svg>/);
+            if (!match) throw new Error("brandLogoSvg not found in index.html");
+            fs.writeFileSync("namma-ooru-logo.svg", match[0]);
+          '
+          for d in mipmap-mdpi:48 mipmap-hdpi:72 mipmap-xhdpi:96 mipmap-xxhdpi:144 mipmap-xxxhdpi:192; do
+            DIR="${d%%:*}"
+            PX="${d##*:}"
+            TARGET="android/app/src/main/res/$DIR"
+            mkdir -p "$TARGET"
+            rsvg-convert -w "$PX" -h "$PX" namma-ooru-logo.svg -o "$TARGET/ic_launcher.png"
+            cp "$TARGET/ic_launcher.png" "$TARGET/ic_launcher_round.png"
+            cp "$TARGET/ic_launcher.png" "$TARGET/ic_launcher_foreground.png"
+          done
+
       - name: Ensure Internet permission in AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
