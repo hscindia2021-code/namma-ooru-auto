@@ -3,1013 +3,431 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Namma Ooru Auto - நம்ம ஊரு ஆட்டோ</title>
+  <title>நம்ம ஊரு ஆட்டோ | Namma Ooru Auto</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #0b1120;
-      color: #f9fafb;
+    :root {
+      --primary: #f59e0b;
+      --primary-dark: #b45309;
+      --bg: #fffbeb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --success: #15803d;
+      --border: #e5e7eb;
     }
-    .wrap {
-      max-width: 840px;
-      margin: 20px auto;
-      padding: 20px;
-      background: #111827;
-      border-radius: 14px;
-      border: 1px solid #1f2937;
-    }
-    .splash {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid #facc15;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .splash h1 {
-      margin: 0 0 6px 0;
-      color: #facc15;
-      font-size: 25px;
-    }
-    .trilang {
-      color: #e5e7eb;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .card {
-      background: #1f2937;
-      padding: 16px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-    .hidden {
-      display: none;
-    }
-    .section-title {
-      color: #facc15;
-      font-size: 18px;
-      margin: 0 0 10px 0;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    label {
-      display: block;
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #f3f4f6;
-    }
-    input, select, textarea, button {
-      width: 100%;
-      padding: 10px 12px;
-      margin-top: 6px;
-      border-radius: 8px;
-      border: 1px solid #4b5563;
-      box-sizing: border-box;
-      font-size: 14px;
-    }
-    input, textarea {
-      background-color: #ffffff;
-      color: #111827;
-    }
-    select, select option {
-      background-color: #ffffff;
-      color: #111827;
-    }
-    button {
-      background: #facc15;
-      color: #111827;
-      font-weight: bold;
-      cursor: pointer;
-      border: none;
-      margin-top: 14px;
-    }
-    button.secondary {
-      background: #374151;
-      color: #ffffff;
-    }
-    button.accept-btn {
-      background: #16a34a;
-      color: #ffffff;
-    }
-    button.reject-btn {
-      background: #dc2626;
-      color: #ffffff;
-    }
-    button.close-btn {
-      background: #2563eb;
-      color: #ffffff;
-    }
-    .row-btns {
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      padding: 14px 16px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .row-btns button {
-      flex: 1;
-      min-width: 140px;
-    }
-    .fare-box, .ride-card {
-      background: #0f172a;
-      border: 1px solid #374151;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
+    .brand-sub { font-size: 0.75rem; opacity: 0.95; }
+    select, input, button {
       border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.95rem;
     }
-    .fare-box {
-      border-color: #facc15;
+    header select { background: #fff; color: var(--text); font-weight: 600; max-width: 135px; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 12px 40px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      border: 2px solid #fde68a;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary-dark); }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
+    input { width: 100%; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .error-msg { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-top: 4px; display: none; }
+    .success-msg { color: var(--success); font-size: 0.88rem; font-weight: 700; margin-top: 8px; display: none; }
+    #map { height: 260px; width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; }
+    .trip-box {
+      border: 1.5px solid #fcd34d;
+      background: #fffdf5;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
     }
     .badge {
       display: inline-block;
-      background: #facc15;
-      color: #111827;
-      padding: 3px 10px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .msg {
-      margin-top: 10px;
-      font-size: 14px;
-      color: #86efac;
-      white-space: pre-line;
-    }
-    .upi-link {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 10px 14px;
-      background: #10b981;
-      color: #06281e;
-      font-weight: bold;
-      border-radius: 8px;
-      text-decoration: none;
-    }
-    a {
-      color: #38bdf8;
+      margin-bottom: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- SPLASH SCREEN -->
-    <div class="splash">
-      <h1 id="splashTitle">நம்ம ஊரு ஆட்டோ • Namma Ooru Auto • नम्मा ऊरू ऑटो</h1>
-      <div class="trilang" id="splashSub">
-        நம்ம ஊரு ஆட்டோ — உங்கள் ஊரின் நம்பகமான ஆட்டோ சேவை | Your Local Auto Booking & Partner Platform | आपके क्षेत्र की विश्वसनीय ऑटो सेवा
+  <header>
+    <div class="brand">
+      <!-- நம்ம ஊரு ஆட்டோ லோகோ சிம்பல் -->
+      <svg id="brandLogoSvg" width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="நம்ம ஊரு ஆட்டோ லோகோ">
+        <rect width="100" height="100" rx="22" fill="#111827"/>
+        <circle cx="50" cy="48" r="30" fill="#f59e0b"/>
+        <!-- Auto hood & cabin symbol -->
+        <path d="M26 56 L33 36 Q35 31 41 31 L56 31 Q62 31 66 38 L74 50 L74 60 L26 60 Z" fill="#111827"/>
+        <rect x="37" y="36" width="16" height="11" rx="2" fill="#fde68a"/>
+        <path d="M57 36 L63 47 L57 47 Z" fill="#fde68a"/>
+        <!-- Wheels -->
+        <circle cx="36" cy="62" r="8" fill="#ffffff" stroke="#111827" stroke-width="3"/>
+        <circle cx="65" cy="62" r="8" fill="#ffffff" stroke="#111827" stroke-width="3"/>
+        <!-- NO badge -->
+        <text x="50" y="84" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">நம்ம ஊரு</text>
+      </svg>
+      <div>
+        <div class="brand-title" id="appTitle">நம்ம ஊரு ஆட்டோ</div>
+        <div class="brand-sub" id="appSub">Namma Ooru Auto</div>
       </div>
     </div>
+    <select id="langSelect" aria-label="Language"></select>
+  </header>
 
-    <!-- 1. LANGUAGE SELECTION (18 LANGUAGES) -->
-    <div class="card" id="stepLanguage">
-      <h2 class="section-title" id="langTitle">1. மொழி தேர்வு / Select Language</h2>
-      <label for="langSelect" id="langLabel">முதலில் உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்</label>
-      <select id="langSelect">
-        <option value="Tamil">Tamil</option>
-        <option value="English">English</option>
-        <option value="Hindi">Hindi</option>
-        <option value="Telugu">Telugu</option>
-        <option value="Malayalam">Malayalam</option>
-        <option value="Kannada">Kannada</option>
-        <option value="Marathi">Marathi</option>
-        <option value="Gujarati">Gujarati</option>
-        <option value="Bengali">Bengali</option>
-        <option value="Punjabi">Punjabi</option>
-        <option value="Odia">Odia</option>
-        <option value="Assamese">Assamese</option>
-        <option value="Urdu">Urdu</option>
-        <option value="Maithili">Maithili</option>
-        <option value="Sanskrit">Sanskrit</option>
-        <option value="Konkani">Konkani</option>
-        <option value="Dogri">Dogri</option>
-        <option value="Manipuri">Manipuri</option>
-      </select>
-      <button type="button" id="confirmLangBtn">மொழியை உறுதி செய்க (Continue)</button>
-      <div class="msg" id="langMsg"></div>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCustomer" onclick="switchMode('customer')">Customer / Booking</button>
+      <button class="tab-btn" id="tabDriver" onclick="switchMode('driver')">Driver / Registration</button>
     </div>
 
-    <!-- 2. ROLE SELECTION -->
-    <div class="card hidden" id="stepRole">
-      <h2 class="section-title" id="roleTitle">2. பயனர் வகை / Choose Role</h2>
-      <div class="row-btns">
-        <button type="button" id="chooseCustomerBtn">Customer (பயணிகள்)</button>
-        <button type="button" id="chooseDriverBtn" class="secondary">Driver Partner (ஆட்டோ ஓட்டுநர்கள்)</button>
-      </div>
-    </div>
-
-    <!-- 3. LOGIN & WHATSAPP OTP -->
-    <div class="card hidden" id="stepOtp">
-      <h2 class="section-title" id="otpTitle">3. Login & WhatsApp OTP Verification</h2>
-      <label for="loginPhoneInput" id="otpPhoneLabel">WhatsApp எண்</label>
-      <input id="loginPhoneInput" type="tel" placeholder="எ.கா: 919655456031 அல்லது 9655456031" />
-      <div class="row-btns">
-        <button type="button" id="sendOtpBtn">Generate & Send WhatsApp OTP</button>
-        <button type="button" id="openWaOtpBtn" class="secondary">Send via WhatsApp Now</button>
-      </div>
-      <div id="otpVerifyBox" class="hidden">
-        <label for="otpInput" id="otpCodeLabel">WhatsApp OTP குறியீடு</label>
-        <input id="otpInput" type="text" placeholder="6 இலக்க OTP" maxlength="6" />
-        <button type="button" id="verifyOtpBtn">Verify OTP & Continue</button>
-      </div>
-      <div class="msg" id="otpMsg"></div>
-    </div>
-
-    <!-- CUSTOMER FLOW -->
-    <div id="customerFlow" class="hidden">
-      <div class="card" id="custPersonalCard">
-        <span class="badge" id="custBadge">Customer</span>
-        <h2 class="section-title" id="custPersonalTitle">Customer Personal Details</h2>
-        <div class="grid-2">
-          <div>
-            <label for="cName" id="cNameLabel">பெயர் (Name)</label>
-            <input id="cName" type="text" placeholder="உங்கள் பெயர்" />
+    <!-- CUSTOMER SECTION -->
+    <section id="customerSection">
+      <div class="card">
+        <div class="field">
+          <label for="pickupInput">Pickup Location (பிக்கப் லொகேஷன் / பஸ் ஸ்டாண்ட்)</label>
+          <input id="pickupInput" type="text" placeholder="உதா: திருத்துறைப்பூண்டி பஸ் ஸ்டாண்ட்" onfocus="setMapTarget('pickup')" />
+          <div class="row-actions">
+            <button type="button" class="btn-outline" onclick="setMapTarget('pickup')">Map-ல் Pickup தேர்ந்தெடு</button>
+            <button type="button" class="btn-outline" onclick="useCurrentLocation('pickup')">என் தற்போதைய இடம்</button>
           </div>
-          <div>
-            <label for="cGender" id="cGenderLabel">பாலினம் (Gender)</label>
-            <select id="cGender">
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label for="cDob" id="cDobLabel">பிறந்த தேதி (DOB)</label>
-            <input id="cDob" type="date" />
-          </div>
-          <div>
-            <label for="cEmail" id="cEmailLabel">மெயில் ஐடி (Email)</label>
-            <input id="cEmail" type="email" placeholder="example@gmail.com" />
-          </div>
-          <div>
-            <label for="cPhone" id="cPhoneLabel">போன் நம்பர் (Mobile)</label>
-            <input id="cPhone" type="tel" placeholder="10 இலக்க எண்" />
-          </div>
-        </div>
-        <button type="button" id="saveCustProfileBtn">Save Personal Details & Open Booking</button>
-        <div class="msg" id="custProfileMsg"></div>
-      </div>
-
-      <div class="card hidden" id="custBookingCard">
-        <span class="badge" id="bookingBadge">Booking Screen</span>
-        <h2 class="section-title" id="bookingTitle">Auto Booking Screen</h2>
-        <div class="grid-2">
-          <div>
-            <label for="stateSelect" id="stateLabel">மாநிலம் / State</label>
-            <select id="stateSelect"></select>
-          </div>
-          <div>
-            <label for="districtSelect" id="districtLabel">மாவட்டம் / District</label>
-            <select id="districtSelect"></select>
-          </div>
-          <div>
-            <label for="talukSelect" id="talukLabel">தாலுக்கா / Taluk</label>
-            <select id="talukSelect"></select>
-          </div>
-          <div>
-            <label for="blockSelect" id="blockLabel">பிளாக் / Block</label>
-            <select id="blockSelect"></select>
-          </div>
-          <div>
-            <label for="villageSelect" id="villageLabel">கிராமம் / Village</label>
-            <select id="villageSelect"></select>
-          </div>
-          <div>
-            <label for="streetInput" id="streetLabel">தெரு / Street</label>
-            <input id="streetInput" type="text" placeholder="தெரு பெயர் / Landmark" />
-          </div>
+          <div id="pickupCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
         </div>
 
-        <label for="pickupInput" id="pickupLabel">Pickup Location</label>
-        <input id="pickupInput" type="text" placeholder="எ.கா: திருத்துறைப்பூண்டி பஸ் ஸ்டாண்ட்" />
-
-        <label for="dropInput" id="dropLabel">Drop Location</label>
-        <input id="dropInput" type="text" placeholder="எ.கா: அரசு மருத்துவமனை" />
-
-        <div class="grid-2">
-          <div>
-            <label for="passengersSelect" id="paxLabel">பயணிகள் எண்ணிக்கை (Passengers)</label>
-            <select id="passengersSelect">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-            </select>
+        <div class="field">
+          <label for="dropInput">Drop Location (டிராப் லொகேஷன்)</label>
+          <input id="dropInput" type="text" placeholder="டிராப் லொகேஷனை உள்ளிடவும்" onfocus="setMapTarget('drop')" oninput="promptDropMapSelection()" />
+          <div class="row-actions">
+            <button type="button" class="btn-outline" onclick="setMapTarget('drop')">Map-ல் Drop தேர்ந்தெடு</button>
           </div>
-          <div>
-            <label for="approxKmInput" id="kmLabel">தோராய தூரம் (Approx KM)</label>
-            <input id="approxKmInput" type="number" min="1" max="200" step="0.5" value="4.5" />
-          </div>
+          <div id="dropPrompt" class="error-msg" style="color:#b45309;">Drop லொகேஷனை Map-லும் தட்டி குறிக்கவும்!</div>
+          <div id="dropCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
         </div>
 
-        <div class="row-btns">
-          <button type="button" id="calcFareBtn">Calculate Approx Fare</button>
-          <button type="button" id="openMapBtn" class="secondary">Open Google Maps</button>
+        <div class="field">
+          <label id="mapModeLabel">Map (தற்போது குறிக்கப்படுவது: PICKUP)</label>
+          <div id="map"></div>
         </div>
 
-        <div class="fare-box" id="fareBox"></div>
-
-        <button type="button" id="bookAutoBtn">Book Auto</button>
-        <div class="msg" id="bookingMsg"></div>
+        <button type="button" class="btn" style="width:100%;" onclick="submitBooking()">Book Auto / புக் செய்யவும்</button>
+        <div id="bookingSuccess" class="success-msg"></div>
+        <div id="bookingError" class="error-msg"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- DRIVER PARTNER FLOW -->
-    <div id="driverFlow" class="hidden">
-      <div class="card" id="driverProfileCard">
-        <span class="badge" id="driverBadge">Driver Partner</span>
-        <h2 class="section-title" id="driverTitle">Driver Personal Details & Subscription</h2>
-        <div class="grid-2">
-          <div>
-            <label for="dName" id="dNameLabel">பெயர் (Name)</label>
-            <input id="dName" type="text" placeholder="ஓட்டுநர் பெயர்" />
-          </div>
-          <div>
-            <label for="dGender" id="dGenderLabel">பாலினம் (Gender)</label>
-            <select id="dGender">
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label for="dDob" id="dDobLabel">பிறந்த தேதி (DOB)</label>
-            <input id="dDob" type="date" />
-          </div>
-          <div>
-            <label for="dEmail" id="dEmailLabel">மெயில் ஐடி (Email)</label>
-            <input id="dEmail" type="email" placeholder="driver@example.com" />
-          </div>
-          <div>
-            <label for="dLicense" id="dLicenseLabel">டிரைவிங் லைசன்ஸ் எண் (License No.)</label>
-            <input id="dLicense" type="text" placeholder="TN50 20210045678" />
-          </div>
-          <div>
-            <label for="dVehicle" id="dVehicleLabel">வெகிக்கிள் நம்பர் (Vehicle No.)</label>
-            <input id="dVehicle" type="text" placeholder="TN 50 AU 1234" />
-          </div>
+    <!-- DRIVER SECTION -->
+    <section id="driverSection" style="display:none;">
+      <div class="card">
+        <div class="field">
+          <label for="driverName">Driver Name (டிரைவர் பெயர்)</label>
+          <input id="driverName" type="text" placeholder="உங்கள் பெயர்" />
+          <div id="nameErr" class="error-msg">டிரைவர் பெயரை உள்ளிடவும்.</div>
         </div>
 
-        <div class="fare-box" id="driverPlanInfo">
-          <div id="planText"></div>
-          <label for="dPlanSelect" id="planSelectLabel">திட்டத்தைத் தேர்ந்தெடுக்கவும்</label>
-          <select id="dPlanSelect">
-            <option value="trial_1rs">₹1 Trial (60 Days) — trial_1rs</option>
-            <option value="qr_free">10-Day QR = 3rd Month Free — qr_free</option>
-            <option value="active_250">₹250 / Month — active_250</option>
-          </select>
-          <a class="upi-link" id="upiPayLink" href="upi://pay?pa=prakashthmil.gp-7@okaxis&pn=Namma%20Ooru%20Auto&am=1&cu=INR">
-            Pay via UPI (prakashthmil.gp-7@okaxis)
-          </a>
+        <div class="field">
+          <label for="licenseInput">Driving License Number (டிரைவிங் லைசென்ஸ் எண்)</label>
+          <input id="licenseInput" type="text" placeholder="உதா: TN01 20200012345" oninput="validateLicense()" />
+          <div id="licenseErr" class="error-msg">சரியான Driving License நம்பரை உள்ளிடவும் (123456 போன்ற எண்கள் ஏற்கப்படாது; உதா: TN01 20200012345).</div>
         </div>
 
-        <button type="button" id="saveDriverBtn">Save Driver & Open Rider Screen</button>
-        <div class="msg" id="driverProfileMsg"></div>
+        <div class="field">
+          <label for="vehicleInput">Auto / Vehicle Number (வண்டி எண்)</label>
+          <input id="vehicleInput" type="text" placeholder="உதா: TN 01 AB 1234" oninput="validateVehicle()" />
+          <div id="vehicleErr" class="error-msg">சரியான வாகன எண் வடிவத்தை உள்ளிடவும் (AA 1234 போன்ற தவறான வடிவம் ஏற்கப்படாது; உதா: TN 01 AB 1234).</div>
+        </div>
+
+        <button type="button" class="btn" style="width:100%;" onclick="saveDriver()">Save Driver Details / சேமிக்கவும்</button>
+        <div id="driverSuccess" class="success-msg"></div>
       </div>
 
-      <div class="card hidden" id="driverRiderCard">
-        <span class="badge" id="riderBadge">Rider Screen</span>
-        <h2 class="section-title" id="riderTitle">Incoming Customer Rides</h2>
-        <div id="ridesList"></div>
-        <div class="msg" id="riderMsg"></div>
+      <div class="card">
+        <div class="badge">DRIVER LIVE TRIP VIEW</div>
+        <h3 style="margin:4px 0 10px;">பயண விவரம் & லொகேஷன்கள்</h3>
+        <div id="driverTripView" class="trip-box">
+          <div id="driverCurrentLoc"><b>டிரைவர் இருக்கும் இடம்:</b> <span id="drvLocText">இன்னும் பெறப்படவில்லை</span></div>
+          <div style="margin-top:6px;"><b>பயணி இருக்கும் / Pickup லொகேஷன்:</b> <span id="drvPickupText">-</span></div>
+          <div style="margin-top:6px;"><b>Drop செய்ய வேண்டிய லொகேஷன்:</b> <span id="drvDropText">-</span></div>
+          <button type="button" class="btn-outline" style="margin-top:10px;" onclick="updateDriverLocation()">டிரைவர் இருப்பிடத்தைப் புதுப்பி</button>
+        </div>
       </div>
-    </div>
-
-    <!-- RIDE CLOSED ALERT & DRIVER / APP RATING -->
-    <div class="card hidden" id="ratingCard">
-      <span class="badge" id="closedBadge">Ride Closed</span>
-      <h2 class="section-title" id="ratingTitle">சவாரி முடிந்தது — Alert & Driver / App Rating</h2>
-      <div class="msg" id="completionAlertBox"></div>
-
-      <label for="driverRatingSelect" id="driverRateLabel">Driver Rating</label>
-      <select id="driverRatingSelect">
-        <option value="5">5 ★</option>
-        <option value="4">4 ★</option>
-        <option value="3">3 ★</option>
-        <option value="2">2 ★</option>
-        <option value="1">1 ★</option>
-      </select>
-
-      <label for="appRatingSelect" id="appRateLabel">App Rating</label>
-      <select id="appRatingSelect">
-        <option value="5">5 ★</option>
-        <option value="4">4 ★</option>
-        <option value="3">3 ★</option>
-        <option value="2">2 ★</option>
-        <option value="1">1 ★</option>
-      </select>
-
-      <div class="row-btns">
-        <button type="button" id="submitRatingBtn">Submit Ratings</button>
-        <button type="button" id="sendWaReceiptBtn" class="secondary">Send WhatsApp Alert / Summary</button>
-      </div>
-      <div class="msg" id="ratingMsg"></div>
-    </div>
-
-    <p><a id="privacyLink" href="https://hscindia2021-code.github.io/namma-ooru-auto/privacy-policy.html">Privacy Policy</a></p>
+    </section>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwxgEPr7GcuUDiWh85HyrpS3Fs74uqNOZEpgEIfWA3uL7bKVzIsrL7NeFajfxbnFhQ/exec";
-    let UPI_ID = "prakashthmil.gp-7@okaxis";
-    let SHEET_LABELS = {};
+    const LANGUAGES = [
+      "தமிழ் (Tamil)", "English", "हिन्दी (Hindi)", "తెలుగు (Telugu)", "ಕನ್ನಡ (Kannada)",
+      "മലയാളം (Malayalam)", "मराठी (Marathi)", "ગુજરાતી (Gujarati)", "বাংলা (Bengali)",
+      "ਪੰਜਾਬੀ (Punjabi)", "Odia", "Assamese", "Urdu", "Arabic", "French", "Spanish", "German", "Sinhala"
+    ];
 
-    const UI_TEXT = {
-      Tamil: {
-        splashTitle: "நம்ம ஊரு ஆட்டோ • Namma Ooru Auto",
-        splashSub: "உங்கள் ஊரின் நம்பகமான ஆட்டோ சேவை — எளிய புக்கிங் & ஓட்டுநர் தளம்",
-        langTitle: "1. மொழி தேர்வு",
-        langLabel: "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
-        confirmLangBtn: "மொழியை உறுதி செய்க",
-        roleTitle: "2. பயனர் வகை",
-        chooseCustomerBtn: "பயணிகள் (Customer)",
-        chooseDriverBtn: "ஆட்டோ ஓட்டுநர்கள் (Driver Partner)",
-        otpTitle: "3. லாகின் & WhatsApp OTP சரிபார்ப்பு",
-        otpPhoneLabel: "WhatsApp எண்",
-        sendOtpBtn: "WhatsApp OTP அனுப்பு",
-        openWaOtpBtn: "WhatsApp-இல் அனுப்பு",
-        otpCodeLabel: "OTP குறியீடு",
-        verifyOtpBtn: "OTP சரிபார்த்து தொடரவும்",
-        custPersonalTitle: "பயணிகள் தனிப்பட்ட விவரம்",
-        cNameLabel: "பெயர்",
-        cGenderLabel: "பாலினம்",
-        cDobLabel: "பிறந்த தேதி",
-        cEmailLabel: "மெயில் ஐடி",
-        cPhoneLabel: "போன் நம்பர்",
-        saveCustProfileBtn: "விவரம் சேமித்து புக்கிங் செல்லவும்",
-        bookingTitle: "ஆட்டோ புக்கிங் ஸ்கிரீன்",
-        stateLabel: "மாநிலம்",
-        districtLabel: "மாவட்டம்",
-        talukLabel: "தாலுக்கா",
-        blockLabel: "பிளாக்",
-        villageLabel: "கிராமம் / ஊர்",
-        streetLabel: "தெரு / முகவரி",
-        pickupLabel: "பிக்கப் லொகேஷன்",
-        dropLabel: "டிராப் லொகேஷன்",
-        paxLabel: "பயணிகள் எண்ணிக்கை",
-        kmLabel: "தோராய தூரம் (KM)",
-        calcFareBtn: "அப்ராக்சிமேட் வாடகை கணக்கிடு",
-        openMapBtn: "மேப்பில் பார்",
-        bookAutoBtn: "ஆட்டோ புக் செய்க",
-        driverTitle: "டிரைவர் பார்ட்னர் விவரம் & சந்தா",
-        dNameLabel: "பெயர்",
-        dGenderLabel: "பாலினம்",
-        dDobLabel: "பிறந்த தேதி",
-        dEmailLabel: "மெயில் ஐடி",
-        dLicenseLabel: "டிரைவிங் லைசன்ஸ் எண்",
-        dVehicleLabel: "வெகிக்கிள் நம்பர்",
-        planText: "₹1 ட்ரையல் (60 நாட்கள்) • 10 நாள் QR சரிபார்ப்பு = 3-வது மாதம் இலவசம் • ₹250 / மாதம்",
-        planSelectLabel: "திட்டத்தைத் தேர்ந்தெடுக்கவும்",
-        saveDriverBtn: "விவரம் சேமித்து ரைடர் ஸ்கிரீன் திறக்கவும்",
-        riderTitle: "ரைடர் ஸ்கிரீன் (வரும் சவாரிகள்)",
-        ratingTitle: "சவாரி முடிந்தது — நோட்டிபிகேஷன் & ரேட்டிங்",
-        driverRateLabel: "டிரைவர் ரேட்டிங்",
-        appRateLabel: "ஆப் ரேட்டிங்",
-        submitRatingBtn: "ரேட்டிங் அனுப்பு",
-        sendWaReceiptBtn: "WhatsApp தகவல் அனுப்பு",
-        accept: "ஏற்றுக்கொள் (Accept)",
-        reject: "நிராகரி (Reject)",
-        closeRide: "சவாரி முடி (Close Ride)"
-      },
-      English: {
-        splashTitle: "Namma Ooru Auto • நம்ம ஊரு ஆட்டோ",
-        splashSub: "Your Local Auto Booking & Driver Partner Platform",
-        langTitle: "1. Select Language",
-        langLabel: "Choose your preferred language",
-        confirmLangBtn: "Confirm Language",
-        roleTitle: "2. Choose Role",
-        chooseCustomerBtn: "Customer",
-        chooseDriverBtn: "Driver Partner",
-        otpTitle: "3. Login & WhatsApp OTP Verification",
-        otpPhoneLabel: "WhatsApp Number",
-        sendOtpBtn: "Generate WhatsApp OTP",
-        openWaOtpBtn: "Send on WhatsApp",
-        otpCodeLabel: "OTP Code",
-        verifyOtpBtn: "Verify OTP & Continue",
-        custPersonalTitle: "Customer Personal Details",
-        cNameLabel: "Name",
-        cGenderLabel: "Gender",
-        cDobLabel: "Date of Birth",
-        cEmailLabel: "Email ID",
-        cPhoneLabel: "Phone Number",
-        saveCustProfileBtn: "Save Details & Go to Booking",
-        bookingTitle: "Auto Booking Screen",
-        stateLabel: "State",
-        districtLabel: "District",
-        talukLabel: "Taluk",
-        blockLabel: "Block",
-        villageLabel: "Village",
-        streetLabel: "Street",
-        pickupLabel: "Pickup Location",
-        dropLabel: "Drop Location",
-        paxLabel: "Passengers Count",
-        kmLabel: "Approx Distance (KM)",
-        calcFareBtn: "Calculate Approx Fare",
-        openMapBtn: "Open Map",
-        bookAutoBtn: "Book Auto",
-        driverTitle: "Driver Partner Details & Subscription",
-        dNameLabel: "Name",
-        dGenderLabel: "Gender",
-        dDobLabel: "Date of Birth",
-        dEmailLabel: "Email ID",
-        dLicenseLabel: "Driving License No.",
-        dVehicleLabel: "Vehicle Number",
-        planText: "₹1 Trial (60 Days) • 10-Day QR = 3rd Month Free • ₹250 / Month",
-        planSelectLabel: "Select Plan",
-        saveDriverBtn: "Save Driver & Open Rider Screen",
-        riderTitle: "Rider Screen (Incoming Rides)",
-        ratingTitle: "Ride Closed — Alert & Driver / App Rating",
-        driverRateLabel: "Driver Rating",
-        appRateLabel: "App Rating",
-        submitRatingBtn: "Submit Ratings",
-        sendWaReceiptBtn: "Send WhatsApp Summary",
-        accept: "Accept",
-        reject: "Reject",
-        closeRide: "Close Ride"
-      },
-      Hindi: {
-        splashTitle: "नम्मा ऊरू ऑटो • Namma Ooru Auto",
-        splashSub: "आपके क्षेत्र की विश्वसनीय ऑटो बुकिंग और ड्राइवर पार्टनर सेवा",
-        langTitle: "1. भाषा चुनें",
-        langLabel: "अपनी भाषा चुनें",
-        confirmLangBtn: "भाषा पुष्टि करें",
-        roleTitle: "2. भूमिका चुनें",
-        chooseCustomerBtn: "ग्राहक (Customer)",
-        chooseDriverBtn: "ड्राइवर पार्टनर (Driver Partner)",
-        otpTitle: "3. लॉगिन और WhatsApp OTP सत्यापन",
-        otpPhoneLabel: "WhatsApp नंबर",
-        sendOtpBtn: "WhatsApp OTP भेजें",
-        openWaOtpBtn: "WhatsApp खोलें",
-        otpCodeLabel: "OTP कोड",
-        verifyOtpBtn: "OTP सत्यापित करें",
-        custPersonalTitle: "ग्राहक व्यक्तिगत विवरण",
-        cNameLabel: "नाम",
-        cGenderLabel: "लिंग",
-        cDobLabel: "जन्म तिथि",
-        cEmailLabel: "ईमेल आईडी",
-        cPhoneLabel: "फ़ोन नंबर",
-        saveCustProfileBtn: "विवरण सहेजें और बुकिंग पर जाएं",
-        bookingTitle: "ऑटो बुकिंग स्क्रीन",
-        stateLabel: "राज्य",
-        districtLabel: "जिला",
-        talukLabel: "तालुक",
-        blockLabel: "ब्लॉक",
-        villageLabel: "गाँव",
-        streetLabel: "गली / पता",
-        pickupLabel: "पिकअप स्थान",
-        dropLabel: "ड्रॉप स्थान",
-        paxLabel: "यात्रियों की संख्या",
-        kmLabel: "अनुमानित दूरी (KM)",
-        calcFareBtn: "अनुमानित किराया देखें",
-        openMapBtn: "मैप देखें",
-        bookAutoBtn: "ऑटो बुक करें",
-        driverTitle: "ड्राइवर पार्टनर विवरण और सदस्यता",
-        dNameLabel: "नाम",
-        dGenderLabel: "लिंग",
-        dDobLabel: "जन्म तिथि",
-        dEmailLabel: "ईमेल आईडी",
-        dLicenseLabel: "ड्राइविंग लाइसेंस नंबर",
-        dVehicleLabel: "वाहन नंबर",
-        planText: "₹1 ट्रायल (60 दिन) • 10 दिन QR = तीसरा महीना मुफ़्त • ₹250 / माह",
-        planSelectLabel: "प्लान चुनें",
-        saveDriverBtn: "सहेजें और राइडर स्क्रीन खोलें",
-        riderTitle: "राइडर स्क्रीन (आने वाली राइड्स)",
-        ratingTitle: "राइड समाप्त — अलर्ट और ड्राइवर / ऐप रेटिंग",
-        driverRateLabel: "ड्राइवर रेटिंग",
-        appRateLabel: "ऐप रेटिंग",
-        submitRatingBtn: "रेटिंग भेजें",
-        sendWaReceiptBtn: "WhatsApp विवरण भेजें",
-        accept: "स्वीकार करें (Accept)",
-        reject: "अस्वीकार करें (Reject)",
-        closeRide: "राइड बंद करें (Close Ride)"
-      }
+    const langSelect = document.getElementById("langSelect");
+    LANGUAGES.forEach((l, idx) => {
+      const opt = document.createElement("option");
+      opt.value = l;
+      opt.textContent = l;
+      if (idx === 0) opt.selected = true;
+      langSelect.appendChild(opt);
+    });
+
+    const SHEET_LABELS = {
+      "தமிழ் (Tamil)": { title: "நம்ம ஊரு ஆட்டோ", tabC: "பயணி / புக்கிங்", tabD: "டிரைவர்" },
+      "English": { title: "Namma Ooru Auto", tabC: "Customer / Book", tabD: "Driver" }
     };
-
-    function getPack(lang) {
-      if (UI_TEXT[lang]) return UI_TEXT[lang];
-      const base = Object.assign({}, UI_TEXT.English);
-      Object.keys(base).forEach(k => {
-        if (!["splashTitle", "langTitle", "roleTitle", "otpTitle", "bookingTitle", "driverTitle", "riderTitle", "ratingTitle"].includes(k)) {
-          base[k] = `${base[k]} (${lang})`;
-        }
-      });
-      base.splashTitle = `${lang} • Namma Ooru Auto`;
-      return base;
-    }
 
     function applyLanguage(lang) {
-      const t = getPack(lang);
-      const mapIds = [
-        "splashTitle", "splashSub", "langTitle", "langLabel", "confirmLangBtn",
-        "roleTitle", "chooseCustomerBtn", "chooseDriverBtn", "otpTitle", "otpPhoneLabel",
-        "sendOtpBtn", "openWaOtpBtn", "otpCodeLabel", "verifyOtpBtn", "custPersonalTitle",
-        "cNameLabel", "cGenderLabel", "cDobLabel", "cEmailLabel", "cPhoneLabel",
-        "saveCustProfileBtn", "bookingTitle", "stateLabel", "districtLabel", "talukLabel",
-        "blockLabel", "villageLabel", "streetLabel", "pickupLabel", "dropLabel",
-        "paxLabel", "kmLabel", "calcFareBtn", "openMapBtn", "bookAutoBtn",
-        "driverTitle", "dNameLabel", "dGenderLabel", "dDobLabel", "dEmailLabel",
-        "dLicenseLabel", "dVehicleLabel", "planText", "planSelectLabel",
-        "saveDriverBtn", "riderTitle", "ratingTitle", "driverRateLabel",
-        "appRateLabel", "submitRatingBtn", "sendWaReceiptBtn"
-      ];
-      mapIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el && t[id]) el.textContent = t[id];
-      });
+      const cfg = SHEET_LABELS[lang] || SHEET_LABELS["தமிழ் (Tamil)"];
+      document.getElementById("appTitle").textContent = cfg.title;
+      document.getElementById("tabCustomer").textContent = cfg.tabC;
+      document.getElementById("tabDriver").textContent = cfg.tabD;
+    }
+    langSelect.addEventListener("change", (e) => applyLanguage(e.target.value));
+    applyLanguage(langSelect.value);
 
-      // Sheet translation keys if present
-      const s = SHEET_LABELS;
-      if (s.SELECT_LANG && s.SELECT_LANG[lang]) document.getElementById("langLabel").textContent = s.SELECT_LANG[lang];
-      if (s.CUSTOMER && s.CUSTOMER[lang]) document.getElementById("chooseCustomerBtn").textContent = s.CUSTOMER[lang];
-      if (s.DRIVER_PARTNER && s.DRIVER_PARTNER[lang]) document.getElementById("chooseDriverBtn").textContent = s.DRIVER_PARTNER[lang];
-      if (s.BOOK_AUTO && s.BOOK_AUTO[lang]) document.getElementById("bookAutoBtn").textContent = s.BOOK_AUTO[lang];
+    // Map Setup (Leaflet / OpenStreetMap)
+    let mapTarget = "pickup";
+    let pickupLatLng = null;
+    let dropLatLng = null;
+    let pickupMarker = null;
+    let dropMarker = null;
 
-      calculateFare();
-      renderRides();
+    const map = L.map("map").setView([10.47, 79.64], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    function setMapTarget(target) {
+      mapTarget = target;
+      document.getElementById("mapModeLabel").textContent =
+        target === "pickup"
+          ? "Map (தற்போது குறிக்கப்படுவது: PICKUP லொகேஷன் — Map-இல் தட்டவும்)"
+          : "Map (தற்போது குறிக்கப்படுவது: DROP லொகேஷன் — Map-இல் தட்டவும்)";
     }
 
-    const LOCATION_DATA = {
-      "Tamil Nadu": {
-        "Thiruvarur": {
-          "Thiruthuraipoondi": {
-            "Thiruthuraipoondi Block": ["Thiruthuraipoondi", "Muthupettai Road", "Edaiyur", "Kottur"],
-            "Muthupettai Block": ["Muthupettai", "Alangadu", "Udayamarthandapuram"]
-          },
-          "Mannargudi": {
-            "Mannargudi Block": ["Mannargudi", "Needamangalam", "Paravakottai"]
-          }
-        },
-        "Thanjavur": {
-          "Thanjavur": {
-            "Thanjavur Block": ["Thanjavur Town", "Vallam", "Pudukkottai Road"]
-          }
-        }
-      },
-      "Kerala": {
-        "Ernakulam": {
-          "Kanayannur": {
-            "Vyttila Block": ["Vyttila", "Edappally", "Palarivattom"]
-          }
-        }
-      },
-      "Karnataka": {
-        "Bengaluru Urban": {
-          "Bengaluru North": {
-            "Yelahanka Block": ["Yelahanka", "Hebbal", "Malleshwaram"]
-          }
-        }
-      },
-      "Andhra Pradesh": {
-        "Krishna": {
-          "Vijayawada": {
-            "Vijayawada Rural Block": ["Benz Circle", "Governorpet", "Auto Nagar"]
-          }
-        }
-      }
-    };
-
-    const state = {
-      language: "Tamil",
-      role: "Customers",
-      customerId: "",
-      driverId: "",
-      phone: "",
-      otpCode: "",
-      currentRide: null,
-      rejectedRideIds: new Set(),
-      rides: [
-        {
-          id: "RIDE-101",
-          customerId: "CUST-101",
-          customerName: "Anand Kumar",
-          phone: "9840112233",
-          state: "Tamil Nadu",
-          district: "Thiruvarur",
-          taluk: "Thiruthuraipoondi",
-          block: "Thiruthuraipoondi Block",
-          village: "Thiruthuraipoondi",
-          street: "Main Road",
-          pickup: "Thiruthuraipoondi Bus Stand",
-          drop: "Government Hospital",
-          fare: 75,
-          otp: "4821",
-          status: "pending"
-        }
-      ]
-    };
-
-    document.getElementById("langSelect").addEventListener("change", (e) => {
-      state.language = e.target.value;
-      applyLanguage(state.language);
-    });
-
-    document.getElementById("confirmLangBtn").addEventListener("click", () => {
-      state.language = document.getElementById("langSelect").value;
-      applyLanguage(state.language);
-      document.getElementById("langMsg").textContent = `${state.language}`;
-      document.getElementById("stepRole").classList.remove("hidden");
-    });
-
-    function selectRole(role) {
-      state.role = role;
-      document.getElementById("stepOtp").classList.remove("hidden");
-      document.getElementById("customerFlow").classList.add("hidden");
-      document.getElementById("driverFlow").classList.add("hidden");
-      document.getElementById("otpMsg").textContent = `${role} (${state.language})`;
-    }
-
-    document.getElementById("chooseCustomerBtn").addEventListener("click", () => selectRole("Customers"));
-    document.getElementById("chooseDriverBtn").addEventListener("click", () => selectRole("Drivers"));
-
-    function normalizeWaPhone(raw) {
-      const digits = String(raw || "").replace(/\D/g, "");
-      if (!digits) return "91";
-      return digits.length === 10 ? "91" + digits : digits;
-    }
-
-    function sendWhatsappOtpFlow(openWhatsappTab) {
-      const rawPhone = document.getElementById("loginPhoneInput").value.trim();
-      if (!rawPhone) {
-        document.getElementById("otpMsg").textContent = "WhatsApp number required.";
-        return;
-      }
-      state.phone = rawPhone;
-      if (!state.otpCode) {
-        state.otpCode = String(Math.floor(100000 + Math.random() * 900000));
-      }
-      document.getElementById("otpVerifyBox").classList.remove("hidden");
-      const waPhone = normalizeWaPhone(rawPhone);
-      const otpText = `Namma Ooru Auto OTP: ${state.otpCode}`;
-      document.getElementById("otpMsg").textContent = `OTP: ${state.otpCode} | WhatsApp: +${waPhone}`;
-      if (openWhatsappTab) {
-        window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(otpText)}`, "_blank");
-      }
-    }
-
-    document.getElementById("sendOtpBtn").addEventListener("click", () => sendWhatsappOtpFlow(false));
-    document.getElementById("openWaOtpBtn").addEventListener("click", () => sendWhatsappOtpFlow(true));
-
-    document.getElementById("verifyOtpBtn").addEventListener("click", () => {
-      const entered = document.getElementById("otpInput").value.trim();
-      if (!entered || (state.otpCode && entered !== state.otpCode)) {
-        document.getElementById("otpMsg").textContent = "Invalid OTP.";
-        return;
-      }
-      document.getElementById("otpMsg").textContent = "OTP verified.";
-      if (state.role === "Customers") {
-        document.getElementById("cPhone").value = state.phone;
-        document.getElementById("customerFlow").classList.remove("hidden");
-        populateStates();
-        calculateFare();
+    function promptDropMapSelection() {
+      const val = document.getElementById("dropInput").value.trim();
+      const promptEl = document.getElementById("dropPrompt");
+      if (val && !dropLatLng) {
+        promptEl.style.display = "block";
+        setMapTarget("drop");
       } else {
-        document.getElementById("driverFlow").classList.remove("hidden");
+        promptEl.style.display = "none";
       }
-    });
-
-    document.getElementById("saveCustProfileBtn").addEventListener("click", async () => {
-      const name = document.getElementById("cName").value.trim();
-      const gender = document.getElementById("cGender").value;
-      const dob = document.getElementById("cDob").value;
-      const email = document.getElementById("cEmail").value.trim();
-      const mobile = document.getElementById("cPhone").value.trim() || state.phone;
-      if (!name || !mobile) {
-        document.getElementById("custProfileMsg").textContent = "Name & Mobile required.";
-        return;
-      }
-      state.customerId = "CUST-" + Date.now().toString().slice(-6);
-      await postToSheet("customers", [state.customerId, mobile, name, gender, dob, email, new Date().toISOString()]);
-      document.getElementById("custProfileMsg").textContent = `${state.customerId} saved.`;
-      document.getElementById("custBookingCard").classList.remove("hidden");
-    });
-
-    const stateSel = document.getElementById("stateSelect");
-    const distSel = document.getElementById("districtSelect");
-    const talukSel = document.getElementById("talukSelect");
-    const blockSel = document.getElementById("blockSelect");
-    const villageSel = document.getElementById("villageSelect");
-
-    function fillSelect(el, items) {
-      el.innerHTML = items.map(v => `<option value="${v}">${v}</option>`).join("");
-    }
-    function populateStates() { fillSelect(stateSel, Object.keys(LOCATION_DATA)); populateDistricts(); }
-    function populateDistricts() { fillSelect(distSel, Object.keys(LOCATION_DATA[stateSel.value] || {})); populateTaluks(); }
-    function populateTaluks() { fillSelect(talukSel, Object.keys((LOCATION_DATA[stateSel.value] || {})[distSel.value] || {})); populateBlocks(); }
-    function populateBlocks() { fillSelect(blockSel, Object.keys((((LOCATION_DATA[stateSel.value] || {})[distSel.value] || {})[talukSel.value]) || {})); populateVillages(); }
-    function populateVillages() { fillSelect(villageSel, (((((LOCATION_DATA[stateSel.value] || {})[distSel.value] || {})[talukSel.value] || {})[blockSel.value]) || [])); }
-
-    stateSel.addEventListener("change", populateDistricts);
-    distSel.addEventListener("change", populateTaluks);
-    talukSel.addEventListener("change", populateBlocks);
-    blockSel.addEventListener("change", populateVillages);
-
-    function calculateFare() {
-      const km = Math.max(1, parseFloat(document.getElementById("approxKmInput").value) || 1);
-      const pax = parseInt(document.getElementById("passengersSelect").value, 10) || 1;
-      const total = Math.round(30 + km * 15 + (pax > 3 ? 15 : 0));
-      const fareLabel = (SHEET_LABELS.APPROX_FARE && SHEET_LABELS.APPROX_FARE[state.language]) || "Approx Fare";
-      document.getElementById("fareBox").innerHTML =
-        `<strong>${fareLabel}:</strong> ₹30 + ₹15/km • ${km} km • ${pax} pax → <strong>₹${total}</strong>`;
-      return total;
     }
 
-    document.getElementById("calcFareBtn").addEventListener("click", calculateFare);
-    document.getElementById("approxKmInput").addEventListener("input", calculateFare);
-    document.getElementById("passengersSelect").addEventListener("change", calculateFare);
-
-    document.getElementById("openMapBtn").addEventListener("click", () => {
-      const q = encodeURIComponent(`${document.getElementById("pickupInput").value || villageSel.value}, ${distSel.value}, ${stateSel.value}`);
-      window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, "_blank");
-    });
-
-    document.getElementById("bookAutoBtn").addEventListener("click", async () => {
-      const fare = calculateFare();
-      const rideId = "RIDE-" + Date.now().toString().slice(-5);
-      const otp = String(Math.floor(1000 + Math.random() * 9000));
-      const pickup = document.getElementById("pickupInput").value.trim() || villageSel.value;
-      const drop = document.getElementById("dropInput").value.trim() || "Nearest Stand";
-      const street = document.getElementById("streetInput").value.trim();
-
-      const rideObj = {
-        id: rideId,
-        customerId: state.customerId || "CUST-GUEST",
-        customerName: document.getElementById("cName").value.trim() || "Customer",
-        phone: document.getElementById("cPhone").value.trim() || state.phone,
-        state: stateSel.value,
-        district: distSel.value,
-        taluk: talukSel.value,
-        block: blockSel.value,
-        village: villageSel.value,
-        street,
-        pickup,
-        drop,
-        fare,
-        otp,
-        status: "pending"
-      };
-
-      state.rides.unshift(rideObj);
-      state.currentRide = rideObj;
-
-      await postToSheet("rides", [
-        rideId, rideObj.customerId, "", rideObj.state, rideObj.district,
-        rideObj.taluk, rideObj.block, rideObj.village, rideObj.street,
-        rideObj.pickup, rideObj.drop, fare, otp, "pending", "", ""
-      ]);
-
-      document.getElementById("bookingMsg").textContent = `${rideId} | OTP: ${otp} | ₹${fare}`;
-    });
-
-    document.getElementById("dPlanSelect").addEventListener("change", (e) => {
-      const amt = e.target.value === "active_250" ? "250" : "1";
-      document.getElementById("upiPayLink").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Namma%20Ooru%20Auto&am=${amt}&cu=INR`;
-    });
-
-    document.getElementById("saveDriverBtn").addEventListener("click", async () => {
-      const name = document.getElementById("dName").value.trim();
-      const gender = document.getElementById("dGender").value;
-      const dob = document.getElementById("dDob").value;
-      const email = document.getElementById("dEmail").value.trim();
-      const licenseNo = document.getElementById("dLicense").value.trim();
-      const vehicleNo = document.getElementById("dVehicle").value.trim();
-      const planStatus = document.getElementById("dPlanSelect").value;
-
-      if (!name || !licenseNo || !vehicleNo) {
-        document.getElementById("driverProfileMsg").textContent = "Name, License & Vehicle required.";
-        return;
-      }
-
-      state.driverId = "DRV-" + Date.now().toString().slice(-6);
-      await postToSheet("drivers", [
-        state.driverId, state.phone, name, gender, dob, email, licenseNo, vehicleNo, planStatus, 0, "no"
-      ]);
-
-      document.getElementById("driverProfileMsg").textContent = `${state.driverId} saved.`;
-      document.getElementById("driverRiderCard").classList.remove("hidden");
-      renderRides();
-    });
-
-    function renderRides() {
-      const el = document.getElementById("ridesList");
-      if (!el) return;
-      const t = getPack(state.language);
-      const acceptTxt = (SHEET_LABELS.ACCEPT && SHEET_LABELS.ACCEPT[state.language]) || t.accept;
-      const rejectTxt = (SHEET_LABELS.REJECT && SHEET_LABELS.REJECT[state.language]) || t.reject;
-      const closeTxt = (SHEET_LABELS.CLOSE_RIDE && SHEET_LABELS.CLOSE_RIDE[state.language]) || t.closeRide;
-
-      const list = state.rides.filter(r => !state.rejectedRideIds.has(r.id) && r.status !== "closed");
-      if (!list.length) {
-        el.innerHTML = "<p>—</p>";
-        return;
-      }
-      el.innerHTML = list.map(r => {
-        const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(r.pickup)}&destination=${encodeURIComponent(r.drop)}`;
-        return `
-          <div class="ride-card">
-            <strong>${r.id}</strong> • <strong>${r.status}</strong> • <strong>₹${r.fare}</strong><br />
-            <strong>${r.customerName}</strong> (${r.phone})<br />
-            <strong>Pickup:</strong> ${r.pickup} (${r.village}, ${r.district})<br />
-            <strong>Drop:</strong> ${r.drop}<br />
-            <a href="${mapUrl}" target="_blank">Map</a>
-            <div class="row-btns">
-              <button type="button" class="accept-btn" onclick="acceptRide('${r.id}')">${acceptTxt}</button>
-              <button type="button" class="reject-btn" onclick="rejectRide('${r.id}')">${rejectTxt}</button>
-              <button type="button" class="close-btn" onclick="closeRide('${r.id}')">${closeTxt}</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.acceptRide = function (id) {
-      const r = state.rides.find(x => x.id === id);
-      if (!r) return;
-      r.status = "accepted";
-      state.currentRide = r;
-      document.getElementById("riderMsg").textContent = `${id} accepted`;
-      renderRides();
-    };
-
-    window.rejectRide = function (id) {
-      state.rejectedRideIds.add(id);
-      document.getElementById("riderMsg").textContent = `${id} rejected`;
-      renderRides();
-    };
-
-    window.closeRide = function (id) {
-      const r = state.rides.find(x => x.id === id);
-      if (!r) return;
-      r.status = "closed";
-      state.currentRide = r;
-      renderRides();
-      document.getElementById("ratingCard").classList.remove("hidden");
-      document.getElementById("completionAlertBox").textContent = `${r.id} closed • ${r.customerName} (${r.phone})`;
-    };
-
-    document.getElementById("submitRatingBtn").addEventListener("click", async () => {
-      const dRate = document.getElementById("driverRatingSelect").value;
-      const aRate = document.getElementById("appRatingSelect").value;
-      const r = state.currentRide;
-      if (r) {
-        await postToSheet("rides", [
-          r.id, r.customerId, state.driverId, r.state, r.district,
-          r.taluk, r.block, r.village, r.street, r.pickup, r.drop,
-          r.fare, r.otp, "closed", dRate, aRate
-        ]);
-      }
-      document.getElementById("ratingMsg").textContent = `Driver: ${dRate} ★ | App: ${aRate} ★`;
-    });
-
-    document.getElementById("sendWaReceiptBtn").addEventListener("click", () => {
-      const r = state.currentRide;
-      const ph = normalizeWaPhone(r ? r.phone : state.phone);
-      const txt = encodeURIComponent(`Namma Ooru Auto: ${r ? r.id : ""} • ₹${r ? r.fare : ""}`);
-      window.open(`https://wa.me/${ph}?text=${txt}`, "_blank");
-    });
-
-    async function postToSheet(sheet, row) {
+    map.on("click", async (e) => {
+      const { lat, lng } = e.latlng;
+      const coordLabel = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      let placeName = coordLabel;
       try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sheet, row })
-        });
-      } catch (e) {
-        console.log("Post error:", e);
-      }
-    }
-
-    (async function loadSheetConfig() {
-      try {
-        const res = await fetch(`${API_URL}?action=all`);
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
         const data = await res.json();
-        if (data && data.ok) {
-          if (data.config && data.config.upi_id) {
-            UPI_ID = String(data.config.upi_id).trim();
-            document.getElementById("upiPayLink").textContent = `UPI (${UPI_ID})`;
-            document.getElementById("upiPayLink").href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Namma%20Ooru%20Auto&am=1&cu=INR`;
-          }
-          if (data.config && data.config.privacy_policy_url) {
-            document.getElementById("privacyLink").href = String(data.config.privacy_policy_url).trim();
-          }
-          if (data.languages && data.languages.labels) {
-            SHEET_LABELS = data.languages.labels;
-          }
-          const langs = data.languages && Array.isArray(data.languages.list) ? data.languages.list : [];
-          if (langs.length > 0) {
-            document.getElementById("langSelect").innerHTML = langs
-              .map(l => `<option value="${l}">${l}</option>`)
-              .join("");
-            state.language = langs[0];
-          }
-          applyLanguage(state.language);
+        if (data && data.display_name) {
+          placeName = data.display_name.split(",").slice(0, 3).join(", ");
         }
-      } catch (e) {
-        applyLanguage(state.language);
+      } catch (_) {}
+
+      if (mapTarget === "pickup") {
+        pickupLatLng = { lat, lng, label: placeName };
+        if (pickupMarker) map.removeLayer(pickupMarker);
+        pickupMarker = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + placeName).openPopup();
+        const inputEl = document.getElementById("pickupInput");
+        if (!inputEl.value.trim()) inputEl.value = placeName;
+        document.getElementById("pickupCoords").textContent = `Map Pickup: ${placeName} (${coordLabel})`;
+        setMapTarget("drop");
+      } else {
+        dropLatLng = { lat, lng, label: placeName };
+        if (dropMarker) map.removeLayer(dropMarker);
+        dropMarker = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + placeName).openPopup();
+        const inputEl = document.getElementById("dropInput");
+        if (!inputEl.value.trim()) inputEl.value = placeName;
+        document.getElementById("dropCoords").textContent = `Map Drop: ${placeName} (${coordLabel})`;
+        document.getElementById("dropPrompt").style.display = "none";
       }
-    })();
+      refreshDriverTripView();
+    });
+
+    function useCurrentLocation(target) {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        map.setView([lat, lng], 15);
+        setMapTarget(target);
+        map.fire("click", { latlng: { lat, lng } });
+      });
+    }
+
+    // Strict Validation for Driving License & Vehicle Number
+    // Rejects plain numbers like "123456" or malformed plates like "AA 1234"
+    function validateLicense() {
+      const raw = document.getElementById("licenseInput").value.trim().toUpperCase();
+      const err = document.getElementById("licenseErr");
+      if (/^\d+$/.test(raw) || raw.length < 10) {
+        err.style.display = "block";
+        return false;
+      }
+      // Indian DL standard format: 2 letters state + 2 digits RTO + 4 digits year + 7 digits (spaces/hyphens optional)
+      const dlRegex = /^[A-Z]{2}[-\s]?\d{2}[-\s]?\d{4}[-\s]?\d{7}$/;
+      const valid = dlRegex.test(raw);
+      err.style.display = valid ? "none" : "block";
+      return valid;
+    }
+
+    function validateVehicle() {
+      const raw = document.getElementById("vehicleInput").value.trim().toUpperCase();
+      const err = document.getElementById("vehicleErr");
+      // Standard Indian Vehicle Reg format: 2 letters state + 2 digits RTO + 1-3 letters series + 4 digits (e.g., TN 01 AB 1234)
+      // Explicitly rejects "AA 1234" or "123456"
+      const vehRegex = /^[A-Z]{2}[-\s]?\d{2}[-\s]?[A-Z]{1,3}[-\s]?\d{4}$/;
+      const valid = vehRegex.test(raw);
+      err.style.display = valid ? "none" : "block";
+      return valid;
+    }
+
+    function saveDriver() {
+      const name = document.getElementById("driverName").value.trim();
+      const nameErr = document.getElementById("nameErr");
+      nameErr.style.display = name ? "none" : "block";
+      const licOk = validateLicense();
+      const vehOk = validateVehicle();
+      const okMsg = document.getElementById("driverSuccess");
+      if (name && licOk && vehOk) {
+        localStorage.setItem("noa_driver", JSON.stringify({
+          name,
+          license: document.getElementById("licenseInput").value.trim().toUpperCase(),
+          vehicle: document.getElementById("vehicleInput").value.trim().toUpperCase()
+        }));
+        okMsg.textContent = "டிரைவர் விவரங்கள் சரியாகச் சேமிக்கப்பட்டன.";
+        okMsg.style.display = "block";
+      } else {
+        okMsg.style.display = "none";
+      }
+    }
+
+    function submitBooking() {
+      const pickupText = document.getElementById("pickupInput").value.trim();
+      const dropText = document.getElementById("dropInput").value.trim();
+      const errEl = document.getElementById("bookingError");
+      const okEl = document.getElementById("bookingSuccess");
+
+      if (!pickupText || !dropText) {
+        errEl.textContent = "Pickup மற்றும் Drop லொகேஷன் இரண்டையும் உள்ளிடவும்.";
+        errEl.style.display = "block";
+        okEl.style.display = "none";
+        return;
+      }
+      if (!dropLatLng) {
+        document.getElementById("dropPrompt").style.display = "block";
+        errEl.textContent = "Drop லொகேஷனை Map-இலும் தட்டிக் குறிக்கவும்.";
+        errEl.style.display = "block";
+        okEl.style.display = "none";
+        return;
+      }
+
+      const booking = {
+        pickupText,
+        pickupCoords: pickupLatLng ? `${pickupLatLng.lat.toFixed(5)}, ${pickupLatLng.lng.toFixed(5)}` : "Text entry",
+        dropText,
+        dropCoords: `${dropLatLng.lat.toFixed(5)}, ${dropLatLng.lng.toFixed(5)}`
+      };
+      localStorage.setItem("noa_active_booking", JSON.stringify(booking));
+      errEl.style.display = "none";
+      okEl.textContent = `புக்கிங் உறுதி செய்யப்பட்டது! Pickup: ${pickupText} → Drop: ${dropText}`;
+      okEl.style.display = "block";
+      refreshDriverTripView();
+    }
+
+    function updateDriverLocation() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const txt = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+        localStorage.setItem("noa_driver_loc", txt);
+        refreshDriverTripView();
+      });
+    }
+
+    function refreshDriverTripView() {
+      const drvLoc = localStorage.getItem("noa_driver_loc") || "இன்னும் பெறப்படவில்லை";
+      document.getElementById("drvLocText").textContent = drvLoc;
+
+      const rawBooking = localStorage.getItem("noa_active_booking");
+      if (rawBooking) {
+        const b = JSON.parse(rawBooking);
+        document.getElementById("drvPickupText").textContent = `${b.pickupText} (${b.pickupCoords})`;
+        document.getElementById("drvDropText").textContent = `${b.dropText} (${b.dropCoords})`;
+      } else {
+        const p = document.getElementById("pickupInput").value.trim() || "-";
+        const d = document.getElementById("dropInput").value.trim() || "-";
+        const pC = pickupLatLng ? ` (${pickupLatLng.lat.toFixed(5)}, ${pickupLatLng.lng.toFixed(5)})` : "";
+        const dC = dropLatLng ? ` (${dropLatLng.lat.toFixed(5)}, ${dropLatLng.lng.toFixed(5)})` : "";
+        document.getElementById("drvPickupText").textContent = p + pC;
+        document.getElementById("drvDropText").textContent = d + dC;
+      }
+    }
+
+    function switchMode(mode) {
+      const isCust = mode === "customer";
+      document.getElementById("customerSection").style.display = isCust ? "block" : "none";
+      document.getElementById("driverSection").style.display = isCust ? "none" : "block";
+      document.getElementById("tabCustomer").classList.toggle("active", isCust);
+      document.getElementById("tabDriver").classList.toggle("active", !isCust);
+      setTimeout(() => map.invalidateSize(), 150);
+      refreshDriverTripView();
+    }
+
+    refreshDriverTripView();
   </script>
 </body>
 </html>
