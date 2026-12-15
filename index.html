@@ -175,7 +175,7 @@
       border: 1.5px solid #f59e0b;
       border-radius: 12px;
       padding: 12px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .plan-status {
       font-weight: 800;
@@ -183,47 +183,19 @@
       font-size: 0.95rem;
       margin-bottom: 6px;
     }
-    .qr-preview-box {
-      margin-top: 10px;
-      padding: 10px;
+    .qr-box {
+      margin-top: 12px;
+      padding: 12px;
       border: 1px dashed #d97706;
-      border-radius: 10px;
-      background: #ffffff;
-      text-align: center;
+      border-radius: 12px;
+      background: #fffdf5;
     }
-    .qr-preview-box img {
+    .qr-box img {
       max-width: 190px;
       max-height: 190px;
       border-radius: 8px;
-      border: 1px solid #e5e7eb;
-    }
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      border: 1px solid var(--border);
       margin-top: 8px;
-    }
-    .photo-slot {
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 4px;
-      text-align: center;
-      font-size: 0.7rem;
-      background: #f9fafb;
-    }
-    .photo-slot.done {
-      border-color: #15803d;
-      background: #dcfce7;
-      color: #166534;
-      font-weight: 700;
-    }
-    .photo-slot img {
-      width: 100%;
-      height: 36px;
-      object-fit: cover;
-      border-radius: 4px;
-      display: block;
-      margin-top: 2px;
     }
     .wa-toast {
       position: fixed;
@@ -265,7 +237,7 @@
 <body>
   <header>
     <div class="brand">
-      <img id="brandLogoImg" src="logo.png" alt="நம்ம ஊரு ஆட்டோ" />
+      <img id="brandLogoImg" src="./logo.png" alt="நம்ம ஊரு ஆட்டோ" onerror="this.onerror=null;this.src='logo.png';" />
       <div>
         <div class="brand-title" id="appTitle">நம்ம ஊரு ஆட்டோ</div>
         <div class="brand-sub" id="appSub">Namma Ooru Auto</div>
@@ -284,8 +256,8 @@
       <h2 id="loginHeading" style="margin:4px 0 10px; font-size:1.15rem;">மொபைல் & WhatsApp OTP உள்நுழைவு</h2>
       <div class="field">
         <label for="loginPhone" id="lblLoginPhone">மொபைல் எண்</label>
-        <input id="loginPhone" type="tel" maxlength="10" placeholder="10 இலக்க மொபைல் எண்" oninput="resetPhoneConfirm()" />
-        <div id="phoneErr" class="error-msg">10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.</div>
+        <input id="loginPhone" type="tel" maxlength="10" placeholder="9876543210" oninput="resetPhoneConfirm()" />
+        <div id="phoneErr" class="error-msg">சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.</div>
       </div>
       <button type="button" class="btn" id="btnCheckPhone" onclick="requestPhoneConfirmation()">நம்பர் சரிபார்க்கவும்</button>
 
@@ -327,7 +299,8 @@
 
       <div class="field">
         <label for="profName" id="lblProfName">பெயர்</label>
-        <input id="profName" type="text" />
+        <input id="profName" type="text" placeholder="முழுப் பெயர்" oninput="validateNameField()" />
+        <div id="nameErr" class="error-msg">சரியான பெயரை உள்ளிடவும்.</div>
       </div>
 
       <div class="field">
@@ -346,17 +319,20 @@
 
       <div class="field">
         <label for="profPhone" id="lblProfPhone">மொபைல் நம்பர்</label>
-        <input id="profPhone" type="tel" maxlength="10" />
+        <input id="profPhone" type="tel" maxlength="10" placeholder="9876543210" oninput="validatePhoneField()" />
+        <div id="profPhoneErr" class="error-msg">சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.</div>
       </div>
 
       <div class="field">
         <label for="profAddress" id="lblProfAddress">முகவரி</label>
-        <input id="profAddress" type="text" />
+        <input id="profAddress" type="text" placeholder="வீட்டு எண், தெரு, ஊர்" oninput="validateAddressField()" />
+        <div id="addressErr" class="error-msg">சரியான முகவரியை உள்ளிடவும்.</div>
       </div>
 
       <div class="field">
-        <label for="profEmail" id="lblProfEmail">மெயில் ஐடி</label>
-        <input id="profEmail" type="email" />
+        <label for="profEmail" id="lblProfEmail">மெயில் ஐடி (Email ID)</label>
+        <input id="profEmail" type="email" placeholder="name@example.com" oninput="validateEmailField()" />
+        <div id="emailErr" class="error-msg">சரியான Email ID உள்ளிடவும் (உதாரணம்: name@example.com).</div>
       </div>
 
       <div class="field">
@@ -373,16 +349,16 @@
         <div class="field">
           <label for="profLicense" id="lblProfLicense">டிரைவிங் லைசென்ஸ் எண்</label>
           <input id="profLicense" type="text" placeholder="TN01 20200012345" oninput="validateLicense()" />
-          <div id="licenseErr" class="error-msg">TN01 20200012345</div>
+          <div id="licenseErr" class="error-msg">சரியான லைசென்ஸ் எண் உள்ளிடவும் (எ.கா. TN01 20200012345).</div>
         </div>
         <div class="field">
           <label for="profVehicle" id="lblProfVehicle">வண்டி எண்</label>
           <input id="profVehicle" type="text" placeholder="TN 01 AB 1234" oninput="validateVehicle()" />
-          <div id="vehicleErr" class="error-msg">TN 01 AB 1234</div>
+          <div id="vehicleErr" class="error-msg">சரியான வண்டி எண் உள்ளிடவும் (எ.கா. TN 01 AB 1234).</div>
         </div>
       </div>
 
-      <div id="profileErr" class="error-msg">!</div>
+      <div id="profileErr" class="error-msg">அனைத்துத் தேவையான விவரங்களையும் சரியாக நிரப்பவும்.</div>
       <button type="button" class="btn" id="btnSaveProfile" style="width:100%;" onclick="saveOneTimeProfile()">சேமிக்கவும்</button>
     </section>
 
@@ -400,7 +376,7 @@
 
           <div class="field">
             <label for="pickupInput" id="lblPickup">பிக்கப் லொகேஷன்</label>
-            <input id="pickupInput" type="text" oninput="handleLocationInputChange('pickup')" />
+            <input id="pickupInput" type="text" placeholder="பிக்கப் இடம்" oninput="handleLocationInputChange('pickup')" />
             <div class="row-actions">
               <button type="button" class="btn-blue" id="btnGoogleMapPickup" onclick="focusMapFor('pickup')">Map-ல் Pickup தேர்வு செய்</button>
               <button type="button" class="btn-outline" id="btnCurrentLoc" onclick="useCurrentLocation('pickup')">இருக்கும் இடம்</button>
@@ -410,7 +386,7 @@
 
           <div class="field">
             <label for="dropInput" id="lblDrop">டிராப் லொகேஷன்</label>
-            <input id="dropInput" type="text" oninput="handleLocationInputChange('drop')" />
+            <input id="dropInput" type="text" placeholder="டிராப் இடம்" oninput="handleLocationInputChange('drop')" />
             <div class="row-actions">
               <button type="button" class="btn-blue" id="btnGoogleMapDrop" onclick="focusMapFor('drop')">Map-ல் Drop தேர்வு செய்</button>
               <button type="button" class="btn-outline" id="btnOpenExtGmap" onclick="openExternalGoogleMaps()">Google Maps (External)</button>
@@ -474,7 +450,7 @@
               <button type="button" onclick="pickAppStar(5)">5 ⭐</button>
             </div>
           </div>
-          <input id="ratingComment" type="text" style="margin-bottom:10px;" />
+          <input id="ratingComment" type="text" placeholder="உங்கள் கருத்து" style="margin-bottom:10px;" />
           <button type="button" class="btn-green" id="btnSubmitRating" style="width:100%;" onclick="submitCustomerRatings()">ரேட்டிங் அனுப்பு</button>
           <div id="ratingSavedMsg" class="success-msg"></div>
         </div>
@@ -495,53 +471,44 @@
           <div id="driverLocMsg" class="success-msg"></div>
         </div>
 
-        <!-- PLAN, QR & 10-DAY PHOTO UPLOAD SECTION -->
+        <!-- DRIVER PLANS (₹1 & ₹250) + GPAY UPI + QR -->
         <div class="card">
-          <div class="badge">PLAN • QR • 3RD MONTH FREE • ₹250</div>
+          <div class="badge">DRIVER PLANS & GPAY UPI</div>
           <div class="plan-box">
-            <div class="plan-status" id="planStatusSummary">நிலை: இன்னும் பேக் ஆக்டிவேட் செய்யப்படவில்லை</div>
-            <div style="font-size:0.8rem; color:#78350f; line-height:1.45;">
-              1) ₹1 பே செய்தால் <b>60 நாட்கள் (2 மாதம்)</b> ஃப்ரீ.<br/>
-              2) Play Store URL QR அப்லோட் செய்து, ஆட்டோவில் ஒட்டி <b>10 நாட்கள் தொடர்ந்து</b> போட்டோ எடுத்தால் <b>3-வது மாதம் (30 நாட்கள்) ஃப்ரீ</b>.<br/>
-              3) அதன் பிறகு <b>₹250</b> பேக் மூலம் தொடரலாம்.
+            <div class="plan-status" id="planStatusText">திட்ட நிலை: Active / Ready • UPI: prakashhmil.gp-5@okicici</div>
+            <div style="font-size:0.82rem; color:#78350f; line-height:1.45;">
+              <b>₹1 திட்டம்</b> மற்றும் <b>₹250 திட்டம்</b> ஆகியவற்றைத் தட்டும்போது உங்கள் போனில் உள்ள <b>GPay / UPI ஆப்</b> திறந்து நேரடியாக <b>prakashhmil.gp-5@okicici</b> என்ற UPI ID-க்கு பணம் அனுப்பலாம்.
             </div>
-            <div class="row-actions" style="margin-top:10px;">
-              <button type="button" class="btn-green" onclick="activateOneRupeeTrial()">₹1 பே செய் (60 நாள் ஃப்ரீ)</button>
-              <button type="button" class="btn-blue" onclick="payTwoFiftyPack()">₹250 பே செய் (Active Pack)</button>
+            <div class="row-actions" style="margin-top:12px;">
+              <a class="action-link btn-green" href="upi://pay?pa=prakashhmil.gp-5@okicici&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR" onclick="openGPayPayment(1)">
+                ₹1 திட்டம் • GPay / UPI
+              </a>
+              <a class="action-link btn-blue" href="upi://pay?pa=prakashhmil.gp-5@okicici&pn=Namma%20Ooru%20Auto&am=250.00&cu=INR" onclick="openGPayPayment(250)">
+                ₹250 திட்டம் • GPay / UPI
+              </a>
             </div>
+            <div id="upiPlanMsg" class="success-msg"></div>
           </div>
 
-          <div class="field" style="margin-top:12px;">
-            <label for="playStoreUrlInput">Play Store App URL (QR உருவாக்க)</label>
-            <input id="playStoreUrlInput" type="url" placeholder="https://play.google.com/store/apps/details?id=..." />
+          <div class="qr-box">
+            <div style="font-weight:800; color:#92400e; font-size:0.9rem;">QR கோட் (Play Store லைவ் ஆனதும் URL / இமேஜ் சேர்க்கவும்)</div>
+            <div style="font-size:0.78rem; color:#6b7280; margin-top:4px;">Play Store லிங்க் அல்லது QR இமேஜ் ஃபைலை இங்கே சேமித்துக் கொள்ளலாம்.</div>
+            <div class="field" style="margin-top:8px; margin-bottom:8px;">
+              <input id="qrTargetUrlInput" type="url" placeholder="https://play.google.com/store/apps/details?id=..." />
+            </div>
             <div class="row-actions">
-              <button type="button" class="btn" onclick="generatePlayStoreQr()">URL-லிருந்து QR உருவாக்கு</button>
+              <button type="button" class="btn" onclick="savePlayStoreQrUrl()">Play Store URL → QR உருவாக்கு</button>
               <label class="btn-outline" style="cursor:pointer;">
-                QR இமேஜ் அப்லோட் செய்
-                <input id="qrImageUploadInput" type="file" accept="image/*" style="display:none;" onchange="handleQrImageUpload(event)" />
+                QR இமேஜ் அப்லோட்
+                <input id="qrFileInput" type="file" accept="image/*" style="display:none;" onchange="handleQrFileUpload(event)" />
               </label>
-              <a id="downloadQrLink" class="btn-green" download="namma-ooru-auto-qr.png" style="display:none;">QR Download</a>
+              <a id="qrDownloadBtn" class="btn-green" download="namma-ooru-auto-qr.png" style="display:none;">QR Download</a>
             </div>
-            <div class="qr-preview-box" id="qrPreviewBox" style="display:none;">
-              <img id="qrPreviewImg" alt="Auto QR Code" />
-              <div id="qrMetaText" style="font-size:0.78rem; color:#374151; margin-top:6px;"></div>
+            <div id="qrPreviewWrap" style="display:none; text-align:center;">
+              <img id="qrPreviewImg" alt="Namma Ooru Auto QR Code" />
+              <div id="qrCaptionText" style="font-size:0.78rem; color:#374151; margin-top:4px;"></div>
             </div>
           </div>
-
-          <div class="field">
-            <label>ஆட்டோ QR ஒட்டிய போட்டோ — 10 நாட்கள் தொடர்ந்து அப்லோட் (3-வது மாதம் ஃப்ரீ)</label>
-            <div class="row-actions">
-              <label class="btn-blue" style="cursor:pointer;">
-                இன்றைய Auto QR போட்டோ எடு / Upload
-                <input id="autoQrPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleDailyQrPhotoUpload(event)" />
-              </label>
-            </div>
-            <div id="qrPhotoProgressText" style="font-size:0.82rem; font-weight:700; color:#15803d; margin-top:6px;">0 / 10 நாட்கள் போட்டோ அப்லோட் செய்யப்பட்டுள்ளது</div>
-            <div class="photo-grid" id="qrPhotoGrid"></div>
-          </div>
-
-          <div id="planActionMsg" class="success-msg"></div>
-          <div id="planActionErr" class="error-msg"></div>
         </div>
 
         <div class="card">
@@ -596,7 +563,7 @@
         dob: "பிறந்த தேதி",
         phone: "மொபைல் நம்பர்",
         addr: "முகவரி",
-        email: "மெயில் ஐடி",
+        email: "மெயில் ஐடி (Email ID)",
         state: "மாநிலம்",
         dist: "மாவட்டம்",
         lic: "டிரைவிங் லைசென்ஸ் எண்",
@@ -620,6 +587,206 @@
         rideRate: "ரைடு ரேட்டிங்:",
         appRate: "ஆப் ரேட்டிங்:",
         sendRate: "ரேட்டிங் அனுப்பு"
+      },
+      hi: {
+        label: "हिन्दी (Hindi)",
+        title: "नम्मा ऊरू ऑटो",
+        loginHead: "मोबाइल और WhatsApp OTP लॉगिन",
+        loginPhone: "मोबाइल नंबर",
+        checkPhone: "नंबर जांचें",
+        enteredNum: "आपका दर्ज किया गया नंबर:",
+        confirmSub: "ड्राइवर संपर्क के लिए इसी नंबर का उपयोग किया जाएगा।",
+        sendOtp: "हाँ, OTP भेजें",
+        editPhone: "नंबर बदलें",
+        otpLabel: "WhatsApp OTP दर्ज करें",
+        verifyOtp: "OTP सत्यापित करें और आगे बढ़ें",
+        roleHead: "क्या आप यात्री / कस्टमर हैं या ड्राइवर?",
+        custRole: "यात्री / कस्टमर",
+        drvRole: "ड्राइवर",
+        cont: "आगे बढ़ें",
+        profHead: "व्यक्तिगत विवरण",
+        name: "नाम",
+        gender: "लिंग (पुरुष / महिला)",
+        male: "पुरुष",
+        female: "महिला",
+        other: "अन्य",
+        dob: "जन्म तिथि",
+        phone: "मोबाइल नंबर",
+        addr: "पता",
+        email: "ईमेल आईडी",
+        state: "राज्य",
+        dist: "जिला",
+        lic: "ड्राइविंग लाइसेंस नंबर",
+        veh: "गाड़ी नंबर",
+        save: "सेव करें",
+        pickup: "पिकअप लोकेशन",
+        drop: "ड्रॉप लोकेशन",
+        gmapPickup: "मैप में पिकअप चुनें",
+        gmapDrop: "मैप में ड्रॉप चुनें",
+        curLoc: "वर्तमान स्थान",
+        tapMapHint: "मैप पर टैप करते ही पिकअप / ड्रॉप तुरंत अपडेट होगा",
+        fareLbl: "अनुमानित किराया:",
+        fareNote: "यह किराया निश्चित नहीं है। यह कम या ज्यादा हो सकता है। सही राशि के लिए कृपया ड्राइवर से बात करें।",
+        confirmRate: "मैं अनुमानित किराए की पुष्टि करता हूँ",
+        bookBtn: "बुक करें",
+        codeLbl: "ऑर्डर बंद होने तक यह कोड रहेगा:",
+        updLoc: "लोकेशन अपडेट करें",
+        chkOrd: "नया ऑर्डर जांचें",
+        closeTrip: "ट्रिप बंद करें",
+        rateHead: "यात्रा समाप्त — रेटिंग दें",
+        rideRate: "राइड रेटिंग:",
+        appRate: "ऐप रेटिंग:",
+        sendRate: "रेटिंग भेजें"
+      },
+      ml: {
+        label: "മലയാളം (Malayalam)",
+        title: "നമ്മ ഊര് ആട്ടോ",
+        loginHead: "മൊബൈൽ & WhatsApp OTP ലോഗിൻ",
+        loginPhone: "മൊബൈൽ നമ്പർ",
+        checkPhone: "നമ്പർ പരിശോധിക്കുക",
+        enteredNum: "നിങ്ങൾ നൽകിയ നമ്പർ:",
+        confirmSub: "ഡ്രൈവർ ബന്ധപ്പെടാൻ ഈ നമ്പർ ഉപയോഗിക്കും.",
+        sendOtp: "ശരി, OTP അയയ്ക്കുക",
+        editPhone: "നമ്പർ മാറ്റുക",
+        otpLabel: "WhatsApp OTP നൽകുക",
+        verifyOtp: "OTP പരിശോധിച്ച് തുടരുക",
+        roleHead: "നിങ്ങൾ യാത്രക്കാരനാണോ അതോ ഡ്രൈവറാണോ?",
+        custRole: "യാത്രക്കാരൻ / കസ്റ്റമർ",
+        drvRole: "ഡ്രൈവർ",
+        cont: "തുടരുക",
+        profHead: "വ്യക്തിഗത വിവരങ്ങൾ",
+        name: "പേര്",
+        gender: "ലിംഗഭേദം (പുരുഷൻ / സ്ത്രീ)",
+        male: "പുരുഷൻ",
+        female: "സ്ത്രീ",
+        other: "മറ്റുള്ളവ",
+        dob: "ജനനത്തീയതി",
+        phone: "മൊബൈൽ നമ്പർ",
+        addr: "വിലാസം",
+        email: "ഇമെയിൽ ഐഡി",
+        state: "സംസ്ഥാനം",
+        dist: "ജില്ല",
+        lic: "ഡ്രൈവിംഗ് ലൈസൻസ് നമ്പർ",
+        veh: "വാഹന നമ്പർ",
+        save: "സേവ് ചെയ്യുക",
+        pickup: "പിക്കപ്പ് ലൊക്കേഷൻ",
+        drop: "ഡ്രോപ്പ് ലൊക്കേഷൻ",
+        gmapPickup: "മാപ്പിൽ പിക്കപ്പ് തിരഞ്ഞെടുക്കുക",
+        gmapDrop: "മാപ്പിൽ ഡ്രോപ്പ് തിരഞ്ഞെടുക്കുക",
+        curLoc: "നിലവിലെ സ്ഥലം",
+        tapMapHint: "മാപ്പിൽ തൊട്ടാൽ ഉടൻ പിക്കപ്പ് / ഡ്രോപ്പ് അപ്ഡേറ്റ് ആകും",
+        fareLbl: "ഏകദേശ നിരക്ക്:",
+        fareNote: "ഈ നിരക്ക് സ്ഥിരമല്ല. ഇത് കൂടുകയോ കുറയുകയോ വരാം. കൃത്യമായ തുക ഡ്രൈവറുമായി സംസാരിക്കണം.",
+        confirmRate: "ഏകദേശ നിരക്ക് ഞാൻ സ്ഥിരീകരിക്കുന്നു",
+        bookBtn: "ബുക്ക് ചെയ്യുക",
+        codeLbl: "ഓർഡർ ക്ലോസ് ആകുന്നത് വരെ ഈ കോഡ് ഉണ്ടാകും:",
+        updLoc: "ലൊക്കേഷൻ അപ്ഡേറ്റ് ചെയ്യുക",
+        chkOrd: "പുതിയ ഓർഡർ പരിശോധിക്കുക",
+        closeTrip: "യാത്ര അവസാനിപ്പിക്കുക",
+        rateHead: "യാത്ര പൂർത്തിയായി — റേറ്റിംഗ് നൽകുക",
+        rideRate: "റൈഡ് റേറ്റിംഗ്:",
+        appRate: "ആപ്പ് റേറ്റിംഗ്:",
+        sendRate: "റേറ്റിംഗ് അയയ്ക്കുക"
+      },
+      te: {
+        label: "తెలుగు (Telugu)",
+        title: "నమ్మ ఊరు ఆటో",
+        loginHead: "మొబైల్ & WhatsApp OTP లాగిన్",
+        loginPhone: "మొబైల్ నంబర్",
+        checkPhone: "నంబర్ సరిచూడండి",
+        enteredNum: "మీరు నమోదు చేసిన నంబర్:",
+        confirmSub: "డ్రైవర్ సంప్రదించడానికి ఈ నంబర్ ఉపయోగించబడుతుంది.",
+        sendOtp: "సరే, OTP పంపండి",
+        editPhone: "నంబర్ మార్చండి",
+        otpLabel: "WhatsApp OTP నమోదు చేయండి",
+        verifyOtp: "OTP ధృవీకరించి కొనసాగండి",
+        roleHead: "మీరు ప్రయాణికులా లేదా డ్రైవరా?",
+        custRole: "ప్రయాణికుడు / కస్టమర్",
+        drvRole: "డ్రైవర్",
+        cont: "కొనసాగండి",
+        profHead: "వ్యక్తిగత వివరాలు",
+        name: "పేరు",
+        gender: "లింగం (పురుషుడు / స్త్రీ)",
+        male: "పురుషుడు",
+        female: "స్త్రీ",
+        other: "ఇతరులు",
+        dob: "పుట్టిన తేదీ",
+        phone: "మొబైల్ నంబర్",
+        addr: "చిరునామా",
+        email: "ఇమెయిల్ ఐడి",
+        state: "రాష్ట్రం",
+        dist: "జిల్లా",
+        lic: "డ్రైవింగ్ లైసెన్స్ నంబర్",
+        veh: "వాహన నంబర్",
+        save: "సేవ్ చేయండి",
+        pickup: "పికప్ లొకేషన్",
+        drop: "డ్రాప్ లొకేషన్",
+        gmapPickup: "మ్యాప్‌లో పికప్ ఎంచుకోండి",
+        gmapDrop: "మ్యాప్‌లో డ్రాప్ ఎంచుకోండి",
+        curLoc: "ప్రస్తుత స్థానం",
+        tapMapHint: "మ్యాప్‌ను తాకిన వెంటనే పికప్ / డ్రాప్ అప్‌డేట్ అవుతుంది",
+        fareLbl: "అంచనా ఛార్జీ:",
+        fareNote: "ఈ ఛార్జీ స్థిరమైనది కాదు. ఇది ఎక్కువ లేదా తక్కువ కావచ్చు. సరైన మొత్తాన్ని డ్రైవర్‌తో మాట్లాడుకోండి.",
+        confirmRate: "అంచనా ఛార్జీని నేను నిర్ధారిస్తున్నాను",
+        bookBtn: "బుక్ చేయండి",
+        codeLbl: "ఆర్డర్ ముగిసే వరకు ఈ కోడ్ ఉంటుంది:",
+        updLoc: "లొకేషన్ అప్‌డేట్ చేయండి",
+        chkOrd: "కొత్త ఆర్డర్ చూడండి",
+        closeTrip: "ట్రిప్ ముగించండి",
+        rateHead: "ప్రయాణం పూర్తయింది — రేటింగ్ ఇవ్వండి",
+        rideRate: "రైడ్ రేటింగ్:",
+        appRate: "యాప్ రేటింగ్:",
+        sendRate: "రేటింగ్ పంపండి"
+      },
+      kn: {
+        label: "ಕನ್ನಡ (Kannada)",
+        title: "ನಮ್ಮ ಊರು ಆಟೋ",
+        loginHead: "ಮೊಬೈಲ್ & WhatsApp OTP ಲಾಗಿನ್",
+        loginPhone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        checkPhone: "ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಿ",
+        enteredNum: "ನೀವು ನಮೂದಿಸಿದ ಸಂಖ್ಯೆ:",
+        confirmSub: "ಚಾಲಕರು ಸಂಪರ್ಕಿಸಲು ಈ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.",
+        sendOtp: "ಸರಿ, OTP ಕಳುಹಿಸಿ",
+        editPhone: "ಸಂಖ್ಯೆ ಬದಲಿಸಿ",
+        otpLabel: "WhatsApp OTP ನಮೂದಿಸಿ",
+        verifyOtp: "OTP ಪರಿಶೀಲಿಸಿ ಮುಂದುವರಿಯಿರಿ",
+        roleHead: "ನೀವು ಪ್ರಯಾಣಿಕರೇ ಅಥವಾ ಚಾಲಕರೇ?",
+        custRole: "ಪ್ರಯಾಣಿಕ / ಕಸ್ಟಮರ್",
+        drvRole: "ಚಾಲಕ (Driver)",
+        cont: "ಮುಂದುವರಿಯಿರಿ",
+        profHead: "ವೈಯಕ್ತಿಕ ವಿವರಗಳು",
+        name: "ಹೆಸರು",
+        gender: "ಲಿಂಗ (ಪುರುಷ / ಮಹಿಳೆ)",
+        male: "ಪುರುಷ",
+        female: "ಮಹಿಳೆ",
+        other: "ಇತರೆ",
+        dob: "ಜನ್ಮ ದಿನಾಂಕ",
+        phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        addr: "ವಿಳಾಸ",
+        email: "ಇಮೇಲ್ ಐಡಿ",
+        state: "ರಾಜ್ಯ",
+        dist: "ಜಿಲ್ಲೆ",
+        lic: "ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್ ಸಂಖ್ಯೆ",
+        veh: "ವಾಹನ ಸಂಖ್ಯೆ",
+        save: "ಉಳಿಸಿ",
+        pickup: "ಪಿಕಪ್ ಸ್ಥಳ",
+        drop: "ಡ್ರಾಪ್ ಸ್ಥಳ",
+        gmapPickup: "ನಕ್ಷೆಯಲ್ಲಿ ಪಿಕಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        gmapDrop: "ನಕ್ಷೆಯಲ್ಲಿ ಡ್ರಾಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        curLoc: "ಪ್ರಸ್ತುತ ಸ್ಥಳ",
+        tapMapHint: "ನಕ್ಷೆಯನ್ನು ಸ್ಪರ್ಶಿಸಿದ ತಕ್ಷಣ ಪಿಕಪ್ / ಡ್ರಾಪ್ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ",
+        fareLbl: "ಅಂದಾಜು ದರ:",
+        fareNote: "ಈ ದರ ಸ್ಥಿರವಲ್ಲ. ಇದು ಹೆಚ್ಚು ಅಥವಾ ಕಡಿಮೆ ಆಗಬಹುದು. ನಿಖರ ಮೊತ್ತವನ್ನು ಚಾಲಕರೊಂದಿಗೆ ಮಾತನಾಡಿ.",
+        confirmRate: "ಅಂದಾಜು ದರವನ್ನು ನಾನು ದೃಢೀಕರಿಸುತ್ತೇನೆ",
+        bookBtn: "ಬುಕ್ ಮಾಡಿ",
+        codeLbl: "ಆರ್ಡರ್ ಮುಗಿಯುವವರೆಗೆ ಈ ಕೋಡ್ ಇರುತ್ತದೆ:",
+        updLoc: "ಸ್ಥಳ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
+        chkOrd: "ಹೊಸ ಆರ್ಡರ್ ಪರಿಶೀಲಿಸಿ",
+        closeTrip: "ಟ್ರಿಪ್ ಮುಗಿಸಿ",
+        rateHead: "ಪ್ರಯಾಣ ಮುಗಿದಿದೆ — ರೇಟಿಂಗ್ ನೀಡಿ",
+        rideRate: "ರೈಡ್ ರೇಟಿಂಗ್:",
+        appRate: "ಆಪ್ ರೇಟಿಂಗ್:",
+        sendRate: "ರೇಟಿಂಗ್ ಕಳುಹಿಸಿ"
       },
       en: {
         label: "English",
@@ -670,6 +837,606 @@
         rideRate: "Ride Rating:",
         appRate: "App Rating:",
         sendRate: "Submit Rating"
+      },
+      bn: {
+        label: "বাংলা (Bengali)",
+        title: "নাম্মা উরু অটো",
+        loginHead: "মোবাইল ও WhatsApp OTP লগইন",
+        loginPhone: "মোবাইল নম্বর",
+        checkPhone: "নম্বর যাচাই করুন",
+        enteredNum: "আপনার দেওয়া নম্বর:",
+        confirmSub: "ড্রাইভার যোগাযোগের জন্য এই নম্বর ব্যবহার করবেন।",
+        sendOtp: "হ্যাঁ, OTP পাঠান",
+        editPhone: "নম্বর পরিবর্তন করুন",
+        otpLabel: "WhatsApp OTP দিন",
+        verifyOtp: "OTP যাচাই করে এগিয়ে যান",
+        roleHead: "আপনি যাত্রী নাকি ড্রাইভার?",
+        custRole: "যাত্রী / কাস্টমার",
+        drvRole: "ড্রাইভার",
+        cont: "এগিয়ে যান",
+        profHead: "ব্যক্তিগত তথ্য",
+        name: "নাম",
+        gender: "লিঙ্গ (পুরুষ / মহিলা)",
+        male: "পুরুষ",
+        female: "মহিলা",
+        other: "অন্যান্য",
+        dob: "জন্ম তারিখ",
+        phone: "মোবাইল নম্বর",
+        addr: "ঠিকানা",
+        email: "ইমেল আইডি",
+        state: "রাজ্য",
+        dist: "জেলা",
+        lic: "ড্রাইভিং লাইসেন্স নম্বর",
+        veh: "গাড়ির নম্বর",
+        save: "সেভ করুন",
+        pickup: "পিকআপ লোকেশন",
+        drop: "ড্রপ লোকেশন",
+        gmapPickup: "ম্যাপে পিকআপ বাছুন",
+        gmapDrop: "ম্যাপে ড্রপ বাছুন",
+        curLoc: "বর্তমান অবস্থান",
+        tapMapHint: "ম্যাপে টাচ করলেই পিকআপ / ড্রপ আপডেট হবে",
+        fareLbl: "আনুমানিক ভাড়া:",
+        fareNote: "এই ভাড়া স্থির নয়। এটি কম বা বেশি হতে পারে। সঠিক ভাড়া ড্রাইভারের সাথে কথা বলে ঠিক করুন।",
+        confirmRate: "আমি আনুমানিক ভাড়া নিশ্চিত করছি",
+        bookBtn: "বুক করুন",
+        codeLbl: "অর্ডার বন্ধ না হওয়া পর্যন্ত এই কোড থাকবে:",
+        updLoc: "লোকেশন আপডেট করুন",
+        chkOrd: "নতুন অর্ডার দেখুন",
+        closeTrip: "ট্রিপ বন্ধ করুন",
+        rateHead: "যাত্রা শেষ — রেটিং দিন",
+        rideRate: "রাইড রেটিং:",
+        appRate: "অ্যাপ রেটিং:",
+        sendRate: "রেটিং পাঠান"
+      },
+      mr: {
+        label: "मराठी (Marathi)",
+        title: "नम्मा ऊरू ऑटो",
+        loginHead: "मोबाईल आणि WhatsApp OTP लॉगिन",
+        loginPhone: "मोबाईल नंबर",
+        checkPhone: "नंबर तपासा",
+        enteredNum: "तुम्ही टाकलेला नंबर:",
+        confirmSub: "ड्रायव्हर संपर्कासाठी हाच नंबर वापरला जाईल.",
+        sendOtp: "होय, OTP पाठवा",
+        editPhone: "नंबर बदला",
+        otpLabel: "WhatsApp OTP टाका",
+        verifyOtp: "OTP तपासून पुढे जा",
+        roleHead: "तुम्ही प्रवासी आहात की ड्रायव्हर?",
+        custRole: "प्रवासी / कस्टमर",
+        drvRole: "ड्रायव्हर",
+        cont: "पुढे जा",
+        profHead: "वैयक्तिक माहिती",
+        name: "नाव",
+        gender: "लिंग (पुरुष / महिला)",
+        male: "पुरुष",
+        female: "महिला",
+        other: "इतर",
+        dob: "जन्मतारीख",
+        phone: "मोबाईल नंबर",
+        addr: "पत्ता",
+        email: "ईमेल आयडी",
+        state: "राज्य",
+        dist: "जिल्हा",
+        lic: "ड्रायव्हिंग लायसन्स नंबर",
+        veh: "गाडी नंबर",
+        save: "सेव्ह करा",
+        pickup: "पिकअप लोकेशन",
+        drop: "ड्रॉप लोकेशन",
+        gmapPickup: "नकाशावर पिकअप निवडा",
+        gmapDrop: "नकाशावर ड्रॉप निवडा",
+        curLoc: "सध्याचे ठिकाण",
+        tapMapHint: "नकाशावर टच करताच पिकअप / ड्रॉप अपडेट होईल",
+        fareLbl: "अंदाजे भाडे:",
+        fareNote: "हे भाडे निश्चित नाही. ते कमी किंवा जास्त होऊ शकते. योग्य रकमेसाठी ड्रायव्हरशी बोला.",
+        confirmRate: "मी अंदाजे भाड्याची पुष्टी करतो",
+        bookBtn: "बुक करा",
+        codeLbl: "ऑर्डर बंद होईपर्यंत हा कोड राहील:",
+        updLoc: "लोकेशन अपडेट करा",
+        chkOrd: "नवीन ऑर्डर तपासा",
+        closeTrip: "ट्रिप बंद करा",
+        rateHead: "प्रवास पूर्ण — रेटिंग द्या",
+        rideRate: "राइड रेटिंग:",
+        appRate: "अ‍ॅप रेटिंग:",
+        sendRate: "रेटिंग पाठवा"
+      },
+      gu: {
+        label: "ગુજરાતી (Gujarati)",
+        title: "નમ્મા ઉરુ ઓટો",
+        loginHead: "મોબાઇલ અને WhatsApp OTP લોગિન",
+        loginPhone: "મોબાઇલ નંબર",
+        checkPhone: "નંબર ચકાસો",
+        enteredNum: "તમે દાખલ કરેલ નંબર:",
+        confirmSub: "ડ્રાઇવર સંપર્ક માટે આ નંબર વપરાશે.",
+        sendOtp: "હા, OTP મોકલો",
+        editPhone: "નંબર બદલો",
+        otpLabel: "WhatsApp OTP દાખલ કરો",
+        verifyOtp: "OTP ચકાસી આગળ વધો",
+        roleHead: "તમે મુસાફર છો કે ડ્રાઇવર?",
+        custRole: "મુસાફર / કસ્ટમર",
+        drvRole: "ડ્રાઇવર",
+        cont: "આગળ વધો",
+        profHead: "વ્યક્તિગત વિગતો",
+        name: "નામ",
+        gender: "જાતિ (પુરુષ / સ્ત્રી)",
+        male: "પુરુષ",
+        female: "સ્ત્રી",
+        other: "અન્ય",
+        dob: "જન્મ તારીખ",
+        phone: "મોબાઇલ નંબર",
+        addr: "સરનામું",
+        email: "ઇમેઇલ આઈડી",
+        state: "રાજ્ય",
+        dist: "જિલ્લો",
+        lic: "ડ્રાઇવિંગ લાયસન્સ નંબર",
+        veh: "વાહન નંબર",
+        save: "સેવ કરો",
+        pickup: "પિકઅપ લોકેશન",
+        drop: "ડ્રોપ લોકેશન",
+        gmapPickup: "નકશા પર પિકઅપ પસંદ કરો",
+        gmapDrop: "નકશા પર ડ્રોપ પસંદ કરો",
+        curLoc: "વર્તમાન સ્થાન",
+        tapMapHint: "નકશા પર ટચ કરતા જ પિકઅપ / ડ્રોપ અપડેટ થશે",
+        fareLbl: "અંદાજિત ભાડું:",
+        fareNote: "આ ભાડું નિશ્ચિત નથી. તે વધુ કે ઓછું થઈ શકે છે. ચોક્કસ રકમ માટે ડ્રાઇવર સાથે વાત કરો.",
+        confirmRate: "હું અંદાજિત ભાડાની પુષ્ટિ કરું છું",
+        bookBtn: "બુક કરો",
+        codeLbl: "ઓર્ડર બંધ થાય ત્યાં સુધી આ કોડ રહેશે:",
+        updLoc: "લોકેશન અપડેટ કરો",
+        chkOrd: "નવો ઓર્ડર જુઓ",
+        closeTrip: "ટ્રિપ બંધ કરો",
+        rateHead: "મુસાફરી પૂર્ણ — રેટિંગ આપો",
+        rideRate: "રાઇડ રેટિંગ:",
+        appRate: "એપ રેટિંગ:",
+        sendRate: "રેટિંગ મોકલો"
+      },
+      pa: {
+        label: "ਪੰਜਾਬੀ (Punjabi)",
+        title: "ਨੰਮਾ ਊਰੂ ਆਟੋ",
+        loginHead: "ਮੋਬਾਈਲ ਅਤੇ WhatsApp OTP ਲੌਗਇਨ",
+        loginPhone: "ਮੋਬਾਈਲ ਨੰਬਰ",
+        checkPhone: "ਨੰਬਰ ਜਾਂਚੋ",
+        enteredNum: "ਤੁਹਾਡਾ ਦਰਜ ਨੰਬਰ:",
+        confirmSub: "ਡਰਾਈਵਰ ਸੰਪਰਕ ਲਈ ਇਹ ਨੰਬਰ ਵਰਤਿਆ ਜਾਵੇਗਾ।",
+        sendOtp: "ਹਾਂ, OTP ਭੇਜੋ",
+        editPhone: "ਨੰਬਰ ਬਦਲੋ",
+        otpLabel: "WhatsApp OTP ਦਰਜ ਕਰੋ",
+        verifyOtp: "OTP ਤਸਦੀਕ ਕਰਕੇ ਅੱਗੇ ਵਧੋ",
+        roleHead: "ਤੁਸੀਂ ਯਾਤਰੀ ਹੋ ਜਾਂ ਡਰਾਈਵਰ?",
+        custRole: "ਯਾਤਰੀ / ਕਸਟਮਰ",
+        drvRole: "ਡਰਾਈਵਰ",
+        cont: "ਅੱਗੇ ਵਧੋ",
+        profHead: "ਨਿੱਜੀ ਵੇਰਵੇ",
+        name: "ਨਾਮ",
+        gender: "ਲਿੰਗ (ਪੁਰਸ਼ / ਔਰਤ)",
+        male: "ਪੁਰਸ਼",
+        female: "ਔਰਤ",
+        other: "ਹੋਰ",
+        dob: "ਜਨਮ ਮਿਤੀ",
+        phone: "ਮੋਬਾਈਲ ਨੰਬਰ",
+        addr: "ਪਤਾ",
+        email: "ਈਮੇਲ ਆਈਡੀ",
+        state: "ਰਾਜ",
+        dist: "ਜ਼ਿਲ੍ਹਾ",
+        lic: "ਡਰਾਈਵਿੰਗ ਲਾਇਸੈਂਸ ਨੰਬਰ",
+        veh: "ਗੱਡੀ ਨੰਬਰ",
+        save: "ਸੇਵ ਕਰੋ",
+        pickup: "ਪਿਕਅੱਪ ਲੋਕੇਸ਼ਨ",
+        drop: "ਡ੍ਰੌਪ ਲੋਕੇਸ਼ਨ",
+        gmapPickup: "ਨਕਸ਼ੇ 'ਤੇ ਪਿਕਅੱਪ ਚੁਣੋ",
+        gmapDrop: "ਨਕਸ਼ੇ 'ਤੇ ਡ੍ਰੌਪ ਚੁਣੋ",
+        curLoc: "ਮੌਜੂਦਾ ਸਥਾਨ",
+        tapMapHint: "ਨਕਸ਼ੇ ਨੂੰ ਛੂਹਦੇ ਹੀ ਪਿਕਅੱਪ / ਡ੍ਰੌਪ ਅੱਪਡੇਟ ਹੋਵੇਗਾ",
+        fareLbl: "ਅੰਦਾਜ਼ਨ ਕਿਰਾਇਆ:",
+        fareNote: "ਇਹ ਕਿਰਾਇਆ ਪੱਕਾ ਨਹੀਂ ਹੈ। ਇਹ ਵੱਧ ਜਾਂ ਘੱਟ ਹੋ ਸਕਦਾ ਹੈ। ਸਹੀ ਰਕਮ ਲਈ ਡਰਾਈਵਰ ਨਾਲ ਗੱਲ ਕਰੋ।",
+        confirmRate: "ਮੈਂ ਅੰਦਾਜ਼ਨ ਕਿਰਾਏ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹਾਂ",
+        bookBtn: "ਬੁੱਕ ਕਰੋ",
+        codeLbl: "ਆਰਡਰ ਬੰਦ ਹੋਣ ਤੱਕ ਇਹ ਕੋਡ ਰਹੇਗਾ:",
+        updLoc: "ਲੋਕੇਸ਼ਨ ਅੱਪਡੇਟ ਕਰੋ",
+        chkOrd: "ਨਵਾਂ ਆਰਡਰ ਵੇਖੋ",
+        closeTrip: "ਟ੍ਰਿਪ ਬੰਦ ਕਰੋ",
+        rateHead: "ਯਾਤਰਾ ਪੂਰੀ — ਰੇਟਿੰਗ ਦਿਓ",
+        rideRate: "ਰਾਈਡ ਰੇਟਿੰਗ:",
+        appRate: "ਐਪ ਰੇਟਿੰਗ:",
+        sendRate: "ਰੇਟਿੰਗ ਭੇਜੋ"
+      },
+      or: {
+        label: "ଓଡ଼ିଆ (Odia)",
+        title: "ନମ୍ମା ଉରୁ ଅଟୋ",
+        loginHead: "ମୋବାଇଲ୍ ଓ WhatsApp OTP ଲଗଇନ୍",
+        loginPhone: "ମୋବାଇଲ୍ ନମ୍ବର",
+        checkPhone: "ନମ୍ବର ଯାଞ୍ଚ କରନ୍ତୁ",
+        enteredNum: "ଆପଣ ଦେଇଥିବା ନମ୍ବର:",
+        confirmSub: "ଡ୍ରାଇଭର ଯୋଗାଯୋଗ ପାଇଁ ଏହି ନମ୍ବର ବ୍ୟବହାର ହେବ।",
+        sendOtp: "ହଁ, OTP ପଠାନ୍ତୁ",
+        editPhone: "ନମ୍ବର ବଦଳାନ୍ତୁ",
+        otpLabel: "WhatsApp OTP ଦିଅନ୍ତୁ",
+        verifyOtp: "OTP ଯାଞ୍ଚ କରି ଆଗକୁ ଯାଆନ୍ତୁ",
+        roleHead: "ଆପଣ ଯାତ୍ରୀ ନା ଡ୍ରାଇଭର?",
+        custRole: "ଯାତ୍ରୀ / କଷ୍ଟମର",
+        drvRole: "ଡ୍ରାଇଭର",
+        cont: "ଆଗକୁ ଯାଆନ୍ତୁ",
+        profHead: "ବ୍ୟକ୍ତିଗତ ବିବରଣୀ",
+        name: "ନାମ",
+        gender: "ଲିଙ୍ଗ (ପୁରୁଷ / ମହିଳା)",
+        male: "ପୁରୁଷ",
+        female: "ମହିଳା",
+        other: "ଅନ୍ୟାନ୍ୟ",
+        dob: "ଜନ୍ମ ତାରିଖ",
+        phone: "ମୋବାଇଲ୍ ନମ୍ବର",
+        addr: "ଠିକଣା",
+        email: "ଇମେଲ୍ ଆଇଡି",
+        state: "ରାଜ୍ୟ",
+        dist: "ଜିଲ୍ଲା",
+        lic: "ଡ୍ରାଇଭିଂ ଲାଇସେନ୍ସ ନମ୍ବର",
+        veh: "ଗାଡ଼ି ନମ୍ବର",
+        save: "ସେଭ୍ କରନ୍ତୁ",
+        pickup: "ପିକଅପ୍ ଲୋକେସନ୍",
+        drop: "ଡ୍ରପ୍ ଲୋକେସନ୍",
+        gmapPickup: "ମ୍ୟାପରେ ପିକଅପ୍ ବାଛନ୍ତୁ",
+        gmapDrop: "ମ୍ୟାପରେ ଡ୍ରପ୍ ବାଛନ୍ତୁ",
+        curLoc: "ବର୍ତ୍ତମାନ ସ୍ଥାନ",
+        tapMapHint: "ମ୍ୟାପ୍ ଛୁଇଁବା ମାତ୍ରେ ପିକଅପ୍ / ଡ୍ରପ୍ ଅପଡେଟ୍ ହେବ",
+        fareLbl: "ଆନୁମାନିକ ଭଡ଼ା:",
+        fareNote: "ଏହି ଭଡ଼ା ସ୍ଥିର ନୁହେଁ। ଏହା କମ୍ କିମ୍ବା ବେଶୀ ହୋଇପାରେ। ସଠିକ୍ ଭଡ଼ା ପାଇଁ ଡ୍ରାଇଭରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ।",
+        confirmRate: "ମୁଁ ଆନୁମାନିକ ଭଡ଼ା ନିଶ୍ଚିତ କରୁଛି",
+        bookBtn: "ବୁକ୍ କରନ୍ତୁ",
+        codeLbl: "ଅର୍ଡର ବନ୍ଦ ହେବା ପର୍ଯ୍ୟନ୍ତ ଏହି କୋଡ୍ ରହିବ:",
+        updLoc: "ଲୋକେସନ୍ ଅପଡେଟ୍ କରନ୍ତୁ",
+        chkOrd: "ନୂଆ ଅର୍ଡର ଦେଖନ୍ତୁ",
+        closeTrip: "ଟ୍ରିପ୍ ବନ୍ଦ କରନ୍ତୁ",
+        rateHead: "ଯାତ୍ରା ଶେଷ — ରେଟିଂ ଦିଅନ୍ତୁ",
+        rideRate: "ରାଇଡ୍ ରେଟିଂ:",
+        appRate: "ଆପ୍ ରେଟିଂ:",
+        sendRate: "ରେଟିଂ ପଠାନ୍ତୁ"
+      },
+      as: {
+        label: "অসমীয়া (Assamese)",
+        title: "নাম্মা উৰু অটো",
+        loginHead: "মবাইল আৰু WhatsApp OTP লগইন",
+        loginPhone: "মবাইল নম্বৰ",
+        checkPhone: "নম্বৰ পৰীক্ষা কৰক",
+        enteredNum: "আপুনি দিয়া নম্বৰ:",
+        confirmSub: "ড্ৰাইভাৰে যোগাযোগ কৰিবলৈ এই নম্বৰ ব্যৱহাৰ কৰিব।",
+        sendOtp: "হয়, OTP পঠিয়াওক",
+        editPhone: "নম্বৰ সলনি কৰক",
+        otpLabel: "WhatsApp OTP দিয়ক",
+        verifyOtp: "OTP পৰীক্ষা কৰি আগবাঢ়ক",
+        roleHead: "আপুনি যাত্ৰী নে ড্ৰাইভাৰ?",
+        custRole: "যাত্ৰী / কাস্টমাৰ",
+        drvRole: "ড্ৰাইভাৰ",
+        cont: "আগবাঢ়ক",
+        profHead: "ব্যক্তিগত তথ্য",
+        name: "নাম",
+        gender: "লিংগ (পুৰুষ / মহিলা)",
+        male: "পুৰুষ",
+        female: "মহিলা",
+        other: "অন্যান্য",
+        dob: "জন্ম তাৰিখ",
+        phone: "মবাইল নম্বৰ",
+        addr: "ঠিকনা",
+        email: "ইমেইল আইডি",
+        state: "ৰাজ্য",
+        dist: "জিলা",
+        lic: "ড্ৰাইভিং লাইচেন্স নম্বৰ",
+        veh: "গাড়ীৰ নম্বৰ",
+        save: "ছেভ কৰক",
+        pickup: "পিকআপ লোকেচন",
+        drop: "ড্ৰপ লোকেচন",
+        gmapPickup: "মেপত পিকআপ বাছক",
+        gmapDrop: "মেপত ড্ৰপ বাছক",
+        curLoc: "বৰ্তমান স্থান",
+        tapMapHint: "মেপত স্পৰ্শ কৰাৰ লগে লগে পিকআপ / ড্ৰপ আপডেট হ'ব",
+        fareLbl: "আনুমানিক ভাড়া:",
+        fareNote: "এই ভাড়া স্থিৰ নহয়। ই কম বা বেছি হ'ব পাৰে। সঠিক ভাড়াৰ বাবে ড্ৰাইভাৰৰ সৈতে কথা পাতক।",
+        confirmRate: "মই আনুমানিক ভাড়া নিশ্চিত কৰিছো",
+        bookBtn: "বুক কৰক",
+        codeLbl: "অৰ্ডাৰ বন্ধ নোহোৱালৈকে এই ক'ড থাকিব:",
+        updLoc: "লোকেচন আপডেট কৰক",
+        chkOrd: "নতুন অৰ্ডাৰ চাওক",
+        closeTrip: "ট্ৰিপ বন্ধ কৰক",
+        rateHead: "যাত্ৰা সমাপ্ত — ৰেটিং দিয়ক",
+        rideRate: "ৰাইড ৰেটিং:",
+        appRate: "এপ ৰেটিং:",
+        sendRate: "ৰেটিং পঠিয়াওক"
+      },
+      ur: {
+        label: "اردو (Urdu)",
+        title: "نما اوورو آٹو",
+        loginHead: "موبائل اور WhatsApp OTP لاگ ان",
+        loginPhone: "موبائل نمبر",
+        checkPhone: "نمبر چیک کریں",
+        enteredNum: "آپ کا درج کردہ نمبر:",
+        confirmSub: "ڈرائیور رابطے کے لیے یہی نمبر استعمال کرے گا۔",
+        sendOtp: "ہاں، OTP بھیجیں",
+        editPhone: "نمبر تبدیل کریں",
+        otpLabel: "WhatsApp OTP درج کریں",
+        verifyOtp: "OTP تصدیق کریں اور آگے بڑھیں",
+        roleHead: "کیا آپ مسافر ہیں یا ڈرائیور؟",
+        custRole: "مسافر / کسٹمر",
+        drvRole: "ڈرائیور",
+        cont: "آگے بڑھیں",
+        profHead: "ذاتی تفصیلات",
+        name: "نام",
+        gender: "جنس (مرد / عورت)",
+        male: "مرد",
+        female: "عورت",
+        other: "دیگر",
+        dob: "تاریخ پیدائش",
+        phone: "موبائل نمبر",
+        addr: "پتہ",
+        email: "ای میل آئی ڈی",
+        state: "ریاست",
+        dist: "ضلع",
+        lic: "ڈرائیونگ لائسنس نمبر",
+        veh: "گاڑی نمبر",
+        save: "محفوظ کریں",
+        pickup: "پک اپ لوکیشن",
+        drop: "ڈراپ لوکیشن",
+        gmapPickup: "نقشے پر پک اپ منتخب کریں",
+        gmapDrop: "نقشے پر ڈراپ منتخب کریں",
+        curLoc: "موجودہ مقام",
+        tapMapHint: "نقشے کو چھوتے ہی پک اپ / ڈراپ فوراً اپڈیٹ ہوگا",
+        fareLbl: "اندازاً کرایہ:",
+        fareNote: "یہ کرایہ طے شدہ نہیں ہے۔ یہ کم یا زیادہ ہو سکتا ہے۔ صحیح رقم کے لیے ڈرائیور سے بات کریں۔",
+        confirmRate: "میں اندازاً کرایہ کی تصدیق کرتا ہوں",
+        bookBtn: "بک کریں",
+        codeLbl: "آرڈر بند ہونے تک یہ کوڈ رہے گا:",
+        updLoc: "لوکیشن اپڈیٹ کریں",
+        chkOrd: "نیا آرڈر دیکھیں",
+        closeTrip: "ٹرپ بند کریں",
+        rateHead: "سفر مکمل — ریٹنگ دیں",
+        rideRate: "رائیڈ ریٹنگ:",
+        appRate: "ایپ ریٹنگ:",
+        sendRate: "ریٹنگ بھیجیں"
+      },
+      ks: {
+        label: "कश्मीरी (Kashmiri)",
+        title: "نما اوورو آٹو",
+        loginHead: "موبائل تہٕ WhatsApp OTP لاگ ان",
+        loginPhone: "موبائل نمبر",
+        checkPhone: "نمبر چیک کٔریو",
+        enteredNum: "تُہند نمبر:",
+        confirmSub: "ڈرائیور رابطہ خٲطرٕ یہِ نمبر اِستعمال کرِ۔",
+        sendOtp: "آ، OTP سوزِیو",
+        editPhone: "نمبر بدلاوِیو",
+        otpLabel: "WhatsApp OTP دِیو",
+        verifyOtp: "OTP تصدیق کٔریو",
+        roleHead: "تُہؠ چھِو مسافر یا ڈرائیور؟",
+        custRole: "مسافر / کسٹمر",
+        drvRole: "ڈرائیور",
+        cont: "برونٹھ پکیو",
+        profHead: "ذاتی تفصیل",
+        name: "ناو",
+        gender: "جنس",
+        male: "مرد",
+        female: "زنان",
+        other: "باقی",
+        dob: "تاریخ پیدائش",
+        phone: "موبائل نمبر",
+        addr: "پتہ",
+        email: "ای میل",
+        state: "ریاست",
+        dist: "ضلع",
+        lic: "لائسنس نمبر",
+        veh: "گاڑی نمبر",
+        save: "محفوظ کٔریو",
+        pickup: "پک اپ لوکیشن",
+        drop: "ڈراپ لوکیشن",
+        gmapPickup: "نقشہ پؠٹھ پک اپ ژٲریو",
+        gmapDrop: "نقشہ پؠٹھ ڈراپ ژٲریو",
+        curLoc: "موجودہ جاے",
+        tapMapHint: "نقشہ دباونہٕ سۭتؠ پک اپ / ڈراپ اپڈیٹ گژھِ",
+        fareLbl: "اندازاً کرایہ:",
+        fareNote: "یہِ کرایہ طے شدہ چھُنہٕ۔ صحیح رقم خٲطرٕ ڈرائیورس سۭتؠ کتھ کٔریو۔",
+        confirmRate: "بہٕ چھُس کرایہ تصدیق کران",
+        bookBtn: "بک کٔریو",
+        codeLbl: "آرڈر بند گژھنہٕ تام یہِ کوڈ روزِ:",
+        updLoc: "لوکیشن اپڈیٹ کٔریو",
+        chkOrd: "نٔو آرڈر وُچھِیو",
+        closeTrip: "ٹرپ بند کٔریو",
+        rateHead: "سفر مکمل — ریٹنگ دِیو",
+        rideRate: "رائیڈ ریٹنگ:",
+        appRate: "ایپ ریٹنگ:",
+        sendRate: "ریٹنگ سوزِیو"
+      },
+      kok: {
+        label: "कोंकणी (Konkani)",
+        title: "नम्मा ऊरू ऑटो",
+        loginHead: "मोबाईल आनी WhatsApp OTP लॉगिन",
+        loginPhone: "मोबाईल नंबर",
+        checkPhone: "नंबर तपासात",
+        enteredNum: "तुमी घाल्लो नंबर:",
+        confirmSub: "ड्रायव्हर संपर्काखातीर हो नंबर वापरतलो.",
+        sendOtp: "हय, OTP धाडात",
+        editPhone: "नंबर बदलात",
+        otpLabel: "WhatsApp OTP घालात",
+        verifyOtp: "OTP तपासून मुखार वचात",
+        roleHead: "तुमी प्रवासी काय ड्रायव्हर?",
+        custRole: "प्रवासी / कस्टमर",
+        drvRole: "ड्रायव्हर",
+        cont: "मुखार वचात",
+        profHead: "वैयक्तिक म्हायती",
+        name: "नांव",
+        gender: "लिंग (दादलो / बायल)",
+        male: "दादलो",
+        female: "बायल",
+        other: "हेर",
+        dob: "जल्म तारीख",
+        phone: "मोबाईल नंबर",
+        addr: "पत्तो",
+        email: "ईमेल आयडी",
+        state: "राज्य",
+        dist: "जिल्हो",
+        lic: "ड्रायव्हिंग लायसन्स नंबर",
+        veh: "गाडी नंबर",
+        save: "सेव्ह करात",
+        pickup: "पिकअप लोकेशन",
+        drop: "ड्रॉप लोकेशन",
+        gmapPickup: "नकाशाचेर पिकअप निवडात",
+        gmapDrop: "नकाशाचेर ड्रॉप निवडात",
+        curLoc: "सद्याचो जागो",
+        tapMapHint: "नकाशाचेर स्पर्श केल्यार रोखडेच पिकअप / ड्रॉप अपडेट जातलें",
+        fareLbl: "अंदाजे भाडें:",
+        fareNote: "हें भाडें निश्चित ना. तें उणें वा चड जावं येता. योग्य रकमेखातीर ड्रायव्हराकडेन उलयत.",
+        confirmRate: "हांव अंदाजे भाड्याची खात्री करतां",
+        bookBtn: "बुक करात",
+        codeLbl: "ऑर्डर बंद जायसर हो कोड उरतलो:",
+        updLoc: "लोकेशन अपडेट करात",
+        chkOrd: "नवी ऑर्डर पळयात",
+        closeTrip: "ट्रिप बंद करात",
+        rateHead: "प्रवास सोंपलो — रेटिंग दियात",
+        rideRate: "राइड रेटिंग:",
+        appRate: "अ‍ॅप रेटिंग:",
+        sendRate: "रेटिंग धाडात"
+      },
+      ne: {
+        label: "नेपाली (Nepali)",
+        title: "नम्मा ऊरू अटो",
+        loginHead: "मोबाइल र WhatsApp OTP लगइन",
+        loginPhone: "मोबाइल नम्बर",
+        checkPhone: "नम्बर जाँच्नुहोस्",
+        enteredNum: "तपाईंले राख्नुभएको नम्बर:",
+        confirmSub: "ड्राइभर सम्पर्कको लागि यही नम्बर प्रयोग हुनेछ।",
+        sendOtp: "हो, OTP पठाउनुहोस्",
+        editPhone: "नम्बर सच्याउनुहोस्",
+        otpLabel: "WhatsApp OTP राख्नुहोस्",
+        verifyOtp: "OTP प्रमाणित गरी अघि बढ्नुहोस्",
+        roleHead: "तपाईं यात्रु हो कि ड्राइभर?",
+        custRole: "यात्रु / कस्टमर",
+        drvRole: "ड्राइभर",
+        cont: "अघि बढ्नुहोस्",
+        profHead: "व्यक्तिगत विवरण",
+        name: "नाम",
+        gender: "लिङ्ग (पुरुष / महिला)",
+        male: "पुरुष",
+        female: "महिला",
+        other: "अन्य",
+        dob: "जन्म मिति",
+        phone: "मोबाइल नम्बर",
+        addr: "ठेगाना",
+        email: "इमेल आईडी",
+        state: "राज्य",
+        dist: "जिल्ला",
+        lic: "ड्राइभिङ लाइसेन्स नम्बर",
+        veh: "गाडी नम्बर",
+        save: "सेभ गर्नुहोस्",
+        pickup: "पिकअप स्थान",
+        drop: "ड्रप स्थान",
+        gmapPickup: "नक्सामा पिकअप छान्नुहोस्",
+        gmapDrop: "नक्सामा ड्रप छान्नुहोस्",
+        curLoc: "हालको स्थान",
+        tapMapHint: "नक्सामा छुनासाथ पिकअप / ड्रप तुरुन्त अपडेट हुनेछ",
+        fareLbl: "अनुमानित भाडा:",
+        fareNote: "यो भाडा निश्चित होइन। यो घटी वा बढी हुन सक्छ। सही रकमको लागि ड्राइभरसँग कुरा गर्नुहोस्।",
+        confirmRate: "म अनुमानित भाडा पुष्टि गर्दछु",
+        bookBtn: "बुक गर्नुहोस्",
+        codeLbl: "अर्डर बन्द नभएसम्म यो कोड रहनेछ:",
+        updLoc: "स्थान अपडेट गर्नुहोस्",
+        chkOrd: "नयाँ अर्डर हेर्नुहोस्",
+        closeTrip: "ट्रिप बन्द गर्नुहोस्",
+        rateHead: "यात्रा समाप्त — रेटिङ दिनुहोस्",
+        rideRate: "राइड रेटिङ:",
+        appRate: "एप रेटिङ:",
+        sendRate: "रेटिङ पठाउनुहोस्"
+      },
+      sa: {
+        label: "संस्कृतम् (Sanskrit)",
+        title: "नम्मा ऊरु यानम्",
+        loginHead: "दूरवाणी तथा WhatsApp OTP प्रवेशः",
+        loginPhone: "दूरवाणी सङ्ख्या",
+        checkPhone: "सङ्ख्यां परीक्षताम्",
+        enteredNum: "भवता प्रविष्टा सङ्ख्या:",
+        confirmSub: "चालक-सम्पर्काय एषा सङ्ख्या उपयुज्यते।",
+        sendOtp: "आम्, OTP प्रेष्यताम्",
+        editPhone: "सङ्ख्यां परिवर्तयताम्",
+        otpLabel: "WhatsApp OTP प्रविशतु",
+        verifyOtp: "OTP सत्याप्य अग्रे गच्छतु",
+        roleHead: "भवान् यात्री अथवा चालकः?",
+        custRole: "यात्री / ग्राहकः",
+        drvRole: "चालकः",
+        cont: "अग्रे गच्छतु",
+        profHead: "व्यक्तिगत विवरणम्",
+        name: "नाम",
+        gender: "लिङ्गम् (पुरुषः / महिला)",
+        male: "पुरुषः",
+        female: "महिला",
+        other: "अन्यत्",
+        dob: "जन्मतिथिः",
+        phone: "दूरवाणी सङ्ख्या",
+        addr: "सङ्केतः (Address)",
+        email: "ईमेल सङ्केतः",
+        state: "राज्यम्",
+        dist: "मण्डलम् (District)",
+        lic: "चालक-अनुज्ञापत्र-सङ्ख्या",
+        veh: "वाहन-सङ्ख्या",
+        save: "रक्षतु",
+        pickup: "आरोहण-स्थानम् (Pickup)",
+        drop: "अवरोहण-स्थानम् (Drop)",
+        gmapPickup: "मानचित्रे आरोहण-स्थानं चिनोतु",
+        gmapDrop: "मानचित्रे अवरोहण-स्थानं चिनोतु",
+        curLoc: "वर्तमान-स्थानम्",
+        tapMapHint: "मानचित्रं स्पृशन्तः एव स्थानं त्वरितम् अद्यतनं भवति",
+        fareLbl: "अनुमानितं भाटकम्:",
+        fareNote: "एतत् भाटकं स्थिरं नास्ति। न्यूनाधिकं भवितुम् अर्हति। उचित-मूल्याय चालकेन सह वदतु।",
+        confirmRate: "अनुमानितं भाटकं स्वीकरोमि",
+        bookBtn: "आरक्षणं करोतु",
+        codeLbl: "आदेश-समाप्तिपर्यन्तम् एषः सङ्केतः तिष्ठति:",
+        updLoc: "स्थानम् अद्यतनीकरोतु",
+        chkOrd: "नूतनम् आदेशं पश्यतु",
+        closeTrip: "यात्रां समापयतु",
+        rateHead: "यात्रा समाप्ता — मूल्याङ्कनं ददातु",
+        rideRate: "यात्रा-मूल्याङ्कनम्:",
+        appRate: "अ‍ॅप-मूल्याङ्कनम्:",
+        sendRate: "मूल्याङ्कनं प्रेषयतु"
+      },
+      sd: {
+        label: "सिन्धी (Sindhi)",
+        title: "نما اوورو آٽو",
+        loginHead: "موبائيل ۽ WhatsApp OTP لاگ ان",
+        loginPhone: "موبائيل نمبر",
+        checkPhone: "نمبر چيڪ ڪريو",
+        enteredNum: "توهان جو لکيل نمبر:",
+        confirmSub: "ڊرائيور رابطي لاءِ هي نمبر استعمال ٿيندو.",
+        sendOtp: "ها، OTP موڪليو",
+        editPhone: "نمبر تبديل ڪريو",
+        otpLabel: "WhatsApp OTP لکو",
+        verifyOtp: "OTP تصديق ڪري اڳتي وڌو",
+        roleHead: "توهان مسافر آهيو يا ڊرائيور؟",
+        custRole: "مسافر / ڪسٽمر",
+        drvRole: "ڊرائيور",
+        cont: "اڳتي وڌو",
+        profHead: "ذاتي تفصيل",
+        name: "نالو",
+        gender: "جنس (مرد / عورت)",
+        male: "مرد",
+        female: "عورت",
+        other: "ٻيو",
+        dob: "ڄمڻ جي تاريخ",
+        phone: "موبائيل نمبر",
+        addr: "پتو",
+        email: "اي ميل آءِ ڊي",
+        state: "رياست",
+        dist: "ضلعو",
+        lic: "ڊرائيونگ لائسنس نمبر",
+        veh: "گاڏي نمبر",
+        save: "محفوظ ڪريو",
+        pickup: "پڪ اپ لوڪيشن",
+        drop: "ڊراپ لوڪيشن",
+        gmapPickup: "نقشي تي پڪ اپ چونڊيو",
+        gmapDrop: "نقشي تي ڊراپ چونڊيو",
+        curLoc: "موجودہ جڳھ",
+        tapMapHint: "نقشي کي ڇهڻ سان پڪ اپ / ڊراپ فوري اپڊيٽ ٿيندو",
+        fareLbl: "اندازي مطابق ڀاڙو:",
+        fareNote: "هي ڀاڙو مقرر ناهي. گهٽ يا وڌ ٿي سگهي ٿو. صحيح رقم لاءِ ڊرائيور سان ڳالهايو.",
+        confirmRate: "مان اندازي ڀاڙي جي تصديق ڪريان ٿو",
+        bookBtn: "بڪ ڪريو",
+        codeLbl: "آرڊر بند ٿيڻ تائين هي ڪوڊ رهندو:",
+        updLoc: "لوڪيشن اپڊيٽ ڪريو",
+        chkOrd: "نئون آرڊر ڏسو",
+        closeTrip: "ٽرپ بند ڪريو",
+        rateHead: "سفر مڪمل — ريٽنگ ڏيو",
+        rideRate: "رائيڊ ريٽنگ:",
+        appRate: "ايپ ريٽنگ:",
+        sendRate: "ريٽنگ موڪليو"
       }
     };
 
@@ -755,10 +1522,101 @@
         "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore",
         "Viluppuram", "Virudhunagar"
       ],
-      "Kerala": ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
-      "Karnataka": ["Bengaluru Urban", "Bengaluru Rural", "Mysuru", "Mangaluru", "Hubballi-Dharwad", "Belagavi"],
-      "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Tirupati", "Nellore", "Kurnool"],
-      "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam"]
+      "Kerala": [
+        "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam",
+        "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta",
+        "Thiruvananthapuram", "Thrissur", "Wayanad"
+      ],
+      "Andhra Pradesh": [
+        "Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor",
+        "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna",
+        "Kurnool", "Nandyal", "Nellore", "Palnadu", "Parvathipuram Manyam", "Prakasam",
+        "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram",
+        "West Godavari", "YSR Kadapa"
+      ],
+      "Karnataka": [
+        "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar",
+        "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada",
+        "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu",
+        "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga",
+        "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Vijayanagara", "Yadgir"
+      ],
+      "Telangana": [
+        "Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial",
+        "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy",
+        "Karimnagar", "Khammam", "Komaram Bheem", "Mahabubabad", "Mahabubnagar",
+        "Mancherial", "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool",
+        "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli",
+        "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet",
+        "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"
+      ],
+      "Maharashtra": [
+        "Ahmednagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
+        "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia",
+        "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban",
+        "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune",
+        "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane",
+        "Wardha", "Washim", "Yavatmal"
+      ],
+      "Delhi": [
+        "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
+        "North West Delhi", "Shahdara", "South Delhi", "South East Delhi",
+        "South West Delhi", "West Delhi"
+      ],
+      "Uttar Pradesh": [
+        "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya",
+        "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki",
+        "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli",
+        "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad",
+        "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur",
+        "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj",
+        "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar",
+        "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau",
+        "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh",
+        "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar",
+        "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra",
+        "Sultanpur", "Unnao", "Varanasi"
+      ],
+      "West Bengal": [
+        "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur",
+        "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong",
+        "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas",
+        "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur",
+        "Purulia", "South 24 Parganas", "Uttar Dinajpur"
+      ],
+      "Gujarat": [
+        "Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar",
+        "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhumi Dwarka", "Gandhinagar",
+        "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana",
+        "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot",
+        "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"
+      ],
+      "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+      "Madhya Pradesh": ["Bhopal", "Gwalior", "Indore", "Jabalpur", "Rewa", "Sagar", "Satna", "Ujjain"],
+      "Bihar": ["Araria", "Aurangabad", "Begusarai", "Bhagalpur", "Darbhanga", "Gaya", "Muzaffarpur", "Nalanda", "Patna", "Purnia"],
+      "Odisha": ["Balasore", "Bhadrak", "Cuttack", "Ganjam", "Khordha", "Mayurbhanj", "Puri", "Sambalpur", "Sundargarh"],
+      "Punjab": ["Amritsar", "Bathinda", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Ludhiana", "Mohali", "Patiala"],
+      "Haryana": ["Ambala", "Faridabad", "Gurugram", "Hisar", "Karnal", "Kurukshetra", "Panipat", "Rohtak", "Sonipat"],
+      "Jharkhand": ["Bokaro", "Deoghar", "Dhanbad", "East Singhbhum", "Giridih", "Hazaribagh", "Ranchi"],
+      "Chhattisgarh": ["Bilaspur", "Durg", "Korba", "Raigarh", "Raipur", "Rajnandgaon"],
+      "Assam": ["Cachar", "Dibrugarh", "Jorhat", "Kamrup Metropolitan", "Nagaon", "Sonitpur", "Tinsukia"],
+      "Himachal Pradesh": ["Chamba", "Hamirpur", "Kangra", "Kullu", "Mandi", "Shimla", "Solan"],
+      "Uttarakhand": ["Almora", "Chamoli", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Udham Singh Nagar"],
+      "Goa": ["North Goa", "South Goa"],
+      "Tripura": ["Dhalai", "Gomati", "North Tripura", "South Tripura", "West Tripura"],
+      "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Thoubal"],
+      "Meghalaya": ["East Garo Hills", "East Khasi Hills", "Ri Bhoi", "West Garo Hills"],
+      "Nagaland": ["Dimapur", "Kohima", "Mokokchung", "Mon", "Tuensang"],
+      "Arunachal Pradesh": ["Changlang", "East Siang", "Lohit", "Papum Pare", "Tawang", "West Kameng"],
+      "Mizoram": ["Aizawl", "Champhai", "Kolasib", "Lunglei", "Serchhip"],
+      "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
+      "Jammu and Kashmir": ["Anantnag", "Baramulla", "Budgam", "Jammu", "Kathua", "Pulwama", "Srinagar", "Udhampur"],
+      "Ladakh": ["Kargil", "Leh"],
+      "Chandigarh": ["Chandigarh"],
+      "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"],
+      "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
+      "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
+      "Lakshadweep": ["Lakshadweep"]
     };
 
     function getSyncTopic(districtName) {
@@ -790,7 +1648,8 @@
       try {
         const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`);
         const text = await res.text();
-        const lines = text.trim().split("\n").filter(Boolean);
+        const lines = text.trim().split("
+").filter(Boolean);
         for (let i = lines.length - 1; i >= 0; i--) {
           const item = JSON.parse(lines[i]);
           if (item && item.message && item.message.startsWith("{")) {
@@ -850,167 +1709,58 @@
               <a class="action-link btn-blue" style="padding:8px 12px; font-size:0.85rem;" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a>`;
     }
 
-    // Plan, QR & 10-Day Auto QR Photo Tracker
-    function getPlanState() {
-      return JSON.parse(localStorage.getItem("noa_plan_state") || JSON.stringify({
-        trialPaidRs1: false,
-        trialStartTs: null,
-        baseDays: 60,
-        month3FreeUnlocked: false,
-        extraDays: 0,
-        paidRs250: false,
-        qrDataUrl: "",
-        qrSourceText: "",
-        qrPhotos: [] // array of { day, date, thumb }
-      }));
-    }
-
-    function savePlanState(st) {
-      localStorage.setItem("noa_plan_state", JSON.stringify(st));
-      renderPlanAndQrUi();
-    }
-
-    function showPlanMsg(msg, isError = false) {
-      const okEl = document.getElementById("planActionMsg");
-      const errEl = document.getElementById("planActionErr");
-      if (isError) {
-        errEl.textContent = msg;
-        errEl.style.display = "block";
-        okEl.style.display = "none";
-      } else {
-        okEl.textContent = msg;
-        okEl.style.display = "block";
-        errEl.style.display = "none";
+    function openGPayPayment(amount) {
+      localStorage.setItem("noa_selected_plan_inr", String(amount));
+      const msgEl = document.getElementById("upiPlanMsg");
+      if (msgEl) {
+        msgEl.textContent = `₹${amount} திட்டம் தேர்ந்தெடுக்கப்பட்டது — GPay / UPI ஆப் மூலம் prakashhmil.gp-5@okicici-க்கு அனுப்பப்படுகிறது.`;
+        msgEl.style.display = "block";
       }
+      renderQrState();
     }
 
-    function activateOneRupeeTrial() {
-      const st = getPlanState();
-      st.trialPaidRs1 = true;
-      if (!st.trialStartTs) st.trialStartTs = Date.now();
-      st.baseDays = 60;
-      savePlanState(st);
-      showPlanMsg("₹1 பேமெண்ட் உறுதி செய்யப்பட்டது — 60 நாட்கள் (2 மாதம்) ஃப்ரீ ஆக்டிவேட் ஆகியுள்ளது.");
-    }
-
-    function payTwoFiftyPack() {
-      const st = getPlanState();
-      st.paidRs250 = true;
-      st.extraDays = Math.max(st.extraDays, 30);
-      savePlanState(st);
-      showPlanMsg("₹250 பேமெண்ட் ஆக்டிவேட் செய்யப்பட்டது — தொடர் பயன்பாட்டுக்கு Active Pack செயல்படுகிறது.");
-    }
-
-    function generatePlayStoreQr() {
-      const url = document.getElementById("playStoreUrlInput").value.trim();
-      if (!url) {
-        showPlanMsg("முதலில் Play Store URL உள்ளிடவும்.", true);
+    function savePlayStoreQrUrl() {
+      const url = document.getElementById("qrTargetUrlInput").value.trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        notifyBarMsg("சரியான Play Store / இணைய URL உள்ளிடவும்.");
         return;
       }
-      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
-      const st = getPlanState();
-      st.qrDataUrl = qrApiUrl;
-      st.qrSourceText = url;
-      savePlanState(st);
-      showPlanMsg("Play Store URL-லிருந்து QR உருவாக்கப்பட்டது. Download செய்து ஆட்டோவில் ஒட்டவும்.");
+      const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      localStorage.setItem("noa_qr_data", JSON.stringify({ src: qrImgSrc, label: url }));
+      renderQrState();
     }
 
-    function handleQrImageUpload(event) {
+    function handleQrFileUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const st = getPlanState();
-        st.qrDataUrl = reader.result;
-        st.qrSourceText = `Uploaded QR: ${file.name}`;
-        savePlanState(st);
-        showPlanMsg("QR கோட் ஆப்பில் அப்லோட் செய்யப்பட்டது.");
+        localStorage.setItem("noa_qr_data", JSON.stringify({ src: reader.result, label: file.name }));
+        renderQrState();
       };
       reader.readAsDataURL(file);
     }
 
-    function handleDailyQrPhotoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const st = getPlanState();
-      if (st.qrPhotos.length >= 10) {
-        showPlanMsg("10 நாட்கள் போட்டோ ஏற்கனவே முடிந்து 3-வது மாதம் ஃப்ரீ ஆக்டிவேட் ஆகிவிட்டது!");
-        return;
+    function renderQrState() {
+      const savedPlan = localStorage.getItem("noa_selected_plan_inr");
+      const statusEl = document.getElementById("planStatusText");
+      if (statusEl) {
+        statusEl.textContent = savedPlan
+          ? `திட்ட நிலை: ₹${savedPlan} திட்டம் தேர்ந்தெடுக்கப்பட்டது • UPI: prakashhmil.gp-5@okicici`
+          : "திட்ட நிலை: ₹1 / ₹250 திட்டம் தயார் • UPI: prakashhmil.gp-5@okicici";
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dayNum = st.qrPhotos.length + 1;
-        const todayStr = new Date().toLocaleDateString("en-IN");
-        st.qrPhotos.push({
-          day: dayNum,
-          date: todayStr,
-          thumb: reader.result
-        });
-        if (st.qrPhotos.length >= 10) {
-          st.month3FreeUnlocked = true;
-          st.extraDays = Math.max(st.extraDays, 30);
-        }
-        savePlanState(st);
-        if (st.month3FreeUnlocked) {
-          showPlanMsg("10 நாட்கள் QR போட்டோ முடிந்தது! 3-வது மாதம் (30 நாட்கள்) ஃப்ரீ ஆக்டிவேட் ஆகிவிட்டது!");
-        } else {
-          showPlanMsg(`நாள் ${dayNum}/10 QR போட்டோ அப்லோட் செய்யப்பட்டது.`);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function renderPlanAndQrUi() {
-      const st = getPlanState();
-      const summaryEl = document.getElementById("planStatusSummary");
-      const qrBox = document.getElementById("qrPreviewBox");
-      const qrImg = document.getElementById("qrPreviewImg");
-      const qrMeta = document.getElementById("qrMetaText");
-      const dlLink = document.getElementById("downloadQrLink");
-      const progText = document.getElementById("qrPhotoProgressText");
-      const grid = document.getElementById("qrPhotoGrid");
-      const urlInput = document.getElementById("playStoreUrlInput");
-
-      if (urlInput && st.qrSourceText && st.qrSourceText.startsWith("http") && !urlInput.value) {
-        urlInput.value = st.qrSourceText;
-      }
-
-      if (st.paidRs250) {
-        summaryEl.textContent = "நிலை: ₹250 Pack Active (தொடர் பயன்பாடு)";
-      } else if (st.month3FreeUnlocked) {
-        summaryEl.textContent = "நிலை: 3-வது மாதம் ஃப்ரீ (10 நாள் QR போட்டோ பூர்த்தி) • அடுத்து ₹250 பேக்";
-      } else if (st.trialPaidRs1) {
-        summaryEl.textContent = "நிலை: ₹1 Trial Active (60 நாட்கள் / 2 மாதம் ஃப்ரீ)";
-      } else {
-        summaryEl.textContent = "நிலை: இன்னும் ₹1 ட்ரையல் ஆக்டிவேட் செய்யப்படவில்லை";
-      }
-
-      if (st.qrDataUrl) {
-        qrBox.style.display = "block";
-        qrImg.src = st.qrDataUrl;
-        qrMeta.textContent = st.qrSourceText || "Auto QR Ready";
-        dlLink.href = st.qrDataUrl;
-        dlLink.style.display = "inline-flex";
-      } else {
-        qrBox.style.display = "none";
-        dlLink.style.display = "none";
-      }
-
-      const doneCount = st.qrPhotos.length;
-      progText.textContent = `${doneCount} / 10 நாட்கள் போட்டோ அப்லோட் செய்யப்பட்டுள்ளது ${doneCount >= 10 ? "— 3-வது மாதம் ஃப்ரீ Unlocked!" : ""}`;
-
-      if (grid) {
-        grid.innerHTML = "";
-        for (let i = 1; i <= 10; i++) {
-          const item = st.qrPhotos[i - 1];
-          const div = document.createElement("div");
-          div.className = `photo-slot ${item ? "done" : ""}`;
-          div.innerHTML = item
-            ? `<div>Day ${i} ✓</div><img src="${item.thumb}" alt="Day ${i}" />`
-            : `<div>Day ${i}</div><div style="opacity:0.6; margin-top:8px;">-</div>`;
-          grid.appendChild(div);
-        }
-      }
+      const rawQr = localStorage.getItem("noa_qr_data");
+      const wrap = document.getElementById("qrPreviewWrap");
+      const img = document.getElementById("qrPreviewImg");
+      const cap = document.getElementById("qrCaptionText");
+      const dl = document.getElementById("qrDownloadBtn");
+      if (!rawQr || !wrap || !img || !cap || !dl) return;
+      const qr = JSON.parse(rawQr);
+      img.src = qr.src;
+      cap.textContent = qr.label;
+      dl.href = qr.src;
+      dl.style.display = "inline-flex";
+      wrap.style.display = "block";
     }
 
     // Step 1: Phone Confirm + OTP
@@ -1026,7 +1776,7 @@
     function requestPhoneConfirmation() {
       const phone = document.getElementById("loginPhone").value.trim();
       const err = document.getElementById("phoneErr");
-      if (!/^\d{10}$/.test(phone)) {
+      if (!/^[6-9]\d{9}$/.test(phone)) {
         err.style.display = "block";
         return;
       }
@@ -1042,7 +1792,7 @@
 
     function confirmPhoneAndSendOtp() {
       const phone = document.getElementById("loginPhone").value.trim();
-      if (!/^\d{10}$/.test(phone)) {
+      if (!/^[6-9]\d{9}$/.test(phone)) {
         document.getElementById("phoneErr").style.display = "block";
         return;
       }
@@ -1131,13 +1881,52 @@
       openProfileForm();
     }
 
+    function isPlaceholderOrSequence(val) {
+      const cleaned = (val || "").trim().toLowerCase();
+      if (!cleaned) return true;
+      if (/^(a+|b+|c+|d+|e+|test|demo|sample|aapbx|abc|xyz|123|1234|12345|123456)$/i.test(cleaned.replace(/[^a-z0-9]/gi, ""))) {
+        return true;
+      }
+      if (/1\s*,\s*2\s*,\s*3|12345/.test(cleaned)) return true;
+      return false;
+    }
+
+    function validateNameField() {
+      const name = document.getElementById("profName").value.trim();
+      const err = document.getElementById("nameErr");
+      const ok = name.length >= 2 && !isPlaceholderOrSequence(name) && /[A-Za-z஀-௿ऀ-ॿఀ-౿ಀ-೿ഀ-ൿ]/.test(name);
+      err.style.display = ok ? "none" : "block";
+      return ok;
+    }
+
+    function validatePhoneField() {
+      const phone = document.getElementById("profPhone").value.trim();
+      const err = document.getElementById("profPhoneErr");
+      const ok = /^[6-9]\d{9}$/.test(phone) && !/^(\d) {9}$/.test(phone);
+      err.style.display = ok ? "none" : "block";
+      return ok;
+    }
+
+    function validateAddressField() {
+      const addr = document.getElementById("profAddress").value.trim();
+      const err = document.getElementById("addressErr");
+      const ok = addr.length >= 5 && !isPlaceholderOrSequence(addr);
+      err.style.display = ok ? "none" : "block";
+      return ok;
+    }
+
+    function validateEmailField() {
+      const email = document.getElementById("profEmail").value.trim();
+      const err = document.getElementById("emailErr");
+      const localPart = email.split("@")[0] || "";
+      const ok = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) && !isPlaceholderOrSequence(localPart);
+      err.style.display = ok ? "none" : "block";
+      return ok;
+    }
+
     function validateLicense() {
       const raw = document.getElementById("profLicense").value.trim().toUpperCase();
       const err = document.getElementById("licenseErr");
-      if (/^\d+$/.test(raw) || raw.length < 10) {
-        err.style.display = "block";
-        return false;
-      }
       const ok = /^[A-Z]{2}[-\s]?\d{2}[-\s]?\d{4}[-\s]?\d{7}$/.test(raw);
       err.style.display = ok ? "none" : "block";
       return ok;
@@ -1164,13 +1953,22 @@
       const vehicle = document.getElementById("profVehicle").value.trim().toUpperCase();
       const errEl = document.getElementById("profileErr");
 
-      if (!name || !dob || !/^\d{10}$/.test(phone) || !address || !email || !state || !district) {
-        errEl.textContent = "!";
+      const validBasic =
+        validateNameField() &&
+        Boolean(dob) &&
+        validatePhoneField() &&
+        validateAddressField() &&
+        validateEmailField() &&
+        Boolean(state) &&
+        Boolean(district);
+
+      if (!validBasic) {
+        errEl.textContent = "பெயர், மொபைல் எண், முகவரி மற்றும் சரியான Email ID ஆகியவற்றைச் சரிபார்க்கவும்.";
         errEl.style.display = "block";
         return;
       }
       if (chosenRole === "driver" && (!validateLicense() || !validateVehicle())) {
-        errEl.textContent = "TN01 20200012345 / TN 01 AB 1234";
+        errEl.textContent = "சரியான லைசென்ஸ் எண் மற்றும் வண்டி எண்ணை உள்ளிடவும்.";
         errEl.style.display = "block";
         return;
       }
@@ -1208,10 +2006,10 @@
         document.getElementById("customerScreen").style.display = "none";
         document.getElementById("driverScreen").style.display = "block";
         document.getElementById("driverDetailsBox").innerHTML =
-          `<div><b>${profile.name}</b> • ${profile.phone}</div>
+          `<div><b>${profile.name}</b> • ${profile.phone} • ${profile.email}</div>
            <div>${profile.address}, ${profile.district}, ${profile.state}</div>
            <div>DL: ${profile.license} • Vehicle: ${profile.vehicle}</div>`;
-        renderPlanAndQrUi();
+        renderQrState();
         refreshDriverView();
       } else {
         document.getElementById("driverScreen").style.display = "none";
