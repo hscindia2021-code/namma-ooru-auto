@@ -51,7 +51,14 @@
       padding: 10px 12px;
       font-size: 0.95rem;
     }
-    header select { background: #fff; color: var(--text); font-weight: 600; max-width: 130px; padding: 7px 8px; font-size: 0.82rem; }
+    header select {
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      max-width: 135px;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+    }
     .mini-btn {
       background: rgba(255,255,255,0.22);
       color: #fff;
@@ -61,7 +68,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .container { max-width: 720px; margin: 14px auto; padding: 0 12px 50px; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 12px 54px; }
     .card {
       background: var(--card);
       border-radius: 14px;
@@ -74,28 +81,25 @@
     label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
     input, select.full-select { width: 100%; background: #fff; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      border: none;
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .role-card {
+      border: 2px solid #fde68a;
+      background: #fffdf5;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 800;
       cursor: pointer;
     }
+    .role-card.active {
+      background: #f59e0b;
+      color: #fff;
+      border-color: #b45309;
+    }
+    .btn { background: var(--primary); color: #fff; font-weight: 700; border: none; cursor: pointer; }
     .btn:hover { background: var(--primary-dark); }
-    .btn-green {
-      background: #15803d;
-      color: #fff;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    .btn-red {
-      background: #dc2626;
-      color: #fff;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
+    .btn-green { background: #15803d; color: #fff; font-weight: 700; border: none; cursor: pointer; }
+    .btn-red { background: #dc2626; color: #fff; font-weight: 700; border: none; cursor: pointer; }
     .btn-outline {
       background: #fff;
       color: var(--primary-dark);
@@ -113,6 +117,15 @@
       padding: 12px;
       margin-top: 10px;
     }
+    .code-banner {
+      background: #111827;
+      color: #fbbf24;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .code-value { font-size: 1.35rem; font-weight: 900; letter-spacing: 2px; margin-top: 4px; }
     .badge {
       display: inline-block;
       background: #fef3c7;
@@ -144,7 +157,7 @@
       margin: 10px 0 12px;
     }
     .fare-amount { font-size: 1.25rem; font-weight: 800; color: #92400e; }
-    .fare-note { font-size: 0.8rem; color: #78350f; margin-top: 4px; font-weight: 600; }
+    .fare-note { font-size: 0.82rem; color: #78350f; margin-top: 5px; font-weight: 600; }
     .wa-toast {
       position: fixed;
       bottom: 14px;
@@ -162,11 +175,14 @@
       font-size: 0.88rem;
     }
     .star-row button {
-      font-size: 1.3rem;
+      font-size: 1.15rem;
       padding: 6px 10px;
       background: #fef3c7;
       border: 1px solid #f59e0b;
+      border-radius: 8px;
       cursor: pointer;
+      margin-right: 4px;
+      margin-bottom: 4px;
     }
   </style>
 </head>
@@ -180,47 +196,49 @@
       </div>
     </div>
     <div class="header-controls">
-      <select id="langSelect" aria-label="Language"></select>
-      <button type="button" class="mini-btn" onclick="openProfileSection()">Profile</button>
+      <select id="langSelect" aria-label="18 Indian Languages"></select>
+      <button type="button" class="mini-btn" id="btnProfileHeader" onclick="openProfileEditor()">Profile</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- STEP 1: MOBILE + WHATSAPP OTP LOGIN -->
+    <!-- 1. ONE-TIME LOGIN (MOBILE + WHATSAPP OTP) -->
     <section id="loginSection" class="card">
       <div class="badge">STEP 1 • LOGIN</div>
-      <h2 style="margin:4px 0 10px; font-size:1.15rem;">மொபைல் & WhatsApp OTP உள்நுழைவு</h2>
+      <h2 id="loginHeading" style="margin:4px 0 10px; font-size:1.15rem;">மொபைல் & WhatsApp OTP உள்நுழைவு</h2>
       <div class="field">
-        <label for="loginPhone">மொபைல் எண் (Mobile Number)</label>
-        <input id="loginPhone" type="tel" maxlength="10" placeholder="10 இலக்க மொபைல் எண் (உதா: 9876543210)" />
+        <label for="loginPhone" id="lblLoginPhone">மொபைல் எண் (Mobile Number)</label>
+        <input id="loginPhone" type="tel" maxlength="10" placeholder="10 இலக்க மொபைல் எண்" />
         <div id="phoneErr" class="error-msg">சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.</div>
       </div>
-      <div class="row-actions">
-        <button type="button" class="btn" onclick="sendWhatsappOtp()">WhatsApp OTP அனுப்பு</button>
-      </div>
+      <button type="button" class="btn" onclick="generateWhatsappOtp()">WhatsApp OTP அனுப்பு</button>
 
-      <div id="otpBox" style="display:none; margin-top:12px;">
+      <div id="otpArea" style="display:none; margin-top:12px;">
         <div class="field">
           <label for="otpInput">WhatsApp OTP உள்ளிடவும்</label>
           <input id="otpInput" type="number" placeholder="6 இலக்க OTP" />
           <div id="otpErr" class="error-msg">கீழே வந்த WhatsApp OTP-ஐச் சரியாக உள்ளிடவும்.</div>
         </div>
-        <button type="button" class="btn-green" style="width:100%;" onclick="verifyOtp()">OTP சரிபார்த்து தொடரவும்</button>
+        <button type="button" class="btn-green" style="width:100%;" onclick="verifyLoginOtp()">OTP சரிபார்த்து தொடரவும்</button>
       </div>
     </section>
 
-    <!-- STEP 2: PERSONAL DETAIL PROFILE -->
-    <section id="profileSection" class="card" style="display:none;">
-      <div class="badge">STEP 2 • PERSONAL PROFILE</div>
-      <h2 style="margin:4px 0 12px; font-size:1.15rem;">பர்சனல் விவரங்கள் / Personal Profile</h2>
-
-      <div class="field">
-        <label for="profileRole">நீங்கள் யார்? (பயணி / டிரைவர்)</label>
-        <select id="profileRole" class="full-select" onchange="toggleDriverFields()">
-          <option value="customer">பயணி (Passenger / Customer)</option>
-          <option value="driver">ஆட்டோ டிரைவர் (Auto Driver)</option>
-        </select>
+    <!-- 2. ONE-TIME ROLE CHOICE (CUSTOMER OR DRIVER) -->
+    <section id="roleChoiceSection" class="card" style="display:none;">
+      <div class="badge">STEP 2 • ROLE</div>
+      <h2 style="margin:4px 0 8px; font-size:1.15rem;">நீங்கள் கஸ்டமரா / பயணியா அல்லது டிரைவரா?</h2>
+      <div class="role-grid">
+        <div class="role-card" id="chooseCustomerCard" onclick="selectRole('customer')">பயணி / கஸ்டமர்<br><span style="font-size:0.78rem;font-weight:600;">(Passenger / Customer)</span></div>
+        <div class="role-card" id="chooseDriverCard" onclick="selectRole('driver')">டிரைவர்<br><span style="font-size:0.78rem;font-weight:600;">(Auto Driver)</span></div>
       </div>
+      <div id="roleErr" class="error-msg">முதலில் பயணி அல்லது டிரைவர் என்பதைத் தேர்ந்தெடுக்கவும்.</div>
+      <button type="button" class="btn" style="width:100%; margin-top:12px;" onclick="proceedToPersonalDetails()">தொடரவும்</button>
+    </section>
+
+    <!-- 3. ONE-TIME PERSONAL PROFILE FORM -->
+    <section id="profileSection" class="card" style="display:none;">
+      <div class="badge" id="profileBadge">STEP 3 • PROFILE</div>
+      <h2 id="profileHeading" style="margin:4px 0 12px; font-size:1.15rem;">பர்சனல் விவரங்கள்</h2>
 
       <div class="field">
         <label for="profName">பெயர் (Name)</label>
@@ -228,8 +246,12 @@
       </div>
 
       <div class="field">
-        <label for="profAddress">முகவரி (Address)</label>
-        <input id="profAddress" type="text" placeholder="வீட்டு எண், தெரு, ஊர்" />
+        <label for="profGender">பாலினம் (ஆண் / பெண்)</label>
+        <select id="profGender" class="full-select">
+          <option value="Male">ஆண் (Male)</option>
+          <option value="Female">பெண் (Female)</option>
+          <option value="Other">மற்றவை (Other)</option>
+        </select>
       </div>
 
       <div class="field">
@@ -238,144 +260,173 @@
       </div>
 
       <div class="field">
+        <label for="profPhone">மொபைல் நம்பர் (Mobile Number)</label>
+        <input id="profPhone" type="tel" maxlength="10" placeholder="10 இலக்க மொபைல் எண்" />
+      </div>
+
+      <div class="field">
+        <label for="profAddress">முகவரி (Address)</label>
+        <input id="profAddress" type="text" placeholder="வீட்டு முகவரி" />
+      </div>
+
+      <div class="field">
         <label for="profEmail">மெயில் ஐடி (Email ID)</label>
         <input id="profEmail" type="email" placeholder="name@example.com" />
       </div>
 
       <div class="field">
-        <label for="profPhone">போன் நம்பர் (Phone Number)</label>
-        <input id="profPhone" type="tel" maxlength="10" placeholder="10 இலக்க போன் நம்பர்" />
-      </div>
-
-      <div class="field">
-        <label for="profState">மாநிலம் / யூனியன் பிரதேசம் (State)</label>
+        <label for="profState">மாநிலம் (State / UT - Compulsory)</label>
         <select id="profState" class="full-select" onchange="onStateChange()"></select>
       </div>
 
       <div class="field">
-        <label for="profDistrict">மாவட்டம் (District)</label>
-        <select id="profDistrict" class="full-select" onchange="onDistrictChange()"></select>
+        <label for="profDistrict">மாவட்டம் (District - Compulsory)</label>
+        <select id="profDistrict" class="full-select"></select>
       </div>
 
-      <div class="field">
-        <label for="profBlock">பிளாக் / வட்டாரம் (Block)</label>
-        <select id="profBlock" class="full-select"></select>
-      </div>
-
-      <div id="driverExtraFields" style="display:none;">
+      <div id="driverMandatoryFields" style="display:none;">
         <div class="field">
-          <label for="profLicense">டிரைவிங் லைசென்ஸ் எண் (Driving License)</label>
+          <label for="profLicense">டிரைவிங் லைசென்ஸ் எண் (Driving License - Compulsory)</label>
           <input id="profLicense" type="text" placeholder="உதா: TN01 20200012345" oninput="validateLicense()" />
           <div id="licenseErr" class="error-msg">சரியான Driving License நம்பரை உள்ளிடவும் (123456 போன்ற எண்கள் ஏற்கப்படாது; உதா: TN01 20200012345).</div>
         </div>
         <div class="field">
-          <label for="profVehicle">ஆட்டோ / வண்டி எண் (Auto / Vehicle Number)</label>
+          <label for="profVehicle">வண்டி எண் (Vehicle Number - Compulsory)</label>
           <input id="profVehicle" type="text" placeholder="உதா: TN 01 AB 1234" oninput="validateVehicle()" />
           <div id="vehicleErr" class="error-msg">சரியான வாகன எண் வடிவத்தை உள்ளிடவும் (AA 1234 போன்ற தவறான வடிவம் ஏற்கப்படாது; உதா: TN 01 AB 1234).</div>
         </div>
       </div>
 
-      <div id="profileErr" class="error-msg">அனைத்து விவரங்களையும் சரியாக நிரப்பவும்.</div>
-      <button type="button" class="btn" style="width:100%;" onclick="saveProfile()">சேமித்து உள்ளே செல்லவும்</button>
+      <div id="profileErr" class="error-msg">கட்டாய விவரங்கள் அனைத்தையும் சரியாக நிரப்பவும்.</div>
+      <button type="button" class="btn" style="width:100%;" onclick="saveOneTimeProfile()">சேமிக்கவும்</button>
     </section>
 
-    <!-- MAIN APP SECTION -->
+    <!-- 4. MAIN ROLE SCREENS -->
     <div id="mainAppSection" style="display:none;">
       <div class="saved-banner">
-        <span id="savedBannerText">ப்ரொபைல் விவரம்</span>
-        <button type="button" class="btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="openProfileSection()">Edit Profile</button>
+        <span id="savedSummaryText">ப்ரொபைல்</span>
+        <button type="button" class="btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="openProfileEditor()">Edit Profile</button>
       </div>
 
-      <!-- PASSENGER VIEW (ONLY WHEN ROLE IS CUSTOMER) -->
-      <section id="customerView" style="display:none;">
+      <!-- CUSTOMER / PASSENGER VIEW ONLY -->
+      <section id="customerScreen" style="display:none;">
         <div class="card">
-          <div class="badge">பயணி புக்கிங்</div>
+          <div class="badge">பயணி / கஸ்டமர்</div>
           <div class="field">
-            <label for="pickupInput">Pickup Location (பிக்கப் லொகேஷன் / பஸ் ஸ்டாண்ட்)</label>
-            <input id="pickupInput" type="text" placeholder="உதா: பஸ் ஸ்டாண்ட்" onfocus="setMapTarget('pickup')" oninput="calculateApproximateFare()" />
+            <label for="pickupInput">Pickup Location (பிக்கப் லொகேஷன் — டைப் செய்யவும் அல்லது Map-ல் தொடவும்)</label>
+            <input id="pickupInput" type="text" placeholder="அட்ரஸ் / பஸ் ஸ்டாண்ட் / இடம் டைப் செய்யவும்" onfocus="setMapTarget('pickup')" oninput="updateFareEstimate()" />
             <div class="row-actions">
-              <button type="button" class="btn-outline" onclick="setMapTarget('pickup')">Map-ல் Pickup தேர்ந்தெடு</button>
-              <button type="button" class="btn-outline" onclick="useCurrentLocation('pickup')">என் தற்போதைய இடம்</button>
+              <button type="button" class="btn-outline" onclick="setMapTarget('pickup')">Map-ல் Pickup குறி</button>
+              <button type="button" class="btn-outline" onclick="useCurrentLocation('pickup')">இருக்கும் இடம் (Map)</button>
             </div>
-            <div id="pickupCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
+            <div id="pickupInfo" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
           </div>
 
           <div class="field">
-            <label for="dropInput">Drop Location (டிராப் லொகேஷன்)</label>
-            <input id="dropInput" type="text" placeholder="டிராப் லொகேஷனை உள்ளிடவும்" onfocus="setMapTarget('drop')" oninput="promptDropMapSelection(); calculateApproximateFare();" />
+            <label for="dropInput">Drop Location (டிராப் லொகேஷன் — டைப் செய்யவும் அல்லது Map-ல் தொடவும்)</label>
+            <input id="dropInput" type="text" placeholder="எங்கு செல்ல வேண்டும்? (அட்ரஸ் / இடம்)" onfocus="setMapTarget('drop')" oninput="promptDropMap(); updateFareEstimate();" />
             <div class="row-actions">
-              <button type="button" class="btn-outline" onclick="setMapTarget('drop')">Map-ல் Drop தேர்ந்தெடு</button>
+              <button type="button" class="btn-outline" onclick="setMapTarget('drop')">Map-ல் Drop குறி</button>
             </div>
-            <div id="dropPrompt" class="error-msg" style="color:#b45309;">Drop லொகேஷனை Map-லும் தட்டி குறிக்கவும்!</div>
-            <div id="dropCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
+            <div id="dropMapReminder" class="error-msg" style="color:#b45309;">Drop லொகேஷனை Map-லும் தட்டிக் குறிக்கவும்!</div>
+            <div id="dropInfo" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
           </div>
 
           <div class="field">
-            <label id="mapModeLabel">Map (தற்போது குறிக்கப்படுவது: PICKUP)</label>
+            <label id="mapTargetLabel">Map (தற்போது குறிக்கப்படுவது: PICKUP — Map-இல் தட்டவும்)</label>
             <div id="map"></div>
           </div>
 
           <div class="fare-box">
-            <div><b>அப்ராக்ஸிமேட் ரேட் (Ola கால்குலேஷன் படி தோராயம்):</b></div>
-            <div class="fare-amount" id="approxFareText">₹35 - ₹50</div>
-            <div class="fare-note">இந்த ரேட்டுக்கு கீழ இது வந்து ஒரு தோராயமானது தான். நீங்க டிரைவர்ட்ட பேசிக்கணும்.</div>
+            <div><b>Ola Compare தோராயக் கட்டணம் (Approximate Fare):</b></div>
+            <div class="fare-amount" id="fareDisplay">₹35 - ₹50</div>
+            <div class="fare-note">
+              இந்த கட்டணம் நிலையானது (fixed) அல்ல; இது negotiable — கூடவோ குறையவோ வரலாம். சரியான தொகையை நீங்கள் டிரைவர்ட்ட பேசிக்கணும்.
+            </div>
+            <label style="margin-top:8px; font-weight:700; display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="confirmRateCheck" style="width:auto;" />
+              <span>மேலே உள்ள தோராயக் கட்டணத்தை நான் கன்ஃபார்ம் செய்கிறேன்</span>
+            </label>
           </div>
 
-          <button type="button" class="btn" style="width:100%;" onclick="bookAuto()">ஆட்டோ புக் செய்</button>
-          <div id="bookingStatusBox" class="success-msg"></div>
+          <button type="button" class="btn" style="width:100%;" onclick="confirmAndBookAuto()">புக் செய்யவும்</button>
           <div id="bookingErr" class="error-msg"></div>
+          <div id="bookingMsg" class="success-msg"></div>
+
+          <!-- ACTIVE TRIP CODE SHOWN UNTIL ORDER CLOSES -->
+          <div id="activeTripCodeBox" class="code-banner">
+            <div>ஆர்டர் க்ளோஸ் ஆகும் வரை இந்த கோடு இருக்கும் (Active Trip Code):</div>
+            <div class="code-value" id="activeTripCodeValue">-</div>
+            <div id="activeTripStateLabel" style="font-size:0.82rem; margin-top:4px; color:#fde68a;"></div>
+          </div>
         </div>
 
-        <!-- RATING CARD APPEARS AFTER DRIVER CLOSES TRIP -->
-        <div id="ratingCard" class="card" style="display:none; border-color:#15803d;">
-          <div class="badge" style="background:#dcfce7; color:#166534;">TRIP CLOSED • RATING</div>
-          <h3 style="margin:4px 0 8px;">பயணம் முடிந்தது — டிரைவருக்கு ரேட்டிங் கொடுங்கள்</h3>
-          <div class="star-row" id="starRow">
-            <button type="button" onclick="setRating(1)">⭐</button>
-            <button type="button" onclick="setRating(2)">⭐⭐</button>
-            <button type="button" onclick="setRating(3)">⭐⭐⭐</button>
-            <button type="button" onclick="setRating(4)">⭐⭐⭐⭐</button>
-            <button type="button" onclick="setRating(5)">⭐⭐⭐⭐⭐</button>
+        <!-- RATING CARD AFTER DRIVER CLOSES TRIP -->
+        <div id="customerRatingBox" class="card" style="display:none; border-color:#15803d;">
+          <div class="badge" style="background:#dcfce7; color:#166534;">WHATSAPP / APP REVIEW</div>
+          <h3 style="margin:4px 0 8px;">பயணம் முடிந்தது — ரேட்டிங் கொடுங்கள்</h3>
+          <div class="field">
+            <label>ரைடு எப்படி இருந்துச்சு? ரேட்டிங்:</label>
+            <div class="star-row">
+              <button type="button" onclick="pickRideStar(1)">1 ⭐</button>
+              <button type="button" onclick="pickRideStar(2)">2 ⭐</button>
+              <button type="button" onclick="pickRideStar(3)">3 ⭐</button>
+              <button type="button" onclick="pickRideStar(4)">4 ⭐</button>
+              <button type="button" onclick="pickRideStar(5)">5 ⭐</button>
+            </div>
           </div>
-          <div class="field" style="margin-top:10px;">
-            <input id="reviewText" type="text" placeholder="உங்கள் ரிவ்யூ / கருத்து (விரும்பினால்)" />
+          <div class="field">
+            <label>ஆப்புக்கு என்ன ரேட்டிங் கொடுக்குறீங்க?</label>
+            <div class="star-row">
+              <button type="button" onclick="pickAppStar(1)">1 ⭐</button>
+              <button type="button" onclick="pickAppStar(2)">2 ⭐</button>
+              <button type="button" onclick="pickAppStar(3)">3 ⭐</button>
+              <button type="button" onclick="pickAppStar(4)">4 ⭐</button>
+              <button type="button" onclick="pickAppStar(5)">5 ⭐</button>
+            </div>
           </div>
-          <button type="button" class="btn-green" style="width:100%;" onclick="submitRating()">ரேட்டிங் அனுப்பு</button>
-          <div id="ratingDoneMsg" class="success-msg"></div>
+          <input id="ratingComment" type="text" placeholder="கருத்து (விரும்பினால்)" style="margin-bottom:10px;" />
+          <button type="button" class="btn-green" style="width:100%;" onclick="submitCustomerRatings()">ரேட்டிங் அனுப்பு</button>
+          <div id="ratingSavedMsg" class="success-msg"></div>
         </div>
       </section>
 
-      <!-- DRIVER VIEW (ONLY WHEN ROLE IS DRIVER) -->
-      <section id="driverView" style="display:none;">
+      <!-- DRIVER VIEW ONLY -->
+      <section id="driverScreen" style="display:none;">
         <div class="card">
-          <div class="badge">டிரைவர் ப்ரொபைல் & ஆர்டர்</div>
-          <div id="driverProfileSummary" class="trip-box"></div>
+          <div class="badge">டிரைவர் ப்ரொபைல்</div>
+          <div id="driverDetailsBox" class="trip-box"></div>
+          <div class="row-actions" style="margin-top:10px;">
+            <button type="button" class="btn" onclick="updateDriverLiveLocation()">லொகேஷனை அப்டேட் செய் (Notify / WhatsApp)</button>
+          </div>
+          <div id="driverLocMsg" class="success-msg"></div>
+        </div>
 
-          <div id="incomingOrderBox" class="trip-box" style="margin-top:12px;">
-            <div><b>புதிய பயணி புக்கிங்:</b> <span id="drvOrderStatus">புக்கிங் காத்திருக்கிறது</span></div>
-            <div style="margin-top:6px;"><b>டிரைவர் இருக்கும் இடம்:</b> <span id="drvCurrentLoc">இன்னும் பெறப்படவில்லை</span></div>
-            <div style="margin-top:6px;"><b>பிக்கப் லொகேஷன் (Pickup):</b> <span id="drvPickupLoc">-</span></div>
-            <div style="margin-top:6px;"><b>டிராப் லொகேஷன் (Drop):</b> <span id="drvDropLoc">-</span></div>
-            <div style="margin-top:6px;"><b>தோராயக் கட்டணம்:</b> <span id="drvFare">-</span></div>
+        <div class="card">
+          <div class="badge">ஆர்டர் விவரம்</div>
+          <div id="driverOrderCard" class="trip-box">
+            <div><b>நிலை:</b> <span id="drvStatusText">ஆர்டர் இல்லை</span></div>
+            <div style="margin-top:6px;"><b>டிரைவர் இருக்கும் இடம்:</b> <span id="drvCurLoc">-</span></div>
+            <div style="margin-top:6px;"><b>பிக்கப் லொகேஷன் (Pickup):</b> <span id="drvPickup">-</span></div>
+            <div style="margin-top:6px;"><b>டிராப் லொகேஷன் (Drop):</b> <span id="drvDrop">-</span></div>
+            <div style="margin-top:6px;"><b>அமௌன்ட்:</b> <span id="drvAmount">-</span></div>
 
             <div class="row-actions" style="margin-top:12px;">
-              <button type="button" class="btn-outline" onclick="updateDriverLocation()">என் இருப்பிடம் எடு</button>
-              <button type="button" class="btn-green" id="btnAcceptOrder" onclick="acceptOrder()">Accept</button>
-              <button type="button" class="btn-red" id="btnRejectOrder" onclick="rejectOrder()">Reject</button>
-              <button type="button" class="btn" id="btnCloseTrip" style="display:none;" onclick="closeTrip()">Close Trip</button>
+              <button type="button" class="btn-green" id="acceptOrderBtn" onclick="driverAcceptOrder()">Accept</button>
+              <button type="button" class="btn-red" id="rejectOrderBtn" onclick="driverRejectOrder()">Reject</button>
+              <button type="button" class="btn" id="closeTripBtn" style="display:none;" onclick="driverCloseTrip()">Close Trip</button>
             </div>
-            <div id="driverActionMsg" class="success-msg"></div>
+            <div id="driverOrderMsg" class="success-msg"></div>
           </div>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- WHATSAPP / NOTIFICATION POPUP TOAST -->
-  <div id="waToast" class="wa-toast"></div>
+  <div id="notifyBar" class="wa-toast"></div>
 
   <script>
-    // 18 Languages recognized on Indian currency notes
+    // 18 Official Languages on Indian Rupee Note
     const INDIAN_18_LANGUAGES = [
       "தமிழ் (Tamil)",
       "English",
@@ -398,85 +449,243 @@
     ];
 
     const langSelect = document.getElementById("langSelect");
-    INDIAN_18_LANGUAGES.forEach((l, i) => {
+    INDIAN_18_LANGUAGES.forEach((l, idx) => {
       const opt = document.createElement("option");
       opt.value = l;
       opt.textContent = l;
-      if (i === 0) opt.selected = true;
+      if (idx === 0) opt.selected = true;
       langSelect.appendChild(opt);
     });
 
-    const STATE_DISTRICT_BLOCKS = {
-      "Tamil Nadu": {
-        "Tiruvarur": ["Tiruthuraipoondi", "Muthupettai", "Tiruvarur", "Mannargudi", "Needamangalam", "Valangaiman", "Koothanallur", "Koradacheri", "Nannilam", "Kodavasal"],
-        "Thanjavur": ["Thanjavur", "Kumbakonam", "Papanasam", "Orathanadu", "Pattukkottai", "Peravurani", "Thiruvaiyaru", "Thiruvidaimarudur", "Ammapettai", "Madukkur", "Sethubhavachatram", "Budalur", "Kurunthancode", "Tiruppanandal"],
-        "Nagapattinam": ["Nagapattinam", "Kilvelur", "Thirukkuvalai", "Vedaranyam", "Thalaignayar"],
-        "Mayiladuthurai": ["Mayiladuthurai", "Sirkazhi", "Tharangambadi", "Kuthalam"],
-        "Chennai": ["Alandur", "Ambattur", "Ayanavaram", "Egmore", "Guindy", "Madhavaram", "Mambalam", "Mylapore", "Perambur", "Purasawalkam", "Sholinganallur", "Tondiarpet", "Velachery"],
-        "Coimbatore": ["Annur", "Coimbatore North", "Coimbatore South", "Karamadai", "Kinathukadavu", "Madukkarai", "Perur", "Pollachi North", "Pollachi South", "Sulur", "Thondamuthur", "Valparai"],
-        "Madurai": ["Madurai East", "Madurai North", "Madurai South", "Madurai West", "Melur", "Thirumangalam", "Usilampatti", "Vadipatti", "Kottampatti", "Alanganallur", "Chellampatti", "Kallikudi", "Sedapatti"],
-        "Tiruchirappalli": ["Lalgudi", "Manachanallur", "Manapparai", "Marungapuri", "Musiri", "Pullambadi", "Srirangam", "Thiruverumbur", "Thottiyam", "Tiruchirappalli East", "Tiruchirappalli West", "Turaiyur", "Uppiliyapuram", "Vaiyampatti"],
-        "Salem": ["Attur", "Edappadi", "Gangavalli", "Kadayampatti", "Kolathur", "Mecheri", "Omalur", "Pethanaickenpalayam", "Salem", "Sangagiri", "Thalaivasal", "Valapady", "Veerapandi", "Yercaud"],
-        "Tirunelveli": ["Ambasamudram", "Cheranmahadevi", "Kalakadu", "Manur", "Nanguneri", "Palayamkottai", "Radhapuram", "Tirunelveli", "Valliyur"],
-        "Erode": ["Ammapet", "Anthiyur", "Bhavani", "Bhavanisagar", "Chennimalai", "Erode", "Gobichettipalayam", "Kodumudi", "Modakkurichi", "Nambiyur", "Perundurai", "Talavadi", "Tha.Ka.Patti"],
-        "Vellore": ["Anaicut", "Gudiyatham", "Katpadi", "K.V.Kuppam", "Pernambut", "Vellore"]
-      },
-      "Puducherry": {
-        "Puducherry": ["Ariankuppam", "Mannadipet", "Nettapakkam", "Oulgaret", "Villianur"],
-        "Karaikal": ["Karaikal", "Nedungadu", "Thirunallar"]
-      },
-      "Kerala": {
-        "Ernakulam": ["Aluva", "Angamaly", "Kochi", "Kothamangalam", "Muvattupuzha", "North Paravur", "Perumbavoor"],
-        "Thiruvananthapuram": ["Chirayinkeezhu", "Kazhakkoottam", "Nedumangad", "Neyyattinkara", "Thiruvananthapuram", "Varkala"],
-        "Kozhikode": ["Balussery", "Koduvally", "Kozhikode", "Kunnamangalam", "Koyilandy", "Vadakara"]
-      },
-      "Karnataka": {
-        "Bengaluru Urban": ["Bengaluru East", "Bengaluru North", "Bengaluru South", "Anekal", "Yelahanka"],
-        "Mysuru": ["Hunsur", "K.R.Nagar", "Mysuru", "Nanjangud", "Periyapatna", "T.Narasipura"]
-      },
-      "Andhra Pradesh": {
-        "Visakhapatnam": ["Anandapuram", "Bheemunipatnam", "Gajuwaka", "Pendurthi", "Visakhapatnam Rural"],
-        "Vijayawada (NTR)": ["Gannavaram", "Mylavaram", "Nandigama", "Tiruvuru", "Vijayawada Rural"]
-      },
-      "Telangana": {
-        "Hyderabad": ["Amberpet", "Ameerpet", "Charminar", "Khairatabad", "Secunderabad", "Shaikpet"]
-      },
-      "Maharashtra": {
-        "Mumbai Suburban": ["Andheri", "Borivali", "Kurla"],
-        "Pune": ["Baramati", "Haveli", "Khed", "Mulshi", "Maval", "Pune City", "Shirur"]
-      },
-      "Delhi": {
-        "New Delhi": ["Chanakyapuri", "Connaught Place", "Parliament Street", "Vasant Vihar"]
-      }
+    // Complete All States/UTs and ALL Districts (Tamil Nadu = all 38 districts)
+    const ALL_INDIA_DISTRICTS = {
+      "Tamil Nadu": [
+        "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri",
+        "Dindigul", "Erode", "Kallakurichi", "Kancheepuram", "Kanniyakumari", "Karur",
+        "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris",
+        "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga",
+        "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+        "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore",
+        "Viluppuram", "Virudhunagar"
+      ],
+      "Andhra Pradesh": [
+        "Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor",
+        "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna",
+        "Kurnool", "Nandyal", "Nellore", "Palnadu", "Parvathipuram Manyam", "Prakasam",
+        "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram",
+        "West Godavari", "YSR Kadapa"
+      ],
+      "Arunachal Pradesh": [
+        "Anjaw", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle",
+        "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley",
+        "Lower Siang", "Lower Subansiri", "Namsai", "Pakke-Kessang", "Papum Pare", "Shi Yomi",
+        "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"
+      ],
+      "Assam": [
+        "Bajali", "Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo",
+        "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara",
+        "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan",
+        "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon",
+        "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tamulpur",
+        "Tinsukia", "Udalguri", "West Karbi Anglong"
+      ],
+      "Bihar": [
+        "Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur",
+        "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad",
+        "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani",
+        "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas",
+        "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan",
+        "Supaul", "Vaishali", "West Champaran"
+      ],
+      "Chhattisgarh": [
+        "Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur",
+        "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi",
+        "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Khairagarh-Chhuikhadan-Gandai",
+        "Kondagaon", "Korba", "Koriya", "Mahasamund", "Manendragarh-Chirmiri-Bharatpur",
+        "Mohla-Manpur-Ambagarh Chowki", "Mungeli", "Narayanpur", "Raigarh", "Raipur",
+        "Rajnandgaon", "Sakti", "Sukma", "Surajpur", "Surguja"
+      ],
+      "Goa": ["North Goa", "South Goa"],
+      "Gujarat": [
+        "Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar",
+        "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhumi Dwarka", "Gandhinagar",
+        "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana",
+        "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot",
+        "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"
+      ],
+      "Haryana": [
+        "Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar",
+        "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh",
+        "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"
+      ],
+      "Himachal Pradesh": [
+        "Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti",
+        "Mandi", "Shimla", "Sirmaur", "Solan", "Una"
+      ],
+      "Jharkhand": [
+        "Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa",
+        "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma",
+        "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahibganj",
+        "Seraikela Kharsawan", "Simdega", "West Singhbhum"
+      ],
+      "Karnataka": [
+        "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar",
+        "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada",
+        "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu",
+        "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga",
+        "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Vijayanagara", "Yadgir"
+      ],
+      "Kerala": [
+        "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam",
+        "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta",
+        "Thiruvananthapuram", "Thrissur", "Wayanad"
+      ],
+      "Madhya Pradesh": [
+        "Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul",
+        "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia",
+        "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Indore", "Jabalpur",
+        "Jhabua", "Katni", "Khandwa", "Khargone", "Maihar", "Mandla", "Mandsaur",
+        "Mauganj", "Morena", "Narmadapuram", "Narsinghpur", "Neemuch", "Niwari",
+        "Pandhurna", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar",
+        "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri",
+        "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"
+      ],
+      "Maharashtra": [
+        "Ahmednagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
+        "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia",
+        "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban",
+        "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune",
+        "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane",
+        "Wardha", "Washim", "Yavatmal"
+      ],
+      "Manipur": [
+        "Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam",
+        "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong",
+        "Tengnoupal", "Thoubal", "Ukhrul"
+      ],
+      "Meghalaya": [
+        "East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills",
+        "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills",
+        "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"
+      ],
+      "Mizoram": [
+        "Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai",
+        "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"
+      ],
+      "Nagaland": [
+        "Chümoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung",
+        "Mon", "Niuland", "Peren", "Phek", "Shamator", "Tseminyü", "Tuensang",
+        "Wokha", "Zünheboto"
+      ],
+      "Odisha": [
+        "Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack",
+        "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur",
+        "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha",
+        "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada",
+        "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundargarh"
+      ],
+      "Punjab": [
+        "Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka",
+        "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana",
+        "Malerkotla", "Mansa", "Moga", "Mohali", "Muktsar", "Pathankot", "Patiala",
+        "Rupnagar", "Sangrur", "Shaheed Bhagat Singh Nagar", "Tarn Taran"
+      ],
+      "Rajasthan": [
+        "Ajmer", "Alwar", "Balotra", "Banswara", "Baran", "Barmer", "Beawar", "Bharatpur",
+        "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Deeg",
+        "Didwana-Kuchaman", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaipur Rural",
+        "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Jodhpur Rural",
+        "Karauli", "Kekri", "Khairthal-Tijara", "Kota", "Kotputli-Behror", "Nagaur",
+        "Neem Ka Thana", "Pali", "Phalodi", "Pratapgarh", "Rajsamand", "Salumbar",
+        "Sanchore", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"
+      ],
+      "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
+      "Telangana": [
+        "Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial",
+        "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy",
+        "Karimnagar", "Khammam", "Komaram Bheem", "Mahabubabad", "Mahabubnagar",
+        "Mancherial", "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool",
+        "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli",
+        "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet",
+        "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"
+      ],
+      "Tripura": [
+        "Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura",
+        "Unakoti", "West Tripura"
+      ],
+      "Uttar Pradesh": [
+        "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya",
+        "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki",
+        "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli",
+        "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad",
+        "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur",
+        "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj",
+        "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar",
+        "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau",
+        "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh",
+        "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar",
+        "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra",
+        "Sultanpur", "Unnao", "Varanasi"
+      ],
+      "Uttarakhand": [
+        "Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar",
+        "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal",
+        "Udham Singh Nagar", "Uttarkashi"
+      ],
+      "West Bengal": [
+        "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur",
+        "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong",
+        "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas",
+        "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur",
+        "Purulia", "South 24 Parganas", "Uttar Dinajpur"
+      ],
+      "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
+      "Chandigarh": ["Chandigarh"],
+      "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
+      "Delhi": [
+        "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
+        "North West Delhi", "Shahdara", "South Delhi", "South East Delhi",
+        "South West Delhi", "West Delhi"
+      ],
+      "Jammu and Kashmir": [
+        "Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu",
+        "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri",
+        "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"
+      ],
+      "Ladakh": ["Kargil", "Leh"],
+      "Lakshadweep": ["Lakshadweep"],
+      "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"]
     };
 
-    // Add remaining Indian States & UTs with default blocks so every state/UT is available
-    const EXTRA_STATES = [
-      "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",
-      "Himachal Pradesh", "Jharkhand", "Madhya Pradesh", "Manipur", "Meghalaya", "Mizoram",
-      "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tripura", "Uttar Pradesh",
-      "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
-      "Dadra and Nagar Haveli and Daman and Diu", "Jammu and Kashmir", "Ladakh", "Lakshadweep"
-    ];
-    EXTRA_STATES.forEach((st) => {
-      if (!STATE_DISTRICT_BLOCKS[st]) {
-        STATE_DISTRICT_BLOCKS[st] = {
-          [st + " HQ"]: [st + " Central Block", st + " North Block", st + " South Block"]
-        };
-      }
-    });
+    const LANG_TITLES = {
+      "தமிழ் (Tamil)": { title: "நம்ம ஊரு ஆட்டோ", sub: "Namma Ooru Auto" },
+      "English": { title: "Namma Ooru Auto", sub: "நம்ம ஊரு ஆட்டோ" },
+      "हिन्दी (Hindi)": { title: "नम्मा ऊरू ऑटो", sub: "Namma Ooru Auto" },
+      "తెలుగు (Telugu)": { title: "నమ్మ ఊరు ఆటో", sub: "Namma Ooru Auto" },
+      "ಕನ್ನಡ (Kannada)": { title: "ನಮ್ಮ ಊರು ಆಟೋ", sub: "Namma Ooru Auto" },
+      "മലയാളം (Malayalam)": { title: "നമ്മ ഊര് ആട്ടോ", sub: "Namma Ooru Auto" }
+    };
 
-    function showToast(msg) {
-      const t = document.getElementById("waToast");
-      t.innerHTML = msg;
-      t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 6500);
+    function applySelectedLanguage(lang) {
+      const cfg = LANG_TITLES[lang] || { title: `நம்ம ஊரு ஆட்டோ (${lang})`, sub: "Namma Ooru Auto" };
+      document.getElementById("appTitle").textContent = cfg.title;
+      document.getElementById("appSub").textContent = `${cfg.sub} • ${lang}`;
+      localStorage.setItem("noa_lang", lang);
     }
 
-    // OTP Flow
-    let generatedOtp = null;
-    function sendWhatsappOtp() {
+    langSelect.addEventListener("change", (e) => applySelectedLanguage(e.target.value));
+
+    function notifyUser(htmlMsg) {
+      const bar = document.getElementById("notifyBar");
+      bar.innerHTML = htmlMsg;
+      bar.style.display = "block";
+      clearTimeout(window._noaNotifyTimer);
+      window._noaNotifyTimer = setTimeout(() => { bar.style.display = "none"; }, 7000);
+    }
+
+    // Step 1: Login + OTP
+    let currentOtp = null;
+    function generateWhatsappOtp() {
       const phone = document.getElementById("loginPhone").value.trim();
       const err = document.getElementById("phoneErr");
       if (!/^\d{10}$/.test(phone)) {
@@ -484,96 +693,95 @@
         return;
       }
       err.style.display = "none";
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      localStorage.setItem("noa_pending_phone", phone);
-      document.getElementById("otpBox").style.display = "block";
-      showToast(`<b>WhatsApp OTP:</b> உங்கள் <b>${phone}</b> எண்ணிற்கு OTP: <b>${generatedOtp}</b> (இதை கீழே உள்ள OTP கட்டத்தில் டைப் செய்யவும்)`);
+      currentOtp = String(Math.floor(100000 + Math.random() * 900000));
+      localStorage.setItem("noa_temp_phone", phone);
+      document.getElementById("otpArea").style.display = "block";
+      notifyUser(`<b>WhatsApp OTP:</b> <b>${phone}</b> எண்ணிற்கு OTP: <b>${currentOtp}</b>`);
     }
 
-    function verifyOtp() {
-      const entered = document.getElementById("otpInput").value.trim();
+    function verifyLoginOtp() {
+      const val = document.getElementById("otpInput").value.trim();
       const err = document.getElementById("otpErr");
-      if (!generatedOtp || entered !== generatedOtp) {
+      if (!currentOtp || val !== currentOtp) {
         err.style.display = "block";
         return;
       }
       err.style.display = "none";
-      const phone = localStorage.getItem("noa_pending_phone") || "";
-      localStorage.setItem("noa_logged_in_phone", phone);
+      const phone = localStorage.getItem("noa_temp_phone") || "";
+      localStorage.setItem("noa_auth_phone", phone);
       document.getElementById("loginSection").style.display = "none";
-      openProfileSection();
-      document.getElementById("profPhone").value = phone;
+      document.getElementById("roleChoiceSection").style.display = "block";
     }
 
-    // Profile & Dropdowns
-    function toggleDriverFields() {
-      const isDrv = document.getElementById("profileRole").value === "driver";
-      document.getElementById("driverExtraFields").style.display = isDrv ? "block" : "none";
+    // Step 2: One-Time Role Choice
+    let selectedRole = "";
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById("roleErr").style.display = "none";
+      document.getElementById("chooseCustomerCard").classList.toggle("active", role === "customer");
+      document.getElementById("chooseDriverCard").classList.toggle("active", role === "driver");
     }
 
-    function onStateChange(selectedDist = "") {
+    function proceedToPersonalDetails() {
+      if (!selectedRole) {
+        document.getElementById("roleErr").style.display = "block";
+        return;
+      }
+      openProfileForm(selectedRole);
+    }
+
+    // Step 3: One-Time Personal Details
+    function onStateChange(preselectDist = "") {
       const st = document.getElementById("profState").value;
       const distSel = document.getElementById("profDistrict");
-      const districts = Object.keys(STATE_DISTRICT_BLOCKS[st] || {});
+      const list = ALL_INDIA_DISTRICTS[st] || [];
       distSel.innerHTML = "";
-      districts.forEach((d, idx) => {
+      list.forEach((d, idx) => {
         const opt = document.createElement("option");
         opt.value = d;
         opt.textContent = d;
-        if ((selectedDist && d === selectedDist) || (!selectedDist && idx === 0)) opt.selected = true;
+        if ((preselectDist && d === preselectDist) || (!preselectDist && idx === 0)) opt.selected = true;
         distSel.appendChild(opt);
       });
-      onDistrictChange();
     }
 
-    function onDistrictChange(selectedBlock = "") {
-      const st = document.getElementById("profState").value;
-      const dist = document.getElementById("profDistrict").value;
-      const blkSel = document.getElementById("profBlock");
-      const blocks = (STATE_DISTRICT_BLOCKS[st] && STATE_DISTRICT_BLOCKS[st][dist]) || ["Main Block"];
-      blkSel.innerHTML = "";
-      blocks.forEach((b, idx) => {
-        const opt = document.createElement("option");
-        opt.value = b;
-        opt.textContent = b;
-        if ((selectedBlock && b === selectedBlock) || (!selectedBlock && idx === 0)) opt.selected = true;
-        blkSel.appendChild(opt);
-      });
-    }
+    function openProfileForm(roleOverride = "") {
+      const saved = JSON.parse(localStorage.getItem("noa_user_profile") || "null");
+      const activeRole = roleOverride || saved?.role || selectedRole || "customer";
+      selectedRole = activeRole;
 
-    function openProfileSection() {
       document.getElementById("loginSection").style.display = "none";
+      document.getElementById("roleChoiceSection").style.display = "none";
       document.getElementById("mainAppSection").style.display = "none";
       document.getElementById("profileSection").style.display = "block";
 
       const stSel = document.getElementById("profState");
       stSel.innerHTML = "";
-      Object.keys(STATE_DISTRICT_BLOCKS).forEach((st) => {
+      Object.keys(ALL_INDIA_DISTRICTS).forEach((st) => {
         const opt = document.createElement("option");
         opt.value = st;
         opt.textContent = st;
         stSel.appendChild(opt);
       });
 
-      const saved = JSON.parse(localStorage.getItem("noa_profile") || "null");
-      if (saved) {
-        document.getElementById("profileRole").value = saved.role || "customer";
-        document.getElementById("profName").value = saved.name || "";
-        document.getElementById("profAddress").value = saved.address || "";
-        document.getElementById("profDob").value = saved.dob || "";
-        document.getElementById("profEmail").value = saved.email || "";
-        document.getElementById("profPhone").value = saved.phone || localStorage.getItem("noa_logged_in_phone") || "";
-        stSel.value = saved.state || "Tamil Nadu";
-        onStateChange(saved.district || "");
-        onDistrictChange(saved.block || "");
-        document.getElementById("profLicense").value = saved.license || "";
-        document.getElementById("profVehicle").value = saved.vehicle || "";
-      } else {
-        stSel.value = "Tamil Nadu";
-        onStateChange();
-        document.getElementById("profPhone").value = localStorage.getItem("noa_logged_in_phone") || "";
-      }
-      toggleDriverFields();
+      document.getElementById("profName").value = saved?.name || "";
+      document.getElementById("profGender").value = saved?.gender || "Male";
+      document.getElementById("profDob").value = saved?.dob || "";
+      document.getElementById("profPhone").value = saved?.phone || localStorage.getItem("noa_auth_phone") || "";
+      document.getElementById("profAddress").value = saved?.address || "";
+      document.getElementById("profEmail").value = saved?.email || "";
+      stSel.value = saved?.state || "Tamil Nadu";
+      onStateChange(saved?.district || "");
+      document.getElementById("profLicense").value = saved?.license || "";
+      document.getElementById("profVehicle").value = saved?.vehicle || "";
+
+      document.getElementById("driverMandatoryFields").style.display = activeRole === "driver" ? "block" : "none";
+      document.getElementById("profileHeading").textContent =
+        activeRole === "driver" ? "டிரைவர் பர்சனல் விவரங்கள்" : "பயணி / கஸ்டமர் பர்சனல் விவரங்கள்";
+    }
+
+    function openProfileEditor() {
+      openProfileForm();
     }
 
     function validateLicense() {
@@ -596,66 +804,79 @@
       return ok;
     }
 
-    function saveProfile() {
-      const role = document.getElementById("profileRole").value;
+    function saveOneTimeProfile() {
       const name = document.getElementById("profName").value.trim();
-      const address = document.getElementById("profAddress").value.trim();
+      const gender = document.getElementById("profGender").value;
       const dob = document.getElementById("profDob").value;
-      const email = document.getElementById("profEmail").value.trim();
       const phone = document.getElementById("profPhone").value.trim();
+      const address = document.getElementById("profAddress").value.trim();
+      const email = document.getElementById("profEmail").value.trim();
       const state = document.getElementById("profState").value;
       const district = document.getElementById("profDistrict").value;
-      const block = document.getElementById("profBlock").value;
       const license = document.getElementById("profLicense").value.trim().toUpperCase();
       const vehicle = document.getElementById("profVehicle").value.trim().toUpperCase();
-
       const errEl = document.getElementById("profileErr");
-      if (!name || !address || !dob || !email || !/^\d{10}$/.test(phone)) {
-        errEl.textContent = "பெயர், முகவரி, பிறந்த தேதி, மெயில் ஐடி மற்றும் 10 இலக்க போன் நம்பரைச் சரியாக உள்ளிடவும்.";
+
+      if (!name || !dob || !/^\d{10}$/.test(phone) || !address || !email || !state || !district) {
+        errEl.textContent = "பெயர், பிறந்த தேதி, 10 இலக்க மொபைல் எண், முகவரி, மெயில் ஐடி, மாநிலம் மற்றும் மாவட்டம் அனைத்தையும் நிரப்பவும்.";
         errEl.style.display = "block";
         return;
       }
-      if (role === "driver" && (!validateLicense() || !validateVehicle())) {
-        errEl.textContent = "டிரைவருக்குச் சரியான License மற்றும் Vehicle நம்பரை உள்ளிடவும்.";
+      if (selectedRole === "driver" && (!validateLicense() || !validateVehicle())) {
+        errEl.textContent = "டிரைவருக்குச் சரியான Driving License மற்றும் Vehicle நம்பரை உள்ளிடவும்.";
         errEl.style.display = "block";
         return;
       }
 
       errEl.style.display = "none";
-      const profile = { role, name, address, dob, email, phone, state, district, block, license, vehicle };
-      localStorage.setItem("noa_profile", JSON.stringify(profile));
-      enterRoleScreen(profile);
+      const profile = {
+        role: selectedRole,
+        name,
+        gender,
+        dob,
+        phone,
+        address,
+        email,
+        state,
+        district,
+        license: selectedRole === "driver" ? license : "",
+        vehicle: selectedRole === "driver" ? vehicle : ""
+      };
+      localStorage.setItem("noa_user_profile", JSON.stringify(profile));
+      showRoleMainScreen(profile);
     }
 
-    function enterRoleScreen(profile) {
+    function showRoleMainScreen(profile) {
       document.getElementById("loginSection").style.display = "none";
+      document.getElementById("roleChoiceSection").style.display = "none";
       document.getElementById("profileSection").style.display = "none";
       document.getElementById("mainAppSection").style.display = "block";
 
-      const roleLabel = profile.role === "driver" ? "டிரைவர்" : "பயணி";
-      document.getElementById("savedBannerText").textContent =
-        `${roleLabel}: ${profile.name} • ${profile.block}, ${profile.district}, ${profile.state}`;
+      const roleText = profile.role === "driver" ? "டிரைவர்" : "பயணி / கஸ்டமர்";
+      document.getElementById("savedSummaryText").textContent =
+        `${roleText}: ${profile.name} • ${profile.district}, ${profile.state}`;
 
       if (profile.role === "driver") {
-        document.getElementById("customerView").style.display = "none";
-        document.getElementById("driverView").style.display = "block";
-        document.getElementById("driverProfileSummary").innerHTML =
-          `<div><b>பெயர்:</b> ${profile.name} (${profile.phone})</div>
-           <div><b>ஊர்:</b> ${profile.block}, ${profile.district}, ${profile.state}</div>
-           <div><b>வண்டி எண்:</b> ${profile.vehicle || "-"} | <b>லைசென்ஸ்:</b> ${profile.license || "-"}</div>`;
-        renderDriverOrder();
+        document.getElementById("customerScreen").style.display = "none";
+        document.getElementById("driverScreen").style.display = "block";
+        document.getElementById("driverDetailsBox").innerHTML =
+          `<div><b>பெயர்:</b> ${profile.name} (${profile.gender}) | <b>DOB:</b> ${profile.dob}</div>
+           <div><b>போன்:</b> ${profile.phone} | <b>மெயில்:</b> ${profile.email}</div>
+           <div><b>முகவரி:</b> ${profile.address} (${profile.district}, ${profile.state})</div>
+           <div><b>லைசென்ஸ்:</b> ${profile.license} | <b>வண்டி எண்:</b> ${profile.vehicle}</div>`;
+        refreshDriverOrderView();
       } else {
-        document.getElementById("driverView").style.display = "none";
-        document.getElementById("customerView").style.display = "block";
+        document.getElementById("driverScreen").style.display = "none";
+        document.getElementById("customerScreen").style.display = "block";
         setTimeout(() => map.invalidateSize(), 150);
-        checkTripClosedForRating();
+        refreshCustomerOrderState();
       }
     }
 
-    // Map + Ola-style Approximate Fare
+    // Map + Ola Compare Fare
     let mapTarget = "pickup";
-    let pickupLatLng = null;
-    let dropLatLng = null;
+    let pickupCoords = null;
+    let dropCoords = null;
     let pickupMarker = null;
     let dropMarker = null;
 
@@ -666,83 +887,82 @@
 
     function setMapTarget(target) {
       mapTarget = target;
-      document.getElementById("mapModeLabel").textContent =
+      document.getElementById("mapTargetLabel").textContent =
         target === "pickup"
-          ? "Map (தற்போது குறிக்கப்படுவது: PICKUP லொகேஷன் — Map-இல் தட்டவும்)"
-          : "Map (தற்போது குறிக்கப்படுவது: DROP லொகேஷன் — Map-இல் தட்டவும்)";
+          ? "Map (தற்போது குறிக்கப்படுவது: PICKUP — Map-இல் தட்டவும்)"
+          : "Map (தற்போது குறிக்கப்படுவது: DROP — Map-இல் தட்டவும்)";
     }
 
-    function promptDropMapSelection() {
+    function promptDropMap() {
       const val = document.getElementById("dropInput").value.trim();
-      const promptEl = document.getElementById("dropPrompt");
-      if (val && !dropLatLng) {
-        promptEl.style.display = "block";
+      const rem = document.getElementById("dropMapReminder");
+      if (val && !dropCoords) {
+        rem.style.display = "block";
         setMapTarget("drop");
       } else {
-        promptEl.style.display = "none";
+        rem.style.display = "none";
       }
     }
 
-    function haversineKm(a, b) {
+    function distanceKm(a, b) {
       const R = 6371;
       const dLat = ((b.lat - a.lat) * Math.PI) / 180;
       const dLon = ((b.lng - a.lng) * Math.PI) / 180;
-      const x =
+      const h =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos((a.lat * Math.PI) / 180) *
           Math.cos((b.lat * Math.PI) / 180) *
           Math.sin(dLon / 2) *
           Math.sin(dLon / 2);
-      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+      return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
     }
 
-    function calculateApproximateFare() {
+    function updateFareEstimate() {
       let km = 2.0;
-      if (pickupLatLng && dropLatLng) {
-        km = Math.max(1.0, Number((haversineKm(pickupLatLng, dropLatLng) * 1.25).toFixed(1)));
+      if (pickupCoords && dropCoords) {
+        km = Math.max(1.0, Number((distanceKm(pickupCoords, dropCoords) * 1.25).toFixed(1)));
       } else {
-        const p = document.getElementById("pickupInput").value.trim().length;
-        const d = document.getElementById("dropInput").value.trim().length;
-        if (p && d) km = Math.min(12, Math.max(1.5, Number(((p + d) / 8).toFixed(1))));
+        const pLen = document.getElementById("pickupInput").value.trim().length;
+        const dLen = document.getElementById("dropInput").value.trim().length;
+        if (pLen && dLen) km = Math.min(15, Math.max(1.5, Number(((pLen + dLen) / 7).toFixed(1))));
       }
-      // Ola auto style estimate: base fare ₹25 + ₹12/km
-      const low = Math.round(25 + km * 11);
-      const high = Math.round(low + Math.max(10, km * 3));
-      const text = `₹${low} - ₹${high} (~${km} km)`;
-      document.getElementById("approxFareText").textContent = text;
-      return text;
+      const minFare = Math.round(25 + km * 11);
+      const maxFare = Math.round(minFare + Math.max(10, km * 3));
+      const str = `₹${minFare} - ₹${maxFare} (Ola Compare ~${km} km)`;
+      document.getElementById("fareDisplay").textContent = str;
+      return str;
     }
 
     map.on("click", async (e) => {
       const { lat, lng } = e.latlng;
-      const coordLabel = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      let placeName = coordLabel;
+      const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      let place = coordStr;
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-        const data = await res.json();
-        if (data && data.display_name) {
-          placeName = data.display_name.split(",").slice(0, 3).join(", ");
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        const j = await r.json();
+        if (j && j.display_name) {
+          place = j.display_name.split(",").slice(0, 3).join(", ");
         }
       } catch (_) {}
 
       if (mapTarget === "pickup") {
-        pickupLatLng = { lat, lng, label: placeName };
+        pickupCoords = { lat, lng, place };
         if (pickupMarker) map.removeLayer(pickupMarker);
-        pickupMarker = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + placeName).openPopup();
-        const inputEl = document.getElementById("pickupInput");
-        if (!inputEl.value.trim()) inputEl.value = placeName;
-        document.getElementById("pickupCoords").textContent = `Map Pickup: ${placeName} (${coordLabel})`;
+        pickupMarker = L.marker([lat, lng]).addTo(map).bindPopup("Pickup: " + place).openPopup();
+        const inp = document.getElementById("pickupInput");
+        if (!inp.value.trim()) inp.value = place;
+        document.getElementById("pickupInfo").textContent = `Map Pickup: ${place} (${coordStr})`;
         setMapTarget("drop");
       } else {
-        dropLatLng = { lat, lng, label: placeName };
+        dropCoords = { lat, lng, place };
         if (dropMarker) map.removeLayer(dropMarker);
-        dropMarker = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + placeName).openPopup();
-        const inputEl = document.getElementById("dropInput");
-        if (!inputEl.value.trim()) inputEl.value = placeName;
-        document.getElementById("dropCoords").textContent = `Map Drop: ${placeName} (${coordLabel})`;
-        document.getElementById("dropPrompt").style.display = "none";
+        dropMarker = L.marker([lat, lng]).addTo(map).bindPopup("Drop: " + place).openPopup();
+        const inp = document.getElementById("dropInput");
+        if (!inp.value.trim()) inp.value = place;
+        document.getElementById("dropInfo").textContent = `Map Drop: ${place} (${coordStr})`;
+        document.getElementById("dropMapReminder").style.display = "none";
       }
-      calculateApproximateFare();
+      updateFareEstimate();
     });
 
     function useCurrentLocation(target) {
@@ -756,165 +976,192 @@
       });
     }
 
-    function bookAuto() {
-      const pickupText = document.getElementById("pickupInput").value.trim();
-      const dropText = document.getElementById("dropInput").value.trim();
+    function confirmAndBookAuto() {
+      const pickup = document.getElementById("pickupInput").value.trim();
+      const drop = document.getElementById("dropInput").value.trim();
+      const rateConfirmed = document.getElementById("confirmRateCheck").checked;
       const errEl = document.getElementById("bookingErr");
-      const statusEl = document.getElementById("bookingStatusBox");
+      const msgEl = document.getElementById("bookingMsg");
 
-      if (!pickupText || !dropText) {
+      if (!pickup || !drop) {
         errEl.textContent = "Pickup மற்றும் Drop லொகேஷன் இரண்டையும் உள்ளிடவும்.";
         errEl.style.display = "block";
-        statusEl.style.display = "none";
+        msgEl.style.display = "none";
         return;
       }
-      if (!dropLatLng) {
-        document.getElementById("dropPrompt").style.display = "block";
+      if (!dropCoords) {
+        document.getElementById("dropMapReminder").style.display = "block";
         errEl.textContent = "Drop லொகேஷனை Map-இலும் தட்டிக் குறிக்கவும்.";
         errEl.style.display = "block";
-        statusEl.style.display = "none";
+        msgEl.style.display = "none";
+        return;
+      }
+      if (!rateConfirmed) {
+        errEl.textContent = "ரேட்டை கன்ஃபார்ம் செய்து checkbox-ஐ டிக் செய்யவும்.";
+        errEl.style.display = "block";
+        msgEl.style.display = "none";
         return;
       }
 
       errEl.style.display = "none";
-      const prof = JSON.parse(localStorage.getItem("noa_profile") || "{}");
-      const fareText = calculateApproximateFare();
+      const prof = JSON.parse(localStorage.getItem("noa_user_profile") || "{}");
+      const code = "NOA-" + Math.floor(1000 + Math.random() * 9000);
+      const fare = updateFareEstimate();
       const order = {
-        id: "ORD-" + Date.now().toString().slice(-5),
-        passengerName: prof.name || "பயணி",
-        passengerPhone: prof.phone || "",
-        pickupText,
-        pickupCoords: pickupLatLng ? `${pickupLatLng.lat.toFixed(5)}, ${pickupLatLng.lng.toFixed(5)}` : "Text",
-        dropText,
-        dropCoords: `${dropLatLng.lat.toFixed(5)}, ${dropLatLng.lng.toFixed(5)}`,
-        fareText,
+        code,
+        customerName: prof.name || "கஸ்டமர்",
+        customerPhone: prof.phone || "",
+        pickup,
+        pickupLatLng: pickupCoords ? `${pickupCoords.lat.toFixed(5)}, ${pickupCoords.lng.toFixed(5)}` : "Text",
+        drop,
+        dropLatLng: `${dropCoords.lat.toFixed(5)}, ${dropCoords.lng.toFixed(5)}`,
+        fare,
         status: "PENDING"
       };
-      localStorage.setItem("noa_current_order", JSON.stringify(order));
-      localStorage.removeItem("noa_trip_closed_for_rating");
+      localStorage.setItem("noa_active_order", JSON.stringify(order));
+      localStorage.removeItem("noa_closed_order_rating");
 
-      statusEl.innerHTML = `புக்கிங் அனுப்பப்பட்டது (${order.id})! அருகிலுள்ள டிரைவருக்கு நோட்டிபிகேஷன் அனுப்பப்பட்டுள்ளது. <span style="font-weight:600;color:#78350f;">இந்த ரேட்டுக்கு கீழ இது வந்து ஒரு தோராயமானது தான். நீங்க டிரைவர்ட்ட பேசிக்கணும்.</span>`;
-      statusEl.style.display = "block";
+      msgEl.textContent = "புக் செய்யப்பட்டது! அருகிலுள்ள டிரைவருக்கு நோட்டிபிகேஷன் / WhatsApp alert அனுப்பப்பட்டுள்ளது.";
+      msgEl.style.display = "block";
 
-      showToast(`<b>அருகிலுள்ள டிரைவர் நோட்டிபிகேஷன்:</b> Pickup: <b>${pickupText}</b> → Drop: <b>${dropText}</b> (${fareText})`);
-      renderDriverOrder();
+      notifyUser(`<b>டிரைவர் Alert / WhatsApp:</b> புதிய ஆர்டர் (${code}) — Pickup: <b>${pickup}</b> → Drop: <b>${drop}</b> (${fare})`);
+      refreshCustomerOrderState();
+      refreshDriverOrderView();
     }
 
-    // Driver Order Controls
-    function updateDriverLocation() {
+    function refreshCustomerOrderState() {
+      const codeBox = document.getElementById("activeTripCodeBox");
+      const ratingBox = document.getElementById("customerRatingBox");
+      const raw = localStorage.getItem("noa_active_order");
+
+      if (raw) {
+        const ord = JSON.parse(raw);
+        if (ord.status !== "CLOSED") {
+          codeBox.style.display = "block";
+          document.getElementById("activeTripCodeValue").textContent = ord.code;
+          document.getElementById("activeTripStateLabel").textContent = `நிலை: ${ord.status} • ஆர்டர் க்ளோஸ் ஆகும் வரை இந்த கோடு இருக்கும்`;
+        } else {
+          codeBox.style.display = "none";
+        }
+      } else {
+        codeBox.style.display = "none";
+      }
+
+      const closedOrd = localStorage.getItem("noa_closed_order_rating");
+      ratingBox.style.display = closedOrd ? "block" : "none";
+    }
+
+    // Driver Actions
+    function updateDriverLiveLocation() {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition((pos) => {
         const loc = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-        localStorage.setItem("noa_driver_loc", loc);
-        renderDriverOrder();
+        localStorage.setItem("noa_driver_live_loc", loc);
+        document.getElementById("driverLocMsg").textContent = `லொகேஷன் அப்டேட் செய்யப்பட்டது (${loc}). அருகிலுள்ள ஆர்டர் நோட்டிபிகேஷன் / WhatsApp-இல் அனுப்பப்பட்டது.`;
+        document.getElementById("driverLocMsg").style.display = "block";
+        const ord = JSON.parse(localStorage.getItem("noa_active_order") || "null");
+        if (ord && ord.status === "PENDING") {
+          notifyUser(`<b>WhatsApp / Notification:</b> அருகிலுள்ள ஆர்டர் <b>${ord.code}</b> — Pickup: <b>${ord.pickup}</b> → Drop: <b>${ord.drop}</b> (${ord.fare}). கிளிக் செய்து உள்ளே வாருங்கள்.`);
+        }
+        refreshDriverOrderView();
       });
     }
 
-    function renderDriverOrder() {
-      const loc = localStorage.getItem("noa_driver_loc") || "இன்னும் பெறப்படவில்லை";
-      document.getElementById("drvCurrentLoc").textContent = loc;
-
-      const raw = localStorage.getItem("noa_current_order");
-      const acceptBtn = document.getElementById("btnAcceptOrder");
-      const rejectBtn = document.getElementById("btnRejectOrder");
-      const closeBtn = document.getElementById("btnCloseTrip");
+    function refreshDriverOrderView() {
+      document.getElementById("drvCurLoc").textContent =
+        localStorage.getItem("noa_driver_live_loc") || "இன்னும் பெறப்படவில்லை";
+      const raw = localStorage.getItem("noa_active_order");
+      const accBtn = document.getElementById("acceptOrderBtn");
+      const rejBtn = document.getElementById("rejectOrderBtn");
+      const clsBtn = document.getElementById("closeTripBtn");
 
       if (!raw) {
-        document.getElementById("drvOrderStatus").textContent = "புதிய புக்கிங் இல்லை";
-        document.getElementById("drvPickupLoc").textContent = "-";
-        document.getElementById("drvDropLoc").textContent = "-";
-        document.getElementById("drvFare").textContent = "-";
-        closeBtn.style.display = "none";
+        document.getElementById("drvStatusText").textContent = "ஆர்டர் இல்லை";
+        document.getElementById("drvPickup").textContent = "-";
+        document.getElementById("drvDrop").textContent = "-";
+        document.getElementById("drvAmount").textContent = "-";
+        clsBtn.style.display = "none";
         return;
       }
 
-      const o = JSON.parse(raw);
-      document.getElementById("drvOrderStatus").textContent = `${o.id} • ${o.status} (${o.passengerName})`;
-      document.getElementById("drvPickupLoc").textContent = `${o.pickupText} (${o.pickupCoords})`;
-      document.getElementById("drvDropLoc").textContent = `${o.dropText} (${o.dropCoords})`;
-      document.getElementById("drvFare").textContent = o.fareText;
+      const ord = JSON.parse(raw);
+      document.getElementById("drvStatusText").textContent = `${ord.code} • ${ord.status}`;
+      document.getElementById("drvPickup").textContent = `${ord.pickup} (${ord.pickupLatLng})`;
+      document.getElementById("drvDrop").textContent = `${ord.drop} (${ord.dropLatLng})`;
+      document.getElementById("drvAmount").textContent = ord.fare;
 
-      acceptBtn.style.display = o.status === "PENDING" ? "inline-block" : "none";
-      rejectBtn.style.display = o.status === "PENDING" ? "inline-block" : "none";
-      closeBtn.style.display = o.status === "ACCEPTED" ? "inline-block" : "none";
+      accBtn.style.display = ord.status === "PENDING" ? "inline-block" : "none";
+      rejBtn.style.display = ord.status === "PENDING" ? "inline-block" : "none";
+      clsBtn.style.display = ord.status === "ACCEPTED" ? "inline-block" : "none";
     }
 
-    function acceptOrder() {
-      const raw = localStorage.getItem("noa_current_order");
+    function driverAcceptOrder() {
+      const raw = localStorage.getItem("noa_active_order");
       if (!raw) return;
-      const o = JSON.parse(raw);
-      o.status = "ACCEPTED";
-      localStorage.setItem("noa_current_order", JSON.stringify(o));
-      document.getElementById("driverActionMsg").textContent = "ஆர்டர் ஏற்றுக்கொள்ளப்பட்டது (Accepted). Pickup & Drop இடங்களுக்குச் செல்லவும்; Drop முடிந்ததும் Close Trip கொடுக்கவும்.";
-      document.getElementById("driverActionMsg").style.display = "block";
-      showToast(`<b>பயணிக்கு தகவல்:</b> உங்கள் ${o.id} ஆட்டோ புக்கிங்கை டிரைவர் ஏற்றுக்கொண்டார்!`);
-      renderDriverOrder();
+      const ord = JSON.parse(raw);
+      ord.status = "ACCEPTED";
+      localStorage.setItem("noa_active_order", JSON.stringify(ord));
+      document.getElementById("driverOrderMsg").textContent = "ஆர்டர் Accept செய்யப்பட்டது. Pickup & Drop முடித்து Close Trip அழுத்தவும்.";
+      document.getElementById("driverOrderMsg").style.display = "block";
+      refreshDriverOrderView();
     }
 
-    function rejectOrder() {
-      const raw = localStorage.getItem("noa_current_order");
+    function driverRejectOrder() {
+      const raw = localStorage.getItem("noa_active_order");
       if (!raw) return;
-      const o = JSON.parse(raw);
-      o.status = "REJECTED";
-      localStorage.setItem("noa_current_order", JSON.stringify(o));
-      document.getElementById("driverActionMsg").textContent = "இந்த ஆர்டரை Reject செய்துவிட்டீர்கள்.";
-      document.getElementById("driverActionMsg").style.display = "block";
-      renderDriverOrder();
+      const ord = JSON.parse(raw);
+      ord.status = "REJECTED";
+      localStorage.setItem("noa_active_order", JSON.stringify(ord));
+      document.getElementById("driverOrderMsg").textContent = "ஆர்டர் Reject செய்யப்பட்டது.";
+      document.getElementById("driverOrderMsg").style.display = "block";
+      refreshDriverOrderView();
     }
 
-    function closeTrip() {
-      const raw = localStorage.getItem("noa_current_order");
+    function driverCloseTrip() {
+      const raw = localStorage.getItem("noa_active_order");
       if (!raw) return;
-      const o = JSON.parse(raw);
-      o.status = "CLOSED";
-      localStorage.setItem("noa_current_order", JSON.stringify(o));
-      localStorage.setItem("noa_trip_closed_for_rating", o.id);
-      document.getElementById("driverActionMsg").textContent = "பயணம் க்ளோஸ் செய்யப்பட்டது. பயணிக்கு ரேட்டிங் நோட்டிபிகேஷன் அனுப்பப்பட்டுள்ளது.";
-      document.getElementById("driverActionMsg").style.display = "block";
-      showToast(`<b>WhatsApp / App Notification:</b> பயணம் முடிந்தது (${o.id})! உங்கள் டிரைவருக்கு 1 முதல் 5 ஸ்டார் ரேட்டிங் கொடுங்கள்.`);
-      renderDriverOrder();
+      const ord = JSON.parse(raw);
+      ord.status = "CLOSED";
+      localStorage.setItem("noa_active_order", JSON.stringify(ord));
+      localStorage.setItem("noa_closed_order_rating", ord.code);
+      document.getElementById("driverOrderMsg").textContent = "ரைடு க்ளோஸ் செய்யப்பட்டது! கஸ்டமருக்கு WhatsApp / ஆப் ரேட்டிங் மெசேஜ் அனுப்பப்பட்டது.";
+      document.getElementById("driverOrderMsg").style.display = "block";
+      notifyUser(`<b>WhatsApp Message to Customer:</b> உங்கள் பயணம் (${ord.code}) முடிந்தது! ரைடு எப்படி இருந்துச்சு? ரைடு & ஆப்புக்கு எவ்வளவு ரேட்டிங் கொடுக்கிறீங்க?`);
+      refreshDriverOrderView();
     }
 
-    let selectedRating = 5;
-    function setRating(n) {
-      selectedRating = n;
-      showToast(`<b>தேர்ந்தெடுத்த ரேட்டிங்:</b> ${n} ⭐`);
+    let rideRating = 5;
+    let appRating = 5;
+    function pickRideStar(s) { rideRating = s; notifyUser(`ரைடு ரேட்டிங்: <b>${s} ⭐</b>`); }
+    function pickAppStar(s) { appRating = s; notifyUser(`ஆப் ரேட்டிங்: <b>${s} ⭐</b>`); }
+
+    function submitCustomerRatings() {
+      const comment = document.getElementById("ratingComment").value.trim();
+      localStorage.setItem("noa_submitted_rating", JSON.stringify({ rideRating, appRating, comment }));
+      localStorage.removeItem("noa_closed_order_rating");
+      localStorage.removeItem("noa_active_order");
+      document.getElementById("ratingSavedMsg").textContent = `நன்றி! ரைடு: ${rideRating} ⭐, ஆப்: ${appRating} ⭐ பதிவு செய்யப்பட்டது.`;
+      document.getElementById("ratingSavedMsg").style.display = "block";
+      refreshCustomerOrderState();
     }
 
-    function submitRating() {
-      const review = document.getElementById("reviewText").value.trim();
-      localStorage.setItem("noa_last_rating", JSON.stringify({ stars: selectedRating, review, at: new Date().toISOString() }));
-      localStorage.removeItem("noa_trip_closed_for_rating");
-      const done = document.getElementById("ratingDoneMsg");
-      done.textContent = `நன்றி! நீங்கள் ${selectedRating} ⭐ ரேட்டிங் பதிவு செய்துவிட்டீர்கள்.`;
-      done.style.display = "block";
-    }
-
-    function checkTripClosedForRating() {
-      const closedId = localStorage.getItem("noa_trip_closed_for_rating");
-      document.getElementById("ratingCard").style.display = closedId ? "block" : "none";
-    }
-
-    // Boot logic
+    // Boot
     const savedLang = localStorage.getItem("noa_lang");
     if (savedLang && INDIAN_18_LANGUAGES.includes(savedLang)) {
       langSelect.value = savedLang;
     }
-    langSelect.addEventListener("change", (e) => {
-      localStorage.setItem("noa_lang", e.target.value);
-    });
+    applySelectedLanguage(langSelect.value);
 
-    const loggedPhone = localStorage.getItem("noa_logged_in_phone");
-    const savedProfile = JSON.parse(localStorage.getItem("noa_profile") || "null");
+    const authPhone = localStorage.getItem("noa_auth_phone");
+    const savedProf = JSON.parse(localStorage.getItem("noa_user_profile") || "null");
 
-    if (!loggedPhone) {
+    if (!authPhone) {
       document.getElementById("loginSection").style.display = "block";
-      document.getElementById("profileSection").style.display = "none";
-      document.getElementById("mainAppSection").style.display = "none";
-    } else if (!savedProfile) {
-      openProfileSection();
+    } else if (!savedProf) {
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("roleChoiceSection").style.display = "block";
     } else {
-      enterRoleScreen(savedProfile);
+      showRoleMainScreen(savedProf);
     }
   </script>
 </body>
