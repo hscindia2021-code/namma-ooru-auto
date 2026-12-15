@@ -48,10 +48,13 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Prepare www folder with index.html
+      - name: Prepare www folder with index.html and logo.png
         run: |
           mkdir -p www
           cp index.html www/
+          if [ -f "logo.png" ]; then
+            cp logo.png www/
+          fi
           if [ -f "privacy-policy.html" ]; then
             cp privacy-policy.html www/
           fi
@@ -64,22 +67,20 @@ jobs:
           npx cap add android
           npx cap copy android
 
-      - name: Generate Namma Ooru Auto App Icon across mipmap folders
+      - name: Apply Namma Ooru Auto logo.png to Android mipmap icons
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick librsvg2-bin
-          node -e '
-            const fs = require("fs");
-            const html = fs.readFileSync("index.html", "utf8");
-            const match = html.match(/<svg id="brandLogoSvg"[\s\S]*?<\/svg>/);
-            if (!match) throw new Error("brandLogoSvg not found in index.html");
-            fs.writeFileSync("namma-ooru-logo.svg", match[0]);
-          '
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          SRC_LOGO="logo.png"
+          if [ ! -f "$SRC_LOGO" ]; then
+            echo "logo.png not found in repository root"
+            exit 1
+          fi
           for d in mipmap-mdpi:48 mipmap-hdpi:72 mipmap-xhdpi:96 mipmap-xxhdpi:144 mipmap-xxxhdpi:192; do
             DIR="${d%%:*}"
             PX="${d##*:}"
             TARGET="android/app/src/main/res/$DIR"
             mkdir -p "$TARGET"
-            rsvg-convert -w "$PX" -h "$PX" namma-ooru-logo.svg -o "$TARGET/ic_launcher.png"
+            convert "$SRC_LOGO" -resize "${PX}x${PX}!" "$TARGET/ic_launcher.png"
             cp "$TARGET/ic_launcher.png" "$TARGET/ic_launcher_round.png"
             cp "$TARGET/ic_launcher.png" "$TARGET/ic_launcher_foreground.png"
           done
