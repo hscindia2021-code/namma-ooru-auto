@@ -23,26 +23,44 @@
     header {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 1000;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
-    .brand-sub { font-size: 0.75rem; opacity: 0.95; }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 2px solid #fff;
+    }
+    .brand-title { font-weight: 800; font-size: 1rem; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; opacity: 0.95; }
+    .header-controls { display: flex; align-items: center; gap: 6px; }
     select, input, button {
       border-radius: 10px;
       border: 1px solid var(--border);
       padding: 10px 12px;
       font-size: 0.95rem;
     }
-    header select { background: #fff; color: var(--text); font-weight: 600; max-width: 135px; }
+    header select { background: #fff; color: var(--text); font-weight: 600; max-width: 125px; padding: 7px 8px; font-size: 0.82rem; }
+    .mini-btn {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.5);
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .container { max-width: 720px; margin: 14px auto; padding: 0 12px 40px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
@@ -63,7 +81,7 @@
     }
     .field { margin-bottom: 12px; }
     label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
-    input { width: 100%; }
+    input, select.full-select { width: 100%; background: #fff; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .btn {
       background: var(--primary);
@@ -100,109 +118,152 @@
       border-radius: 999px;
       margin-bottom: 6px;
     }
+    .saved-banner {
+      background: #fef3c7;
+      color: #78350f;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <!-- நம்ம ஊரு ஆட்டோ லோகோ சிம்பல் -->
-      <svg id="brandLogoSvg" width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="நம்ம ஊரு ஆட்டோ லோகோ">
-        <rect width="100" height="100" rx="22" fill="#111827"/>
-        <circle cx="50" cy="48" r="30" fill="#f59e0b"/>
-        <!-- Auto hood & cabin symbol -->
-        <path d="M26 56 L33 36 Q35 31 41 31 L56 31 Q62 31 66 38 L74 50 L74 60 L26 60 Z" fill="#111827"/>
-        <rect x="37" y="36" width="16" height="11" rx="2" fill="#fde68a"/>
-        <path d="M57 36 L63 47 L57 47 Z" fill="#fde68a"/>
-        <!-- Wheels -->
-        <circle cx="36" cy="62" r="8" fill="#ffffff" stroke="#111827" stroke-width="3"/>
-        <circle cx="65" cy="62" r="8" fill="#ffffff" stroke="#111827" stroke-width="3"/>
-        <!-- NO badge -->
-        <text x="50" y="84" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">நம்ம ஊரு</text>
-      </svg>
+      <img id="brandLogoImg" src="logo.png" alt="நம்ம ஊரு ஆட்டோ" />
       <div>
         <div class="brand-title" id="appTitle">நம்ம ஊரு ஆட்டோ</div>
         <div class="brand-sub" id="appSub">Namma Ooru Auto</div>
       </div>
     </div>
-    <select id="langSelect" aria-label="Language"></select>
+    <div class="header-controls">
+      <select id="langSelect" aria-label="Language"></select>
+      <button type="button" class="mini-btn" onclick="openOnboarding()">Profile</button>
+    </div>
   </header>
 
   <div class="container">
-    <div class="tabs">
-      <button class="tab-btn active" id="tabCustomer" onclick="switchMode('customer')">Customer / Booking</button>
-      <button class="tab-btn" id="tabDriver" onclick="switchMode('driver')">Driver / Registration</button>
+    <!-- FIRST-TIME ONBOARDING SECTION -->
+    <section id="onboardingSection" class="card" style="display:none;">
+      <div class="badge" id="onboardBadge">FIRST TIME SETUP</div>
+      <h2 id="onboardHeading" style="margin:4px 0 12px; font-size:1.15rem;">முதல் முறை விவரங்கள் / Profile Setup</h2>
+
+      <div class="field">
+        <label id="lblRole" for="roleSelect">நீங்கள் யார்? (Role)</label>
+        <select id="roleSelect" class="full-select">
+          <option value="customer">பயணி (Customer)</option>
+          <option value="driver">ஆட்டோ டிரைவர் (Driver)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label id="lblState" for="stateSelect">மாநிலம் / யூனியன் பிரதேசம் (State / UT)</label>
+        <select id="stateSelect" class="full-select" onchange="populateDistricts()"></select>
+      </div>
+
+      <div class="field">
+        <label id="lblDistrict" for="districtSelect">மாவட்டம் (District)</label>
+        <select id="districtSelect" class="full-select"></select>
+      </div>
+
+      <div class="field">
+        <label id="lblUserName" for="userNameInput">பெயர் (Name)</label>
+        <input id="userNameInput" type="text" placeholder="உங்கள் பெயரை உள்ளிடவும்" />
+        <div id="onboardNameErr" class="error-msg">பெயரை உள்ளிடவும்.</div>
+      </div>
+
+      <button type="button" class="btn" style="width:100%;" id="btnSaveOnboarding" onclick="saveOnboarding()">சேமித்து உள்ளே செல்லவும்</button>
+    </section>
+
+    <!-- MAIN APP SECTION -->
+    <div id="mainAppSection">
+      <div id="savedInfoBanner" class="saved-banner">
+        <span id="savedInfoText">சேமிக்கப்பட்ட ஊர்: -</span>
+        <button type="button" class="btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="openOnboarding()">மாற்று</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabCustomer" onclick="switchMode('customer')">பயணி / புக்கிங்</button>
+        <button class="tab-btn" id="tabDriver" onclick="switchMode('driver')">டிரைவர்</button>
+      </div>
+
+      <!-- CUSTOMER SECTION -->
+      <section id="customerSection">
+        <div class="card">
+          <div class="field">
+            <label for="pickupInput" id="lblPickup">Pickup Location (பிக்கப் லொகேஷன் / பஸ் ஸ்டாண்ட்)</label>
+            <input id="pickupInput" type="text" placeholder="உதா: பஸ் ஸ்டாண்ட்" onfocus="setMapTarget('pickup')" />
+            <div class="row-actions">
+              <button type="button" class="btn-outline" onclick="setMapTarget('pickup')">Map-ல் Pickup தேர்ந்தெடு</button>
+              <button type="button" class="btn-outline" onclick="useCurrentLocation('pickup')">என் தற்போதைய இடம்</button>
+            </div>
+            <div id="pickupCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
+          </div>
+
+          <div class="field">
+            <label for="dropInput" id="lblDrop">Drop Location (டிராப் லொகேஷன்)</label>
+            <input id="dropInput" type="text" placeholder="டிராப் லொகேஷனை உள்ளிடவும்" onfocus="setMapTarget('drop')" oninput="promptDropMapSelection()" />
+            <div class="row-actions">
+              <button type="button" class="btn-outline" onclick="setMapTarget('drop')">Map-ல் Drop தேர்ந்தெடு</button>
+            </div>
+            <div id="dropPrompt" class="error-msg" style="color:#b45309;">Drop லொகேஷனை Map-லும் தட்டி குறிக்கவும்!</div>
+            <div id="dropCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
+          </div>
+
+          <div class="field">
+            <label id="mapModeLabel">Map (தற்போது குறிக்கப்படுவது: PICKUP)</label>
+            <div id="map"></div>
+          </div>
+
+          <button type="button" class="btn" style="width:100%;" onclick="submitBooking()">Book Auto / புக் செய்யவும்</button>
+          <div id="bookingSuccess" class="success-msg"></div>
+          <div id="bookingError" class="error-msg"></div>
+        </div>
+      </section>
+
+      <!-- DRIVER SECTION -->
+      <section id="driverSection" style="display:none;">
+        <div class="card">
+          <div class="field">
+            <label for="driverName">Driver Name (டிரைவர் பெயர்)</label>
+            <input id="driverName" type="text" placeholder="டிரைவர் பெயர்" />
+            <div id="nameErr" class="error-msg">டிரைவர் பெயரை உள்ளிடவும்.</div>
+          </div>
+
+          <div class="field">
+            <label for="licenseInput">Driving License Number (டிரைவிங் லைசென்ஸ் எண்)</label>
+            <input id="licenseInput" type="text" placeholder="உதா: TN01 20200012345" oninput="validateLicense()" />
+            <div id="licenseErr" class="error-msg">சரியான Driving License நம்பரை உள்ளிடவும் (123456 போன்ற எண்கள் ஏற்கப்படாது; உதா: TN01 20200012345).</div>
+          </div>
+
+          <div class="field">
+            <label for="vehicleInput">Auto / Vehicle Number (வண்டி எண்)</label>
+            <input id="vehicleInput" type="text" placeholder="உதா: TN 01 AB 1234" oninput="validateVehicle()" />
+            <div id="vehicleErr" class="error-msg">சரியான வாகன எண் வடிவத்தை உள்ளிடவும் (AA 1234 போன்ற தவறான வடிவம் ஏற்கப்படாது; உதா: TN 01 AB 1234).</div>
+          </div>
+
+          <button type="button" class="btn" style="width:100%;" onclick="saveDriver()">Save Driver Details / சேமிக்கவும்</button>
+          <div id="driverSuccess" class="success-msg"></div>
+        </div>
+
+        <div class="card">
+          <div class="badge">DRIVER LIVE TRIP VIEW</div>
+          <h3 style="margin:4px 0 10px;">பயண விவரம் & லொகேஷன்கள்</h3>
+          <div id="driverTripView" class="trip-box">
+            <div><b>டிரைவர் இருக்கும் இடம்:</b> <span id="drvLocText">இன்னும் பெறப்படவில்லை</span></div>
+            <div style="margin-top:6px;"><b>பயணி இருக்கும் / Pickup லொகேஷன்:</b> <span id="drvPickupText">-</span></div>
+            <div style="margin-top:6px;"><b>Drop செய்ய வேண்டிய லொகேஷன்:</b> <span id="drvDropText">-</span></div>
+            <button type="button" class="btn-outline" style="margin-top:10px;" onclick="updateDriverLocation()">டிரைவர் இருப்பிடத்தைப் புதுப்பி</button>
+          </div>
+        </div>
+      </section>
     </div>
-
-    <!-- CUSTOMER SECTION -->
-    <section id="customerSection">
-      <div class="card">
-        <div class="field">
-          <label for="pickupInput">Pickup Location (பிக்கப் லொகேஷன் / பஸ் ஸ்டாண்ட்)</label>
-          <input id="pickupInput" type="text" placeholder="உதா: திருத்துறைப்பூண்டி பஸ் ஸ்டாண்ட்" onfocus="setMapTarget('pickup')" />
-          <div class="row-actions">
-            <button type="button" class="btn-outline" onclick="setMapTarget('pickup')">Map-ல் Pickup தேர்ந்தெடு</button>
-            <button type="button" class="btn-outline" onclick="useCurrentLocation('pickup')">என் தற்போதைய இடம்</button>
-          </div>
-          <div id="pickupCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
-        </div>
-
-        <div class="field">
-          <label for="dropInput">Drop Location (டிராப் லொகேஷன்)</label>
-          <input id="dropInput" type="text" placeholder="டிராப் லொகேஷனை உள்ளிடவும்" onfocus="setMapTarget('drop')" oninput="promptDropMapSelection()" />
-          <div class="row-actions">
-            <button type="button" class="btn-outline" onclick="setMapTarget('drop')">Map-ல் Drop தேர்ந்தெடு</button>
-          </div>
-          <div id="dropPrompt" class="error-msg" style="color:#b45309;">Drop லொகேஷனை Map-லும் தட்டி குறிக்கவும்!</div>
-          <div id="dropCoords" class="brand-sub" style="color:var(--muted); margin-top:4px;"></div>
-        </div>
-
-        <div class="field">
-          <label id="mapModeLabel">Map (தற்போது குறிக்கப்படுவது: PICKUP)</label>
-          <div id="map"></div>
-        </div>
-
-        <button type="button" class="btn" style="width:100%;" onclick="submitBooking()">Book Auto / புக் செய்யவும்</button>
-        <div id="bookingSuccess" class="success-msg"></div>
-        <div id="bookingError" class="error-msg"></div>
-      </div>
-    </section>
-
-    <!-- DRIVER SECTION -->
-    <section id="driverSection" style="display:none;">
-      <div class="card">
-        <div class="field">
-          <label for="driverName">Driver Name (டிரைவர் பெயர்)</label>
-          <input id="driverName" type="text" placeholder="உங்கள் பெயர்" />
-          <div id="nameErr" class="error-msg">டிரைவர் பெயரை உள்ளிடவும்.</div>
-        </div>
-
-        <div class="field">
-          <label for="licenseInput">Driving License Number (டிரைவிங் லைசென்ஸ் எண்)</label>
-          <input id="licenseInput" type="text" placeholder="உதா: TN01 20200012345" oninput="validateLicense()" />
-          <div id="licenseErr" class="error-msg">சரியான Driving License நம்பரை உள்ளிடவும் (123456 போன்ற எண்கள் ஏற்கப்படாது; உதா: TN01 20200012345).</div>
-        </div>
-
-        <div class="field">
-          <label for="vehicleInput">Auto / Vehicle Number (வண்டி எண்)</label>
-          <input id="vehicleInput" type="text" placeholder="உதா: TN 01 AB 1234" oninput="validateVehicle()" />
-          <div id="vehicleErr" class="error-msg">சரியான வாகன எண் வடிவத்தை உள்ளிடவும் (AA 1234 போன்ற தவறான வடிவம் ஏற்கப்படாது; உதா: TN 01 AB 1234).</div>
-        </div>
-
-        <button type="button" class="btn" style="width:100%;" onclick="saveDriver()">Save Driver Details / சேமிக்கவும்</button>
-        <div id="driverSuccess" class="success-msg"></div>
-      </div>
-
-      <div class="card">
-        <div class="badge">DRIVER LIVE TRIP VIEW</div>
-        <h3 style="margin:4px 0 10px;">பயண விவரம் & லொகேஷன்கள்</h3>
-        <div id="driverTripView" class="trip-box">
-          <div id="driverCurrentLoc"><b>டிரைவர் இருக்கும் இடம்:</b> <span id="drvLocText">இன்னும் பெறப்படவில்லை</span></div>
-          <div style="margin-top:6px;"><b>பயணி இருக்கும் / Pickup லொகேஷன்:</b> <span id="drvPickupText">-</span></div>
-          <div style="margin-top:6px;"><b>Drop செய்ய வேண்டிய லொகேஷன்:</b> <span id="drvDropText">-</span></div>
-          <button type="button" class="btn-outline" style="margin-top:10px;" onclick="updateDriverLocation()">டிரைவர் இருப்பிடத்தைப் புதுப்பி</button>
-        </div>
-      </div>
-    </section>
   </div>
 
   <script>
@@ -211,6 +272,135 @@
       "മലയാളം (Malayalam)", "मराठी (Marathi)", "ગુજરાતી (Gujarati)", "বাংলা (Bengali)",
       "ਪੰਜਾਬੀ (Punjabi)", "Odia", "Assamese", "Urdu", "Arabic", "French", "Spanish", "German", "Sinhala"
     ];
+
+    const UI_TEXT = {
+      ta: {
+        title: "நம்ம ஊரு ஆட்டோ",
+        sub: "Namma Ooru Auto",
+        tabC: "பயணி / புக்கிங்",
+        tabD: "டிரைவர்",
+        onboardHead: "முதல் முறை விவரங்கள்",
+        roleLbl: "நீங்கள் யார்?",
+        stateLbl: "மாநிலம் / யூனியன் பிரதேசம்",
+        distLbl: "மாவட்டம்",
+        nameLbl: "உங்கள் பெயர்",
+        saveOnboard: "சேமித்து உள்ளே செல்லவும்",
+        savedPrefix: "சேமிக்கப்பட்ட ஊர்"
+      },
+      en: {
+        title: "Namma Ooru Auto",
+        sub: "நம்ம ஊரு ஆட்டோ",
+        tabC: "Customer / Book",
+        tabD: "Driver",
+        onboardHead: "First-Time Profile Setup",
+        roleLbl: "Who are you?",
+        stateLbl: "State / Union Territory",
+        distLbl: "District",
+        nameLbl: "Your Name",
+        saveOnboard: "Save & Continue",
+        savedPrefix: "Saved Location"
+      }
+    };
+
+    // Complete Tamil Nadu 38 Districts + All Indian States & UTs
+    const INDIA_STATES_DISTRICTS = {
+      "Tamil Nadu": [
+        "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri",
+        "Dindigul", "Erode", "Kallakurichi", "Kancheepuram", "Kanniyakumari", "Karur",
+        "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris",
+        "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga",
+        "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+        "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore",
+        "Viluppuram", "Virudhunagar"
+      ],
+      "Puducherry": ["Puducherry", "Karaikal", "Mahe", "Yanam"],
+      "Kerala": [
+        "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam",
+        "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta",
+        "Thiruvananthapuram", "Thrissur", "Wayanad"
+      ],
+      "Karnataka": [
+        "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar",
+        "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada",
+        "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu",
+        "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga",
+        "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Yadgir"
+      ],
+      "Andhra Pradesh": [
+        "Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor",
+        "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna",
+        "Kurnool", "Nandyal", "Nellore", "Palnadu", "Parvathipuram Manyam", "Prakasam",
+        "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram",
+        "West Godavari", "YSR Kadapa"
+      ],
+      "Telangana": [
+        "Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial", "Jangaon",
+        "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam",
+        "Komaram Bheem", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal-Malkajgiri",
+        "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad",
+        "Peddapalli", "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet",
+        "Suryapet", "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"
+      ],
+      "Maharashtra": [
+        "Ahmednagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
+        "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia", "Hingoli",
+        "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban",
+        "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune",
+        "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane",
+        "Wardha", "Washim", "Yavatmal"
+      ],
+      "Gujarat": [
+        "Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar",
+        "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhumi Dwarka", "Gandhinagar",
+        "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana",
+        "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot",
+        "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"
+      ],
+      "Delhi": [
+        "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
+        "North West Delhi", "Shahdara", "South Delhi", "South East Delhi",
+        "South West Delhi", "West Delhi"
+      ],
+      "Uttar Pradesh": [
+        "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya",
+        "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki",
+        "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli",
+        "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad",
+        "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur",
+        "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat",
+        "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar", "Lalitpur", "Lucknow",
+        "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur",
+        "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli",
+        "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli",
+        "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"
+      ],
+      "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+      "West Bengal": ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"],
+      "Madhya Pradesh": ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Mandla", "Mandsaur", "Morena", "Narmadapuram", "Narsinghpur", "Neemuch", "Niwari", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
+      "Bihar": ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"],
+      "Odisha": ["Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundargarh"],
+      "Punjab": ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Malerkotla", "Mansa", "Moga", "Mohali", "Muktsar", "Pathankot", "Patiala", "Rupnagar", "Sangrur", "Shaheed Bhagat Singh Nagar", "Tarn Taran"],
+      "Haryana": ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
+      "Jharkhand": ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahibganj", "Seraikela Kharsawan", "Simdega", "West Singhbhum"],
+      "Chhattisgarh": ["Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Khairagarh-Chhuikhadan-Gandai", "Kondagaon", "Korba", "Koriya", "Mahasamund", "Manendragarh-Chirmiri-Bharatpur", "Mohla-Manpur-Ambagarh Chowki", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sakti", "Sukma", "Surajpur", "Surguja"],
+      "Assam": ["Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan", "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tamulpur", "Tinsukia", "Udalguri", "West Karbi Anglong"],
+      "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
+      "Uttarakhand": ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
+      "Goa": ["North Goa", "South Goa"],
+      "Tripura": ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Unakoti", "West Tripura"],
+      "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Thoubal", "Ukhrul"],
+      "Meghalaya": ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
+      "Nagaland": ["Chümoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon", "Niuland", "Peren", "Phek", "Shamator", "Tseminyü", "Tuensang", "Wokha", "Zünheboto"],
+      "Arunachal Pradesh": ["Anjaw", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle", "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang", "Lower Subansiri", "Namsai", "Pakke-Kessang", "Papum Pare", "Shi Yomi", "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"],
+      "Mizoram": ["Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"],
+      "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
+      "Jammu and Kashmir": ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
+      "Ladakh": ["Kargil", "Leh"],
+      "Chandigarh": ["Chandigarh"],
+      "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
+      "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
+      "Lakshadweep": ["Lakshadweep"]
+    };
 
     const langSelect = document.getElementById("langSelect");
     LANGUAGES.forEach((l, idx) => {
@@ -221,19 +411,103 @@
       langSelect.appendChild(opt);
     });
 
-    const SHEET_LABELS = {
-      "தமிழ் (Tamil)": { title: "நம்ம ஊரு ஆட்டோ", tabC: "பயணி / புக்கிங்", tabD: "டிரைவர்" },
-      "English": { title: "Namma Ooru Auto", tabC: "Customer / Book", tabD: "Driver" }
-    };
-
-    function applyLanguage(lang) {
-      const cfg = SHEET_LABELS[lang] || SHEET_LABELS["தமிழ் (Tamil)"];
-      document.getElementById("appTitle").textContent = cfg.title;
-      document.getElementById("tabCustomer").textContent = cfg.tabC;
-      document.getElementById("tabDriver").textContent = cfg.tabD;
+    function getLangBundle(langLabel) {
+      return langLabel.startsWith("English") ? UI_TEXT.en : UI_TEXT.ta;
     }
+
+    function applyLanguage(langLabel) {
+      const t = getLangBundle(langLabel);
+      document.getElementById("appTitle").textContent = t.title;
+      document.getElementById("appSub").textContent = t.sub;
+      document.getElementById("tabCustomer").textContent = t.tabC;
+      document.getElementById("tabDriver").textContent = t.tabD;
+      document.getElementById("onboardHeading").textContent = t.onboardHead;
+      document.getElementById("lblRole").textContent = t.roleLbl;
+      document.getElementById("lblState").textContent = t.stateLbl;
+      document.getElementById("lblDistrict").textContent = t.distLbl;
+      document.getElementById("lblUserName").textContent = t.nameLbl;
+      document.getElementById("btnSaveOnboarding").textContent = t.saveOnboard;
+      localStorage.setItem("noa_lang", langLabel);
+      updateSavedBanner();
+    }
+
     langSelect.addEventListener("change", (e) => applyLanguage(e.target.value));
-    applyLanguage(langSelect.value);
+
+    const stateSelect = document.getElementById("stateSelect");
+    const districtSelect = document.getElementById("districtSelect");
+
+    function populateStates(selectedState = "Tamil Nadu") {
+      stateSelect.innerHTML = "";
+      Object.keys(INDIA_STATES_DISTRICTS).forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        if (st === selectedState) opt.selected = true;
+        stateSelect.appendChild(opt);
+      });
+      populateDistricts();
+    }
+
+    function populateDistricts(selectedDistrict = "") {
+      const st = stateSelect.value;
+      const distList = INDIA_STATES_DISTRICTS[st] || [];
+      districtSelect.innerHTML = "";
+      distList.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === selectedDistrict) opt.selected = true;
+        districtSelect.appendChild(opt);
+      });
+    }
+
+    function openOnboarding() {
+      document.getElementById("onboardingSection").style.display = "block";
+      document.getElementById("mainAppSection").style.display = "none";
+      const saved = JSON.parse(localStorage.getItem("noa_profile") || "null");
+      populateStates(saved?.state || "Tamil Nadu");
+      if (saved?.district) populateDistricts(saved.district);
+      if (saved?.role) document.getElementById("roleSelect").value = saved.role;
+      if (saved?.name) document.getElementById("userNameInput").value = saved.name;
+    }
+
+    function saveOnboarding() {
+      const name = document.getElementById("userNameInput").value.trim();
+      const err = document.getElementById("onboardNameErr");
+      if (!name) {
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+      const profile = {
+        name,
+        role: document.getElementById("roleSelect").value,
+        state: stateSelect.value,
+        district: districtSelect.value,
+        lang: langSelect.value
+      };
+      localStorage.setItem("noa_profile", JSON.stringify(profile));
+      if (profile.role === "driver") {
+        document.getElementById("driverName").value = profile.name;
+      }
+      showMainApp(profile);
+    }
+
+    function updateSavedBanner() {
+      const p = JSON.parse(localStorage.getItem("noa_profile") || "null");
+      const t = getLangBundle(langSelect.value);
+      const el = document.getElementById("savedInfoText");
+      if (p) {
+        el.textContent = `${t.savedPrefix}: ${p.district}, ${p.state} (${p.name})`;
+      }
+    }
+
+    function showMainApp(profile) {
+      document.getElementById("onboardingSection").style.display = "none";
+      document.getElementById("mainAppSection").style.display = "block";
+      updateSavedBanner();
+      switchMode(profile.role === "driver" ? "driver" : "customer");
+    }
 
     // Map Setup (Leaflet / OpenStreetMap)
     let mapTarget = "pickup";
@@ -309,8 +583,6 @@
       });
     }
 
-    // Strict Validation for Driving License & Vehicle Number
-    // Rejects plain numbers like "123456" or malformed plates like "AA 1234"
     function validateLicense() {
       const raw = document.getElementById("licenseInput").value.trim().toUpperCase();
       const err = document.getElementById("licenseErr");
@@ -318,7 +590,6 @@
         err.style.display = "block";
         return false;
       }
-      // Indian DL standard format: 2 letters state + 2 digits RTO + 4 digits year + 7 digits (spaces/hyphens optional)
       const dlRegex = /^[A-Z]{2}[-\s]?\d{2}[-\s]?\d{4}[-\s]?\d{7}$/;
       const valid = dlRegex.test(raw);
       err.style.display = valid ? "none" : "block";
@@ -328,8 +599,6 @@
     function validateVehicle() {
       const raw = document.getElementById("vehicleInput").value.trim().toUpperCase();
       const err = document.getElementById("vehicleErr");
-      // Standard Indian Vehicle Reg format: 2 letters state + 2 digits RTO + 1-3 letters series + 4 digits (e.g., TN 01 AB 1234)
-      // Explicitly rejects "AA 1234" or "123456"
       const vehRegex = /^[A-Z]{2}[-\s]?\d{2}[-\s]?[A-Z]{1,3}[-\s]?\d{4}$/;
       const valid = vehRegex.test(raw);
       err.style.display = valid ? "none" : "block";
@@ -427,6 +696,17 @@
       refreshDriverTripView();
     }
 
+    // Init
+    const savedLang = localStorage.getItem("noa_lang") || "தமிழ் (Tamil)";
+    langSelect.value = savedLang;
+    applyLanguage(savedLang);
+
+    const existingProfile = JSON.parse(localStorage.getItem("noa_profile") || "null");
+    if (existingProfile) {
+      showMainApp(existingProfile);
+    } else {
+      openOnboarding();
+    }
     refreshDriverTripView();
   </script>
 </body>
