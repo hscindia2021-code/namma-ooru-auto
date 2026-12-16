@@ -557,9 +557,46 @@
     <div><a href="https://hscindia2021-code.github.io/namma-ooru-auto/about.html" target="_blank" rel="noopener" style="color:#b45309; font-weight:700; text-decoration:none;">About Us</a></div>
     <div><a href="https://hscindia2021-code.github.io/namma-ooru-auto/contact.html" target="_blank" rel="noopener" style="color:#b45309; font-weight:700; text-decoration:none;">Contact Us</a></div>
     </footer>
+  <div class="plan-box">
+  <!-- 1. UPI ID (Copy + GPay / PhonePe / UPI App) -->
+  <div class="trip-box" style="background:#ffffff;">
+    <div style="font-size:0.8rem; font-weight:700; color:#92400e;">UPI ID</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:4px;">
+      <b id="upiIdDisplay" onclick="copyUpiDirect()" style="font-size:1rem; color:#111827; cursor:pointer;">prakashhmil.gp-7@okaxis</b>
+      <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="copyUpiDirect()">Copy UPI</button>
+    </div>
+    <div class="row-actions" style="margin-top:8px;">
+      <a class="action-link btn-green" href="upi://pay?pa=prakashhmil.gp-7@okaxis&pn=Namma%20Ooru%20Auto&cu=INR">GPay / PhonePe / UPI</a>
+    </div>
+  </div>
+
+  <!-- 2. QR Code -->
+  <div class="qr-box" style="margin-top:10px; text-align:center;">
+    <div style="font-size:0.82rem; font-weight:800; color:#92400e; text-align:left;">QR Code</div>
+    <img id="upiQrImg" src="./qr-code.png" alt="UPI QR Code" style="max-width:220px; width:100%; margin-top:8px; border-radius:10px;" />
+  </div>
+
+  <!-- 3. Phone Number (GPay / UPI Payment & WhatsApp) -->
+  <div class="trip-box" style="margin-top:10px; background:#ffffff;">
+    <div style="font-size:0.8rem; font-weight:700; color:#92400e;">Phone Number (9655456031)</div>
+    <div style="margin-top:4px; font-size:1rem; font-weight:800; color:#111827;">+91 9655456031</div>
+    <div class="row-actions" style="margin-top:8px;">
+      <a class="action-link btn-green" href="upi://pay?pa=9655456031@upi&pn=Namma%20Ooru%20Auto&cu=INR">💳 GPay / UPI (9655456031)</a>
+      <a class="action-link btn-blue" href="https://wa.me/919655456031?text=Hello%20Namma%20Ooru%20Auto" target="_blank" rel="noopener">💬 WhatsApp (9655456031)</a>
+    </div>
+  </div>
+  </div>
   <script>
     const UPI_PAYEE_ID = "prakashhmil.gp-7@okaxis";
-
+function copyUpiDirect() {
+  const upiText = document.getElementById("upiIdDisplay")?.textContent?.trim() || "prakashhmil.gp-7@okaxis";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(upiText).catch(() => {});
+  }
+  if (typeof notifyBarMsg === "function") {
+    notifyBarMsg("UPI Copied: <b>" + upiText + "</b>");
+  }
+}
     const LANGUAGES_18 = {
       ta: {
         label: "தமிழ் (Tamil)",
