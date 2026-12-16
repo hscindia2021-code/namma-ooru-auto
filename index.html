@@ -489,43 +489,65 @@
 
         <!-- DRIVER PLANS (₹1 & ₹250) + GPAY UPI + QR -->
         <div class="card">
-          <div class="badge">DRIVER PLANS & GPAY UPI</div>
-          <div class="plan-box">
-            <div class="plan-status" id="planStatusText">திட்ட நிலை: Active / Ready • UPI: prakashhmil.gp-7@okaxis</div>
-            <div style="font-size:0.82rem; color:#78350f; line-height:1.45;">
-              <b>₹1 திட்டம்</b> மற்றும் <b>₹250 திட்டம்</b> ஆகியவற்றைத் தட்டும்போது உங்கள் போனில் உள்ள <b>GPay / UPI ஆப்</b> திறந்து நேரடியாக <b>prakashhmil.gp-7@okaxis</b> என்ற UPI ID-க்கு பணம் அனுப்பலாம்.
-            </div>
-            <div class="row-actions" style="margin-top:12px;">
-              <a class="action-link btn-green" href="upi://pay?pa=prakashhmil.gp-7@okaxis&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR&tn=Namma%20Ooru%20Auto%20Plan%20Rs%201" onclick="openGPayPayment(1)">
-                ₹1 திட்டம் • GPay / UPI
-              </a>
-              <a class="action-link btn-blue" href="upi://pay?pa=prakashhmil.gp-7@okaxis&pn=Namma%20Ooru%20Auto&am=250.00&cu=INR&tn=Namma%20Ooru%20Auto%20Plan%20Rs%20250" onclick="openGPayPayment(250)">
-                ₹250 திட்டம் • GPay / UPI
-              </a>
-            </div>
-            <div id="upiPlanMsg" class="success-msg"></div>
-          </div>
-
-          <div class="qr-box">
-            <div style="font-weight:800; color:#92400e; font-size:0.9rem;">QR கோட் (Play Store லைவ் ஆனதும் URL / இமேஜ் சேர்க்கவும்)</div>
-            <div style="font-size:0.78rem; color:#6b7280; margin-top:4px;">Play Store லிங்க் அல்லது QR இமேஜ் ஃபைலை இங்கே சேமித்துக் கொள்ளலாம்.</div>
-            <div class="field" style="margin-top:8px; margin-bottom:8px;">
-              <input id="qrTargetUrlInput" type="url" placeholder="https://play.google.com/store/apps/details?id=..." />
-            </div>
-            <div class="row-actions">
-              <button type="button" class="btn" onclick="savePlayStoreQrUrl()">Play Store URL → QR உருவாக்கு</button>
-              <label class="btn-outline" style="cursor:pointer;">
-                QR இமேஜ் அப்லோட்
-                <input id="qrFileInput" type="file" accept="image/*" style="display:none;" onchange="handleQrFileUpload(event)" />
-              </label>
-              <a id="qrDownloadBtn" class="btn-green" download="namma-ooru-auto-qr.png" style="display:none;">QR Download</a>
-            </div>
-            <div id="qrPreviewWrap" style="display:none; text-align:center;">
-              <img id="qrPreviewImg" alt="Namma Ooru Auto QR Code" />
-              <div id="qrCaptionText" style="font-size:0.78rem; color:#374151; margin-top:4px;"></div>
-            </div>
-          </div>
+           <div class="badge">DRIVER PLANS & GPAY UPI</div>
         </div>
+                <div class="plan-box" id="unifiedDriverPlanBox">
+      <div class="plan-status" id="selectedPlanBanner">
+        தேர்ந்தெடுத்த திட்டம்: ₹1 திட்டம் — 60 நாள் ஃப்ரீ
+      </div>
+
+      <div class="field" style="margin-top:10px;">
+        <label for="driverPlanSelect" style="display:block; font-size:0.82rem; font-weight:700; color:#92400e; margin-bottom:5px;">
+          திட்டத்தைத் தேர்ந்தெடுக்கவும்
+        </label>
+        <select id="driverPlanSelect" onchange="onDriverPlanChange()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #d97706; background:#ffffff; font-size:0.92rem; font-weight:700; color:#111827;">
+          <option value="rs1">₹1 திட்டம் — 60 நாள் ஃப்ரீ</option>
+          <option value="qr30">QR ஸ்கேன் — 1 மாசம் (30 நாள்) ஃப்ரீ</option>
+          <option value="rs250">₹250 திட்டம் — 1 மாசம் ஃப்ரீ</option>
+        </select>
+      </div>
+
+      <div id="planOfferDetail" style="margin-top:8px; font-size:0.84rem; font-weight:600; color:#374151;">
+        ₹1 செலுத்தினால் 60 நாள் ஃப்ரீ ஆக்சஸ் கிடைக்கும்.
+      </div>
+
+      <!-- 1. UPI ID -->
+      <div class="trip-box" style="margin-top:12px; background:#ffffff;">
+        <div style="font-size:0.8rem; font-weight:700; color:#92400e;">UPI ID</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <b id="upiIdDisplay" onclick="copyUpiDirect()" style="font-size:1rem; color:#111827; cursor:pointer;">prakashhmil.gp-7@okaxis</b>
+          <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="copyUpiDirect()">Copy UPI</button>
+        </div>
+        <div class="row-actions" style="margin-top:8px;">
+          <a id="planUpiPayBtn" class="action-link btn-green" href="upi://pay?pa=prakashhmil.gp-7@okaxis&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR&tn=Plan%20Rs%201%2060%20Days%20Free">
+            GPay / PhonePe / UPI (₹1)
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. QR Code -->
+      <div class="qr-box" style="margin-top:10px; text-align:center; background:#ffffff;">
+        <div style="font-size:0.82rem; font-weight:800; color:#92400e; text-align:left;">QR Code (QR ஸ்கேன் — 1 மாசம் / 30 நாள் ஃப்ரீ)</div>
+        <img id="upiQrImg" src="./qr-code.png" alt="Namma Ooru Auto UPI QR Code" onerror="this.style.display='none'; document.getElementById('qrFallbackText').style.display='block';" style="max-width:220px; width:100%; margin-top:8px; border-radius:10px;" />
+        <div id="qrFallbackText" style="display:none; font-size:0.8rem; color:#6b7280; padding:10px;">
+          GitHub ரெப்போல <code>qr-code.png</code> அப்லோட் பண்ணினதும் QR படம் இங்கே தெரியும்.
+        </div>
+      </div>
+
+      <!-- 3. Phone Number -->
+      <div class="trip-box" style="margin-top:10px; background:#ffffff;">
+        <div style="font-size:0.8rem; font-weight:700; color:#92400e;">Phone Number (9655456031)</div>
+        <div style="margin-top:4px; font-size:1rem; font-weight:800; color:#111827;">+91 9655456031</div>
+        <div class="row-actions" style="margin-top:8px;">
+          <a id="phoneUpiPayBtn" class="action-link btn-green" href="upi://pay?pa=9655456031@upi&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR">
+            💳 GPay / UPI (9655456031)
+          </a>
+          <a class="action-link btn-blue" href="https://wa.me/919655456031?text=Hello%20Namma%20Ooru%20Auto%20Plan" target="_blank" rel="noopener">
+            💬 WhatsApp (9655456031)
+          </a>
+        </div>
+      </div>
+          </div>
 
         <div class="card">
           <div class="badge" id="drvOrderBadge">ஆர்டர் விவரம்</div>
@@ -557,35 +579,6 @@
     <div><a href="https://hscindia2021-code.github.io/namma-ooru-auto/about.html" target="_blank" rel="noopener" style="color:#b45309; font-weight:700; text-decoration:none;">About Us</a></div>
     <div><a href="https://hscindia2021-code.github.io/namma-ooru-auto/contact.html" target="_blank" rel="noopener" style="color:#b45309; font-weight:700; text-decoration:none;">Contact Us</a></div>
     </footer>
-  <div class="plan-box">
-  <!-- 1. UPI ID (Copy + GPay / PhonePe / UPI App) -->
-  <div class="trip-box" style="background:#ffffff;">
-    <div style="font-size:0.8rem; font-weight:700; color:#92400e;">UPI ID</div>
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:4px;">
-      <b id="upiIdDisplay" onclick="copyUpiDirect()" style="font-size:1rem; color:#111827; cursor:pointer;">prakashhmil.gp-7@okaxis</b>
-      <button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="copyUpiDirect()">Copy UPI</button>
-    </div>
-    <div class="row-actions" style="margin-top:8px;">
-      <a class="action-link btn-green" href="upi://pay?pa=prakashhmil.gp-7@okaxis&pn=Namma%20Ooru%20Auto&cu=INR">GPay / PhonePe / UPI</a>
-    </div>
-  </div>
-
-  <!-- 2. QR Code -->
-  <div class="qr-box" style="margin-top:10px; text-align:center;">
-    <div style="font-size:0.82rem; font-weight:800; color:#92400e; text-align:left;">QR Code</div>
-    <img id="upiQrImg" src="./qr-code.png" alt="UPI QR Code" style="max-width:220px; width:100%; margin-top:8px; border-radius:10px;" />
-  </div>
-
-  <!-- 3. Phone Number (GPay / UPI Payment & WhatsApp) -->
-  <div class="trip-box" style="margin-top:10px; background:#ffffff;">
-    <div style="font-size:0.8rem; font-weight:700; color:#92400e;">Phone Number (9655456031)</div>
-    <div style="margin-top:4px; font-size:1rem; font-weight:800; color:#111827;">+91 9655456031</div>
-    <div class="row-actions" style="margin-top:8px;">
-      <a class="action-link btn-green" href="upi://pay?pa=9655456031@upi&pn=Namma%20Ooru%20Auto&cu=INR">💳 GPay / UPI (9655456031)</a>
-      <a class="action-link btn-blue" href="https://wa.me/919655456031?text=Hello%20Namma%20Ooru%20Auto" target="_blank" rel="noopener">💬 WhatsApp (9655456031)</a>
-    </div>
-  </div>
-  </div>
   <script>
     const UPI_PAYEE_ID = "prakashhmil.gp-7@okaxis";
 function copyUpiDirect() {
