@@ -54,5 +54,69 @@
     p {
       line-height: 1.6;
       color: #374151;
-      font-size: 0.9
-      
+      font-size: 0.92rem;
+      margin: 0;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: #92400e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" onclick="setAboutLang('ta', this)">தமிழ்</button>
+      <button type="button" class="lang-btn" onclick="setAboutLang('en', this)">English</button>
+      <button type="button" class="lang-btn" onclick="setAboutLang('hi', this)">हिन्दी</button>
+    </div>
+
+    <h1 id="aboutTitle">About Us — நம்ம ஊரு ஆட்டோ</h1>
+
+    <div class="info-card">
+      <div class="sec-title" id="aboutSub">உள்ளூர் பயண &amp; ஆட்டோ சேவை</div>
+      <p id="aboutDesc">
+        பயணிகளையும் ஆட்டோ ஓட்டுநர்களையும் விரைவாகவும் எளிதாகவும் இணைக்கும் உள்ளூர் சேவைத் தளம் நம்ம ஊரு ஆட்டோ.
+      </p>
+    </div>
+
+    <a class="back-link" id="backHomeLink" href="./index.html">← முகப்புப் பக்கத்திற்குச் செல்ல</a>
+  </div>
+
+  <script>
+    const ABOUT_TEXT = {
+      ta: {
+        title: "About Us — நம்ம ஊரு ஆட்டோ",
+        sub: "உள்ளூர் பயண & ஆட்டோ சேவை",
+        desc: "பயணிகளையும் ஆட்டோ ஓட்டுநர்களையும் விரைவாகவும் எளிதாகவும் இணைக்கும் உள்ளூர் சேவைத் தளம் நம்ம ஊரு ஆட்டோ.",
+        back: "← முகப்புப் பக்கத்திற்குச் செல்ல"
+      },
+      en: {
+        title: "About Us — Namma Ooru Auto",
+        sub: "Local Ride & Auto Service",
+        desc: "Namma Ooru Auto connects riders and local auto drivers quickly and simply for everyday travel.",
+        back: "← Back to Home"
+      },
+      hi: {
+        title: "About Us — नम्मा ऊरू ऑटो",
+        sub: "लोकल राइड और ऑटो सेवा",
+        desc: "नम्मा ऊरू ऑटो यात्रियों और स्थानीय ऑटो चालकों को आसानी से जोड़ने वाला मंच है।",
+        back: "← होम पेज पर जाएं"
+      }
+    };
+
+    function setAboutLang(lang, btn) {
+      const data = ABOUT_TEXT[lang] || ABOUT_TEXT.ta;
+      document.getElementById("aboutTitle").textContent = data.title;
+      document.getElementById("aboutSub").textContent = data.sub;
+      document.getElementById("aboutDesc").textContent = data.desc;
+      document.getElementById("backHomeLink").textContent = data.back;
+      document.querySelectorAll(".lang-btn").forEach((el) => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+  </script>
+</body>
+</html>
