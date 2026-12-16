@@ -590,6 +590,49 @@ function copyUpiDirect() {
     notifyBarMsg("UPI Copied: <b>" + upiText + "</b>");
   }
 }
+    function onDriverPlanChange() {
+  const sel = document.getElementById("driverPlanSelect");
+  const banner = document.getElementById("selectedPlanBanner");
+  const detail = document.getElementById("planOfferDetail");
+  const upiBtn = document.getElementById("planUpiPayBtn");
+  const phoneUpiBtn = document.getElementById("phoneUpiPayBtn");
+  if (!sel) return;
+
+  const val = sel.value;
+  const upiId = document.getElementById("upiIdDisplay")?.textContent?.trim() || "prakashhmil.gp-7@okaxis";
+
+  if (val === "rs1") {
+    if (banner) banner.textContent = "தேர்ந்தெடுத்த திட்டம்: ₹1 திட்டம் — 60 நாள் ஃப்ரீ";
+    if (detail) detail.textContent = "₹1 செலுத்தினால் 60 நாள் ஃப்ரீ ஆக்சஸ் கிடைக்கும்.";
+    if (upiBtn) {
+      upiBtn.textContent = "GPay / PhonePe / UPI (₹1)";
+      upiBtn.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR&tn=Plan%20Rs%201%2060%20Days%20Free`;
+    }
+    if (phoneUpiBtn) {
+      phoneUpiBtn.href = "upi://pay?pa=9655456031@upi&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR";
+    }
+  } else if (val === "qr30") {
+    if (banner) banner.textContent = "தேர்ந்தெடுத்த திட்டம்: QR ஸ்கேன் — 1 மாசம் (30 நாள்) ஃப்ரீ";
+    if (detail) detail.textContent = "கீழே உள்ள QR கோடை ஸ்கேன் செய்தால் 1 மாசம் (30 நாள்) ஃப்ரீ திட்டம்.";
+    if (upiBtn) {
+      upiBtn.textContent = "GPay / PhonePe / UPI (QR)";
+      upiBtn.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Namma%20Ooru%20Auto&cu=INR&tn=QR%20Scan%2030%20Days%20Free`;
+    }
+    if (phoneUpiBtn) {
+      phoneUpiBtn.href = "upi://pay?pa=9655456031@upi&pn=Namma%20Ooru%20Auto&am=1.00&cu=INR";
+    }
+  } else if (val === "rs250") {
+    if (banner) banner.textContent = "தேர்ந்தெடுத்த திட்டம்: ₹250 திட்டம் — 1 மாசம் ஃப்ரீ";
+    if (detail) detail.textContent = "₹250 செலுத்தினால் 1 மாசம் ஃப்ரீ திட்டம் செயல்படும்.";
+    if (upiBtn) {
+      upiBtn.textContent = "GPay / PhonePe / UPI (₹250)";
+      upiBtn.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Namma%20Ooru%20Auto&am=250.00&cu=INR&tn=Plan%20Rs%20250%201%20Month%20Free`;
+    }
+    if (phoneUpiBtn) {
+      phoneUpiBtn.href = "upi://pay?pa=9655456031@upi&pn=Namma%20Ooru%20Auto&am=250.00&cu=INR";
+    }
+  }
+}
     const LANGUAGES_18 = {
       ta: {
         label: "தமிழ் (Tamil)",
