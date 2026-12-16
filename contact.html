@@ -3,22 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact Us | நம்ம ஊரு ஆட்டோ</title>
+  <title>Contact Us | நம்ம ஊரு ஆட்டோ | Namma Ooru Auto | नम्मा ऊरू ऑटो</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #fffbeb; color: #1f2937; }
-    .wrap { max-width: 720px; margin: 24px auto; background: #fff; padding: 20px; border-radius: 14px; border: 1px solid #e5e7eb; }
-    h1 { color: #b45309; margin-top: 0; }
-    p { line-height: 1.6; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #fffbeb; color: #1f2937; padding: 16px; }
+    .wrap {
+      max-width: 740px;
+      margin: 16px auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .lang-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .lang-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+      background: #fffdf5;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+    h1 { color: #b45309; margin: 0 0 8px; font-size: 1.3rem; line-height: 1.35; }
+    .sub-intro { line-height: 1.55; color: #374151; font-size: 0.92rem; margin: 0 0 12px; }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fffdf5;
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .contact-label { font-size: 0.85rem; font-weight: 700; color: #92400e; line-height: 1.45; }
+    .contact-value { font-size: 1.05rem; font-weight: 800; color: #111827; margin-top: 4px; word-break: break-all; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+    .btn-call { background: #15803d; }
+    .btn-wa { background: #16a34a; }
+    .btn-mail { background: #1d4ed8; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Contact Us — நம்ம ஊரு ஆட்டோ</h1>
-    <p>ஆப் தொடர்பான கேள்விகள், உதவி அல்லது கருத்துகளுக்கு கீழ்க்கண்ட விவரங்கள் மூலம் தொடர்பு கொள்ளலாம்:</p>
-    <p><b>பெயர்:</b> [உங்கள் பெயர் / Name]</p>
-    <p><b>மின்னஞ்சல் (Email):</b> [உங்கள் Email ID]</p>
-    <p><b>மொபைல் / WhatsApp:</b> [உங்கள் 10 இலக்க மொபைல் எண்]</p>
-    <p><b>UPI ID:</b> prakashhmil.gp-7@okaxis</p>
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" id="btnAll" onclick="setMode('all')">All 3 Languages (அனைத்தும் / सभी)</button>
+      <button type="button" class="lang-btn" id="btnTa" onclick="setMode('ta')">தமிழ்</button>
+      <button type="button" class="lang-btn" id="btnEn" onclick="setMode('en')">English</button>
+      <button type="button" class="lang-btn" id="btnHi" onclick="setMode('hi')">हिन्दी</button>
+    </div>
+
+    <h1>
+      <span class="l-ta">Contact Us — நம்ம ஊரு ஆட்டோ</span>
+      <span class="l-en"> • Namma Ooru Auto</span>
+      <span class="l-hi"> • नम्मा ऊरू ऑटो</span>
+    </h1>
+
+    <p class="sub-intro">
+      <span class="l-ta">உதவி, சந்தேகங்கள் அல்லது கருத்துகளுக்கு கீழே உள்ள வழிகளில் தொடர்பு கொள்ளவும்.</span>
+      <span class="l-en">For support, queries, or feedback, reach out using the options below.</span>
+      <span class="l-hi">सहायता, प्रश्न या सुझाव के लिए नीचे दिए गए माध्यमों से संपर्क करें।</span>
+    </p>
+
+    <div class="contact-item">
+      <div>
+        <div class="contact-label">
+          <span class="l-ta">மொபைல் நம்பர் (கால்)</span>
+          <span class="l-en"> • Mobile Number (Call)</span>
+          <span class="l-hi"> • मोबाइल नंबर (कॉल)</span>
+        </div>
+        <div class="contact-value">
+          <a href="tel:+919655456031" style="color:#111827; text-decoration:none;">+91 9655456031</a>
+        </div>
+      </div>
+      <a class="btn btn-call" href="tel:+919655456031">📞 Call / கால் / कॉल</a>
+    </div>
+
+    <div class="contact-item">
+      <div>
+        <div class="contact-label">
+          <span class="l-ta">WhatsApp எண்</span>
+          <span class="l-en"> • WhatsApp Number</span>
+          <span class="l-hi"> • WhatsApp नंबर</span>
+        </div>
+        <div class="contact-value">
+          <a href="https://wa.me/919655456031?text=Hello%20Namma%20Ooru%20Auto" target="_blank" rel="noopener" style="color:#111827; text-decoration:none;">+91 9655456031</a>
+        </div>
+      </div>
+      <a class="btn btn-wa" href="https://wa.me/919655456031?text=Hello%20Namma%20Ooru%20Auto" target="_blank" rel="noopener">💬 WhatsApp</a>
+    </div>
+
+    <div class="contact-item">
+      <div>
+        <div class="contact-label">
+          <span class="l-ta">மெயில் ஐடி</span>
+          <span class="l-en"> • Email ID</span>
+          <span class="l-hi"> • ईमेल आईडी</span>
+        </div>
+        <div class="contact-value">
+          <a href="mailto:hscindia2021@gmail.com?subject=Namma%20Ooru%20Auto%20Support" style="color:#111827; text-decoration:none;">hscindia2021@gmail.com</a>
+        </div>
+      </div>
+      <a class="btn btn-mail" href="mailto:hscindia2021@gmail.com?subject=Namma%20Ooru%20Auto%20Support">✉️ Email / மெயில் / ईमेल</a>
+    </div>
   </div>
+
+  <script>
+    function setMode(mode) {
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+      if (mode === "all") document.getElementById("btnAll").classList.add("active");
+      if (mode === "ta") document.getElementById("btnTa").classList.add("active");
+      if (mode === "en") document.getElementById("btnEn").classList.add("active");
+      if (mode === "hi") document.getElementById("btnHi").classList.add("active");
+
+      document.querySelectorAll(".l-ta").forEach((el) => {
+        el.style.display = (mode === "all" || mode === "ta") ? "inline" : "none";
+      });
+      document.querySelectorAll(".l-en").forEach((el) => {
+        el.style.display = (mode === "all" || mode === "en") ? "inline" : "none";
+      });
+      document.querySelectorAll(".l-hi").forEach((el) => {
+        el.style.display = (mode === "all" || mode === "hi") ? "inline" : "none";
+      });
+    }
+  </script>
 </body>
 </html>
