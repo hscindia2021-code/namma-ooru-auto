@@ -2803,5 +2803,52 @@ function copyUpiDirect() {
       showMainRoleView(savedProfile);
     }
   </script>
+  <script>
+const PAYMENT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxgEPr7GcuUDiWh85HyrpS3Fs74uqNOZEpgEIfWA3uL7bKVzIsrL7NeFajfxbnFhQ/exec";
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      resolve(result.includes(",") ? result.split(",")[1] : result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitPaymentToSheet({ driver_id, mobile, name, plan_type, amount, utr_no, file }) {
+  let screenshotBase64 = "";
+  let fileName = "";
+  let mimeType = "";
+
+  if (file) {
+    screenshotBase64 = await fileToBase64(file);
+    fileName = file.name || "screenshot.png";
+    mimeType = file.type || "image/png";
+  }
+
+  const payload = {
+    action: "submit_payment",
+    sheetName: "payments",
+    driver_id: driver_id || "",
+    mobile: mobile || "",
+    name: name || "",
+    plan_type: plan_type || "",
+    amount: amount || "",
+    utr_no: utr_no || "",
+    screenshotBase64,
+    fileName,
+    mimeType
+  };
+
+  const res = await fetch(PAYMENT_WEB_APP_URL, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+</script>
 </body>
 </html>
