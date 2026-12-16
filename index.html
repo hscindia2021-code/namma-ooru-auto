@@ -2803,6 +2803,75 @@ function copyUpiDirect() {
       showMainRoleView(savedProfile);
     }
   </script>
+  <div id="nammaPaymentBox" style="margin-top:16px;padding:14px;border:1px solid #ccc;border-radius:8px;background:#fff;">
+  <h3>Payment Verification (UTR & Screenshot)</h3>
+  <label>Plan Type:</label><br>
+  <select id="payPlanType" style="width:100%;padding:8px;margin:6px 0 12px;">
+    <option value="trial_1rs">Trial Pack (₹1)</option>
+    <option value="qr_free">QR Free Pack</option>
+    <option value="active_250">Subscription Pack (₹250)</option>
+  </select><br>
+
+  <label>UTR Number:</label><br>
+  <input type="text" id="payUtrNo" placeholder="Enter 12-digit UTR number" style="width:100%;padding:8px;margin:6px 0 12px;"><br>
+
+  <label>Payment Screenshot:</label><br>
+  <input type="file" id="payScreenshot" accept="image/*" style="margin:6px 0 14px;"><br>
+
+  <button type="button" id="paySubmitBtn" onclick="handlePaymentFormSubmit()" style="padding:10px 16px;cursor:pointer;">
+    Submit Payment
+  </button>
+  <p id="payStatusMsg" style="margin-top:10px;font-weight:600;"></p>
+</div>
+
+<script>
+async function handlePaymentFormSubmit() {
+  const plan_type = document.getElementById("payPlanType").value;
+  const utr_no = document.getElementById("payUtrNo").value.trim();
+  const fileInput = document.getElementById("payScreenshot");
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+  const statusEl = document.getElementById("payStatusMsg");
+
+  if (!utr_no) {
+    statusEl.textContent = "Please enter UTR number.";
+    return;
+  }
+
+  const amountMap = { trial_1rs: "1", qr_free: "0", active_250: "250" };
+  const amount = amountMap[plan_type] || "";
+
+  let savedProfile = {};
+  try {
+    savedProfile = JSON.parse(localStorage.getItem("noa_profile") || "{}") || {};
+  } catch (e) {}
+
+  const driver_id = localStorage.getItem("noa_driver_id") || savedProfile.driver_id || "";
+  const mobile = localStorage.getItem("noa_verified_phone") || savedProfile.phone || "";
+  const name = savedProfile.name || "";
+
+  statusEl.textContent = "Submitting...";
+  try {
+    const res = await submitPaymentToSheet({
+      driver_id,
+      mobile,
+      name,
+      plan_type,
+      amount,
+      utr_no,
+      file
+    });
+    if (res && res.ok) {
+      statusEl.textContent = "Submitted! Status: PENDING";
+      document.getElementById("payUtrNo").value = "";
+      if (fileInput) fileInput.value = "";
+    } else {
+      statusEl.textContent = "Failed: " + (res && res.error ? res.error : "Unknown error");
+    }
+  } catch (err) {
+    statusEl.textContent = "Error submitting payment.";
+  }
+}
+</script>
   <script>
 const PAYMENT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxgEPr7GcuUDiWh85HyrpS3Fs74uqNOZEpgEIfWA3uL7bKVzIsrL7NeFajfxbnFhQ/exec";
 
